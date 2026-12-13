@@ -72,3 +72,6 @@ See [UPDATE-v2.3-v2.4.md](UPDATE-v2.3-v2.4.md) for installation, Stockfish GPL s
 ## v3.5.0 — Advanced Chess Intelligence
 
 See [UPDATE-v3.5.md](UPDATE-v3.5.md) for all nine new modules, installation, limitations, optional encrypted snapshot relay and acceptance tests. Existing v2.6 IndexedDB and backup format are retained. Use **Advanced** in the app to access the new modules. The remote sync relay is optional, not automatically hosted; encrypted file transfer works without it. Weekly reports update on app open/render, not in the background.
+
+## v4.4 Grandmaster UI/UX
+See [UPDATE-v4.4.md](UPDATE-v4.4.md) for navigation, customization, visual behavior, installation and regression checks. The original database and engine configuration are retained.
