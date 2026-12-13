@@ -5,4 +5,6 @@ export type TrainingRecord={signature:string;attempts:number;perfect:number;ques
 export type Opening={id:string;name:string;color:'White'|'Black';against:string;line:string;match:string;level:number;notes:string;variants?:Variation[];training?:Record<string,TrainingRecord>};
 export type Review={notes:string;lesson:string;critical:string;tags:string[];reviewed:boolean;phase:string;updated?:number};
 export type Session={id:string;date:string;minutes:number;topic:string;notes:string};
-export type State={version:number;user:string;target:number;baseline:number|null;baselineDate:string;months:number;games:Game[];stats:Record<string,any>;snapshots:{mode:string;t:number;rating:number}[];reviews:Record<string,Review>;sessions:Session[];repertoire:Opening[];lastSync?:number|null};
+export type EngineEval={kind:'cp'|'mate';value:number;depth:number;pv:string[];best?:string};
+export type EngineReport={signature:string;engine:string;at:number;depth:number;positions:EngineEval[]};
+export type State={engineReports?:Record<string,EngineReport>;version:number;user:string;target:number;baseline:number|null;baselineDate:string;months:number;games:Game[];stats:Record<string,any>;snapshots:{mode:string;t:number;rating:number}[];reviews:Record<string,Review>;sessions:Session[];repertoire:Opening[];lastSync?:number|null};

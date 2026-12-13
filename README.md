@@ -58,3 +58,9 @@ See [UPDATE-v2.1.md](UPDATE-v2.1.md) for new analytics, upgrade steps, data comp
 ## Version 2.2
 
 See [UPDATE-v2.2.md](UPDATE-v2.2.md) for the patch instructions, new Repertoire Lab, migration behavior, test results and acceptance checklist.
+
+## v2.4: Weakness intelligence
+See [UPDATE-v2.4.md](UPDATE-v2.4.md) for installation, evidence rules, limitations and acceptance tests. This release upgrades v2.2 directly; Stockfish (v2.3) is not included. No new dependencies or changes to IndexedDB/backup schema.
+
+## v2.4.1 combined engine release
+See [UPDATE-v2.3-v2.4.md](UPDATE-v2.3-v2.4.md) for installation, Stockfish GPL source and license information, and acceptance checks. `npm run dev` and `npm run build` automatically prepare the pinned Stockfish worker and WASM from the npm dependency. Engine reports are saved in the existing JSON backup only after clicking Save report. Use for completed games only.
