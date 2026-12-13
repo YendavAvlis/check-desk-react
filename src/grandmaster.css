@@ -52,3 +52,21 @@ body{background:var(--bg);color:var(--ink);font-feature-settings:'tnum' 1}header
 :root[data-board=royal]{--board-light:#e7d9bc;--board-dark:#776489}
 .gm-art-board{position:relative;grid-template-rows:repeat(8,minmax(0,1fr));isolation:isolate;user-select:none;-webkit-user-select:none}
 .gm-art-board.can-drag{touch-action:none;cursor:grab}.gm-art-board.can-drag:active{cursor:grabbing}.gm-art-board .square{min-height:0;max-height:none;overflow:visible;transition:none!important;box-sizing:border-box;display:grid;place-items:center}.gm-art-board .piece-slot{display:grid;place-items:center;width:100%;height:100%;min-height:0;z-index:1;pointer-events:none}.piece-art{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}.gm-art-board.piece-shadows .piece-art{filter:drop-shadow(0 1px 1px #0005)}.gm-art-board .piece-slot.drag-origin{opacity:.2}.gm-art-board .coordinate{font-size:clamp(7px,2cqw,11px);font-weight:700;color:#17251f;line-height:1;z-index:4;text-shadow:0 0 2px #fff8}.gm-art-board .square.dark .coordinate{color:#fff;text-shadow:0 1px 2px #000}.gm-art-board .square.chosen-art{box-shadow:inset 0 0 0 3px #edc455}.gm-art-board .square.last-move{background-image:linear-gradient(#e9c94c55,#e9c94c55)}.gm-art-board .square.king-check{background-image:radial-gradient(circle,#e44545e8 0%,#a91c1c88 45%,transparent 77%)}.gm-art-board .square.legal-dot:after,.gm-art-board .square.legal-capture:after{content:'';position:absolute;pointer-events:none;z-index:3;border-radius:50%;box-sizing:border-box}.gm-art-board .square.legal-dot:after{inset:36%;background:#15392388}.gm-art-board .square.legal-capture:after{inset:5%;border:clamp(2px,0.8cqw,5px) solid #153923a0}.gm-art-board .square:focus-visible{z-index:5;outline:3px solid #ffce65;outline-offset:-3px}.drag-ghost{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:10;filter:drop-shadow(0 6px 5px #0005)}.piece-preview{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));max-width:420px;gap:3px}.piece-preview>div{aspect-ratio:1;background:var(--board-light);border-radius:6px}.piece-preview>div:nth-child(2n){background:var(--board-dark)}.promotion-art button,.trainer-board~.actions button{display:inline-flex;align-items:center;gap:5px}.promotion-art img,.trainer-board~.actions button img{width:32px;height:32px}.piece-fallback{font-size:clamp(20px,8cqw,52px)}
+
+
+/* v5.0 repertoire layout hotfix: preserve complete opening names and touch targets. */
+.repertoire-lab {min-width:0}
+.repertoire-lab .rep-gap-list {display:grid;gap:10px;list-style:none;margin:0;padding:0;min-width:0}
+.repertoire-lab .rep-gap-item {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,8rem) max-content;align-items:center;gap:12px;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);min-width:0}
+.repertoire-lab .rep-gap-name {font-weight:600;line-height:1.45;white-space:normal;overflow-wrap:anywhere;min-width:0}
+.repertoire-lab .rep-gap-count {display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;color:var(--muted);font-size:.85rem;line-height:1.4;min-width:0;overflow-wrap:normal}
+.repertoire-lab .rep-gap-number {color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.repertoire-lab button.rep-gap-review {min-height:44px;white-space:nowrap;overflow-wrap:normal;word-break:normal;justify-self:end;max-width:100%;text-align:center}
+@media(max-width:900px){
+  .repertoire-lab .rep-gap-item {grid-template-columns:minmax(0,1fr);gap:8px;padding:12px}
+  .repertoire-lab button.rep-gap-review {justify-self:stretch;width:100%}
+}
+/* Other repertoire tables scroll horizontally rather than crushing buttons. */
+.repertoire-lab .tablewrap {min-width:0;max-width:100%}
+.repertoire-lab .tablewrap table {width:100%;min-width:400px}
+.repertoire-lab .tablewrap button {overflow-wrap:normal;word-break:normal}
