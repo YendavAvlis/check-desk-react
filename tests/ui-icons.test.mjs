@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {GROUPS,routes} from '../src/ux-model.mjs';
+import {categories} from '../src/model.mjs';
+import {ACHIEVEMENT_ICONS} from '../src/achievement-icons.mjs';
+import {GROUP_ICONS,routeIcon,tagIcon,trainingIcon,resultIcon,reviewIcon,severityIcon,TRAINING_ICONS} from '../src/ui-icons.mjs';
+const source=readFileSync(new URL('../src/ui-icon.tsx',import.meta.url),'utf8');
+const registry=Object.fromEntries(source.match(/ICON_COMPONENTS:Record<string,LucideIcon>=\{([^}]+)\}/)[1].split(',').map(x=>x.split(':')));
+const valid=name=>assert(Object.hasOwn(registry,name),`Missing icon: ${name}`);
+test('all navigation groups and module routes map to Lucide components',()=>{for(const group of GROUPS)valid(GROUP_ICONS[group.id]);assert.equal(new Set(Object.values(GROUP_ICONS)).size,5);for(const r of routes){const icon=routeIcon(r.tab,r.section);valid(icon);assert.notEqual(icon,'info')}});
+test('achievement icons and review tags resolve',()=>{Object.values(ACHIEVEMENT_ICONS).forEach(valid);categories.forEach(t=>valid(tagIcon(t)))});
+test('training icons work for recommendations and persisted plan IDs',()=>{for(const [id,name] of Object.entries(TRAINING_ICONS)){assert.equal(trainingIcon({id}),name);valid(name)}assert.equal(trainingIcon({id:'123:0',title:'Opening recall'}),'book');assert.equal(trainingIcon({id:'123:1',title:'Review focus: Time management'}),'clock');valid(trainingIcon({id:'unknown'}))});
+test('game results, review state and engine boundaries remain distinct',()=>{assert.equal(new Set(['win','loss','draw'].map(resultIcon)).size,3);['win','loss','draw','unknown'].map(resultIcon).forEach(valid);[true,false].map(reviewIcon).forEach(valid);assert.deepEqual([null,0,49,50,99,100,199,200].map(severityIcon),['info','small','small','inaccuracy','inaccuracy','mistake','mistake','swing']);[null,0,50,100,200].map(severityIcon).forEach(valid)});
+test('static named Lucide imports, no custom icon paths or CDN',()=>{assert.match(source,/import \{[^}]+\} from 'lucide-react'/);assert.doesNotMatch(source,/<path|https?:\/\//);assert.equal(JSON.parse(readFileSync(new URL('../package.json',import.meta.url))).dependencies['lucide-react'],'0.468.0')});
+test('installed library exports every referenced component',async()=>{const lib=await import('lucide-react');for(const name of Object.values(registry))assert(lib[name],`Lucide export missing: ${name}`)});

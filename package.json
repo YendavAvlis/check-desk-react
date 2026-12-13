@@ -19,7 +19,8 @@
     "react-dom": "18.3.1",
     "d3": "7.9.0",
     "chess.js": "1.4.0",
-    "stockfish": "19.0.2"
+    "stockfish": "19.0.2",
+    "lucide-react": "0.468.0"
   },
   "devDependencies": {
     "vite": "^6.3.5",

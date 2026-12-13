@@ -27,3 +27,19 @@ body{background:var(--bg);color:var(--ink);font-feature-settings:'tnum' 1}header
 .achievement.earned progress::-moz-progress-bar{background:var(--gold)}
 @keyframes gm-achievement-in{from{opacity:.5;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
 @media(max-width:480px){.achievement .achievement-icon{width:44px;height:44px}.achievement .achievement-state{font-size:10px}}
+
+/* Lucide — shared icon sizing and alignment; semantic labels remain visible. */
+.gm-icon{flex:none;vertical-align:middle;display:inline-block;pointer-events:none}
+.gm-icon-label,.gm-status{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.gm-sidebar .nav-child{display:flex;align-items:center;gap:8px;text-align:left;padding-left:25px}
+.gm-sidebar .nav-icon{display:grid;place-items:center}
+.gm-mobile .gm-icon{display:block;margin-inline:auto}
+.gm-sheet>button .gm-icon-label{flex:1;text-align:left}
+.gm-command button,.collapse-btn,.actions button,.segmented button{align-items:center}
+.gm-command button>.gm-icon, .actions button>.gm-icon, .collapse-btn>.gm-icon{margin-inline-end:5px}
+.gm-status{white-space:nowrap;gap:5px;font-size:inherit}
+.gm-positive,.gm-signal-small{color:var(--green)}
+.gm-pending,.gm-signal-info{color:var(--muted)}
+.gm-signal-inaccuracy{color:var(--gold)}
+.gm-signal-mistake,.gm-signal-swing{color:var(--red)}
+.training-priority .gm-icon,.gm-today .gm-icon-label .gm-icon{color:var(--green)}
