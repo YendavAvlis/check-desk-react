@@ -39,7 +39,7 @@ Open the preview URL (usually http://localhost:4173). The development server is 
 
 - Overview: official current and best ratings when available, dated reference, goal, filtered W/D/L and score, review coverage, D3 rating timeline (recorded game ratings, not exact pre/post changes), 20-game rolling average, result donut, top 10 opening scores with configurable sample threshold, score by color.
 - Games: archive sync, pagination, opponent/opening/ECO search, result/color filters, PGN import, replay with board flip and timeline, original game link, manual critical move/phase/tags/notes/lesson and review completion.
-- Repertoire: Scotch, Caro-Kann and QGD initially; editable names, lines, match rules, confidence, plans and performance. Separate entries for variations. Name matching may miss transpositions. Replay is a recorded move viewer, not an engine.
+- Repertoire: Scotch, Caro-Kann and QGD initially; editable names, lines, match rules, confidence, plans and performance. V2.2 adds nested editable variations, a D3 move tree, recall training, due scheduling and exact move-order coverage. Name matching and exact prefixes may miss transpositions. Replay and recall training are not engine analysis.
 - Development: study sessions, study time, unique study days, supplied accuracy only, weakness-tag counts, weekly score, color performance, lessons.
 - Settings: username, import window (1–120 monthly archives), rating goal, reference, CSV export, v1/v2 JSON backups, monthly API archive import and PGN import. Username change explicitly clears account games/reviews/ratings but retains training and repertoire. PGN import infers time class and may include casual games with unknown rated status. API import selects rated standard games; repeated IDs are merged.
 
@@ -54,3 +54,7 @@ The included Node tests cover normalization, score, duplicate merging, v1 backup
 ## Version 2.1
 
 See [UPDATE-v2.1.md](UPDATE-v2.1.md) for new analytics, upgrade steps, data compatibility, limitations and acceptance tests.
+
+## Version 2.2
+
+See [UPDATE-v2.2.md](UPDATE-v2.2.md) for the patch instructions, new Repertoire Lab, migration behavior, test results and acceptance checklist.
