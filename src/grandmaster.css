@@ -10,3 +10,20 @@ body{background:var(--bg);color:var(--ink);font-feature-settings:'tnum' 1}header
 @media(max-width:380px){.gm-achievements{grid-template-columns:1fr 1fr}.gm-achievements .achievement{padding:9px}.gm-main .formgrid{grid-template-columns:1fr}.gm-main .actions{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}:root[data-motion=reduced] *,:root[data-motion=reduced] *::before,:root[data-motion=reduced] *::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 .reviewgrid:has(.replay-focus){grid-template-columns:minmax(0,1fr)}.reviewgrid:has(.replay-focus) .replay-workspace{max-width:760px;margin:auto}.reviewgrid:has(.replay-focus) .board{max-width:650px}.gm-dash-rating .card:first-child .metric{font-weight:800}.gm-main .gm-page>.heading:first-child{margin-top:3px}.gm-main .card .actions button{flex-shrink:0}
+
+/* Distinct achievement insignia — all assets are inline and offline-ready. */
+.achievement-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:5px}
+.achievement .achievement-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;color:var(--muted);background:var(--surface);border:1px solid var(--border);transition:color var(--motion),background var(--motion),border-color var(--motion);flex:none}
+.achievement-icon svg{display:block;overflow:visible}
+.achievement .achievement-state{display:inline-flex;align-items:center;gap:3px;color:var(--muted);font-size:10px;line-height:1.4;white-space:nowrap}
+.achievement.earned .achievement-icon{color:var(--gold);border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--input));animation:gm-achievement-in 300ms ease-out both}
+.achievement.earned .achievement-state{color:var(--gold);font-weight:700}
+.achievement progress{width:100%;height:7px;appearance:none;-webkit-appearance:none;border:0;border-radius:999px;background:var(--surface);overflow:hidden;accent-color:var(--green)}
+.achievement progress::-webkit-progress-bar{background:var(--surface);border-radius:999px}
+.achievement progress::-webkit-progress-value{background:var(--green);border-radius:999px;transition:width var(--motion) ease}
+.achievement progress::-moz-progress-bar{background:var(--green);border-radius:999px}
+.achievement.earned progress{accent-color:var(--gold)}
+.achievement.earned progress::-webkit-progress-value{background:var(--gold)}
+.achievement.earned progress::-moz-progress-bar{background:var(--gold)}
+@keyframes gm-achievement-in{from{opacity:.5;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@media(max-width:480px){.achievement .achievement-icon{width:44px;height:44px}.achievement .achievement-state{font-size:10px}}
