@@ -1,0 +1,66 @@
+# Chess Desk 2.0 — React migration
+
+React 18 + TypeScript/TSX + Vite + D3 + chess.js + IndexedDB + Vite PWA. The app uses React components and state (not the old DOM-rendered app in a wrapper). It is local-first, with no server or sign-in. The reference rating is 1301 on 2026-12-09, not a live rating. The 1600 goal is editable.
+
+## Run locally
+
+Requires Node.js 22 and npm. Extract this ZIP, open a terminal in the extracted project folder, then:
+
+```sh
+npm install
+npm test
+npm run dev
+```
+
+Open the URL printed by Vite (usually http://localhost:5173). For a production/PWA test:
+
+```sh
+npm run build
+npm run preview
+```
+
+Open the preview URL (usually http://localhost:4173). The development server is not the production PWA. After a successful production build, `dist/` contains the static deployable site and service worker. Dependencies are bundled locally, not loaded from CDNs. Offline use requires a successful first online load. The API is not cached; sync requires internet.
+
+## Migrate your v1 data safely
+
+1. Open the original v1 app and export a JSON backup in Settings. Keep that file independently.
+2. Start v2. It attempts to migrate the old `chessdesk-v1` localStorage data automatically if served from the same origin (scheme, host, port) and no v2 state exists. It does not delete the old data.
+3. If the host or port changed, or automatic migration fails, open Settings > Restore v1/v2 JSON backup or import archive, choose the backup, and confirm.
+4. Check game count, opening entries, reviews and study sessions before replacing the old deployment. Export a v2 backup once verified.
+
+## Publish to GitHub Pages
+
+- Create a repository, then upload the **contents** of this folder, including the hidden `.github/workflows/pages.yml` file (prefer Git rather than dragging files). The default username and reference rating are embedded in source; edit `src/model.mjs` before publishing if you want them private. Private repositories may have Pages plan restrictions; Pages visibility is separate from repository visibility. Your local reviews are not uploaded by the app.
+- In Settings > Pages, choose GitHub Actions as the source. Push to main (or run the workflow manually). The provided workflow installs dependencies, runs data tests, builds the app, and deploys `dist`.
+- Open the deployed HTTPS URL. Install with Chrome/Edge's install option or on Android with Chrome's Add to Home screen / Install menu.
+- Alternatively run `npm run build` and deploy the **contents of dist** to a static HTTPS hosting service. Do not upload the unbuilt source as a static site.
+
+## Modules
+
+- Overview: official current and best ratings when available, dated reference, goal, filtered W/D/L and score, review coverage, D3 rating timeline (recorded game ratings, not exact pre/post changes), 20-game rolling average, result donut, top 10 opening scores with configurable sample threshold, score by color.
+- Games: archive sync, pagination, opponent/opening/ECO search, result/color filters, PGN import, replay with board flip and timeline, original game link, manual critical move/phase/tags/notes/lesson and review completion.
+- Repertoire: Scotch, Caro-Kann and QGD initially; editable names, lines, match rules, confidence, plans and performance. V2.2 adds nested editable variations, a D3 move tree, recall training, due scheduling and exact move-order coverage. Name matching and exact prefixes may miss transpositions. Replay and recall training are not engine analysis.
+- Development: study sessions, study time, unique study days, supplied accuracy only, weakness-tag counts, weekly score, color performance, lessons.
+- Settings: username, import window (1–120 monthly archives), rating goal, reference, CSV export, v1/v2 JSON backups, monthly API archive import and PGN import. Username change explicitly clears account games/reviews/ratings but retains training and repertoire. PGN import infers time class and may include casual games with unknown rated status. API import selects rated standard games; repeated IDs are merged.
+
+## API and data limitations
+
+Uses the public Chess.com Published Data API: https://www.chess.com/news/view/published-data-api. Some browsers or networks may block requests. For fallback, open https://api.chess.com/pub/player/mr_sv/games/archives, choose a month, save the JSON and import it. Archive import does not refresh official current or best ratings. Historical ratings and accuracy are limited to values supplied by Chess.com. No fabricated records. Offline data are stored in IndexedDB in this browser and origin, not in the cloud. Export backups regularly. Do not erase the original app until migration is confirmed. Do not use external analysis during active rated games.
+
+## Validation and scope
+
+The included Node tests cover normalization, score, duplicate merging, v1 backup compatibility, and mocked synchronization. TypeScript source was syntax-transpiled using the installed compiler. The restricted build environment could not reach the npm registry, so package installation, full dependency-aware type checking, Vite production build, actual rendering, IndexedDB browser migration, live API and PWA installation have not been end-to-end verified. The ZIP contains source, not a precompiled `dist` bundle or a live hosted app. No package lock could be generated. Run the commands above and acceptance-check each module on your device. Future milestones (Stockfish, evaluation graph, variation tree, heatmap, spaced repetition, automated recommendations) are not in 2.0. The initial migration deliberately uses React built-in state and CSS rather than adding Tailwind, Zustand and Router dependencies; navigation is a React tab state.
+
+## Version 2.1
+
+See [UPDATE-v2.1.md](UPDATE-v2.1.md) for new analytics, upgrade steps, data compatibility, limitations and acceptance tests.
+
+## Version 2.2
+
+See [UPDATE-v2.2.md](UPDATE-v2.2.md) for the patch instructions, new Repertoire Lab, migration behavior, test results and acceptance checklist.
+
+## v2.4: Weakness intelligence
+See [UPDATE-v2.4.md](UPDATE-v2.4.md) for installation, evidence rules, limitations and acceptance tests. This release upgrades v2.2 directly; Stockfish (v2.3) is not included. No new dependencies or changes to IndexedDB/backup schema.
+
+## v2.4.1 combined engine release
+See [UPDATE-v2.3-v2.4.md](UPDATE-v2.3-v2.4.md) for installation, Stockfish GPL source and license information, and acceptance checks. `npm run dev` and `npm run build` automatically prepare the pinned Stockfish worker and WASM from the npm dependency. Engine reports are saved in the existing JSON backup only after clicking Save report. Use for completed games only.
