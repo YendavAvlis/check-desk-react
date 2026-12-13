@@ -1,3 +1,7 @@
+# Chess Desk v5.0 — Analytics Intelligence Edition
+
+See [UPDATE-v5.0.md](UPDATE-v5.0.md) for the v4.5 → v5.0 patch, feature scope, data definitions and acceptance tests. Use Insights → Performance analytics → Visual intelligence. Classic analytics is retained.
+
 # Chess Desk v2.6.0
 
 Combined personalized training and PWA reliability update. See [UPDATE-v2.5-v2.6.md](UPDATE-v2.5-v2.6.md) for installation, limitations and regression testing.
