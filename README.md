@@ -68,3 +68,7 @@ See [UPDATE-v2.4.md](UPDATE-v2.4.md) for installation, evidence rules, limitatio
 
 ## v2.4.1 combined engine release
 See [UPDATE-v2.3-v2.4.md](UPDATE-v2.3-v2.4.md) for installation, Stockfish GPL source and license information, and acceptance checks. `npm run dev` and `npm run build` automatically prepare the pinned Stockfish worker and WASM from the npm dependency. Engine reports are saved in the existing JSON backup only after clicking Save report. Use for completed games only.
+
+## v3.5.0 — Advanced Chess Intelligence
+
+See [UPDATE-v3.5.md](UPDATE-v3.5.md) for all nine new modules, installation, limitations, optional encrypted snapshot relay and acceptance tests. Existing v2.6 IndexedDB and backup format are retained. Use **Advanced** in the app to access the new modules. The remote sync relay is optional, not automatically hosted; encrypted file transfer works without it. Weekly reports update on app open/render, not in the background.

@@ -1,6 +1,6 @@
 {
   "name": "chess-desk",
-  "version": "2.6.0",
+  "version": "3.5.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,7 +11,8 @@
     "prepare:engine": "node scripts/prepare-engine.mjs",
     "predev": "npm run prepare:engine",
     "prebuild": "npm run prepare:engine",
-    "postbuild": "node scripts/check-dist.mjs"
+    "postbuild": "node scripts/check-dist.mjs",
+    "sync:relay": "node server/sync-server.mjs"
   },
   "dependencies": {
     "react": "18.3.1",
