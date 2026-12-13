@@ -83,3 +83,7 @@ See [UPDATE-v4.4.md](UPDATE-v4.4.md) for navigation, customization, visual behav
 ## v4.5 Chessboard Experience
 
 See [UPDATE-v4.5.md](UPDATE-v4.5.md) for the appearance controls, build-time artwork preparation, licensing, regression tests and deployment checklist. `npm run prepare:pieces` retrieves 72 original artwork SVGs at a pinned Lichess revision and the CC0 legal text. They are packaged as local PWA assets during build; source/credits are documented in `public/piece-licenses/NOTICE.txt`.
+
+## v5.1 Theme Studio
+
+Nine preset themes plus one saved custom theme. Open Workspace → Settings & backups → Appearance / accessibility. Preview, validate, apply, export or import a palette. Appearance data is separate from game backups; see [UPDATE-v5.1.md](UPDATE-v5.1.md) for installation and verification.
