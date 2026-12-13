@@ -1,0 +1,4 @@
+// Small synthesized percussive sounds; no remote audio and no autoplay bypass.
+let context:AudioContext|undefined;
+export async function unlockAudio(){try{if(!context)context=new AudioContext();if(context.state==='suspended')await context.resume()}catch{}}
+export function playBoardSound(kind:'move'|'capture'|'check',volume:number){try{if(!context||context.state!=='running'||volume<=0)return;const t=context.currentTime,g=context.createGain(),o=context.createOscillator();o.type='triangle';o.frequency.setValueAtTime(kind==='check'?700:kind==='capture'?240:420,t);o.frequency.exponentialRampToValueAtTime(kind==='check'?440:kind==='capture'?100:170,t+.065);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.11*Math.min(100,volume)/100,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.105);o.connect(g);g.connect(context.destination);o.start(t);o.stop(t+.11);o.onended=()=>{o.disconnect();g.disconnect()}}catch{}}

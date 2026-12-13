@@ -1,0 +1,9 @@
+Chess Desk v4.5 — third-party chess artwork (unmodified SVG source files)
+Source revision: https://github.com/lichess-org/lila/tree/eab0a91b911ee3ff50b29743fe017000c4e68932/public/piece
+License inventory: https://github.com/lichess-org/lila/blob/eab0a91b911ee3ff50b29743fe017000c4e68932/COPYING.md
+Cburnett — Colin M. L. Burnett — GPL-2.0-or-later (GPL-2.0.txt)
+Merida — Armando Hernandez Marroquin — GPL-2.0-or-later (GPL-2.0.txt)
+Chessnut — Alexis Luengas — Apache-2.0 (Apache-2.0.txt)
+Fantasy and Spatial — Maurizio Monge — MIT (MIT.txt)
+RhosGFX — RhosGFX — CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/legalcode)
+The SVGs are the original editable source, separate from application code; their licenses remain in effect. No changes to artwork. The preparation script retrieves the exact pinned files and CC0 legal text at build time. Sound synthesis is original application code, not copied recordings.

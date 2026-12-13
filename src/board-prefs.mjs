@@ -1,0 +1,9 @@
+export const PIECE_SETS=['cburnett','chessnut','merida','fantasy','rhosgfx','spatial'];
+export const BOARD_THEMES=[['sage','Grandmaster'],['walnut','Walnut'],['midnight','Midnight'],['marble','Marble'],['tournament','Tournament'],['royal','Royal']];
+export const PIECE_CODES=['w','b'].flatMap(c=>['K','Q','R','B','N','P'].map(p=>c+p));
+export const BOARD_DEFAULTS={pieceSet:'cburnett',board:'sage',animationMs:150,sounds:true,volume:75,coordinates:true,shadows:true,drag:true};
+export function normalizeBoardPrefs(x){const d=BOARD_DEFAULTS;return {pieceSet:PIECE_SETS.includes(x?.pieceSet)?x.pieceSet:d.pieceSet,board:x?.board==='classic'?'walnut':BOARD_THEMES.some(([k])=>k===x?.board)?x.board:d.board,animationMs:[0,100,150,250].includes(x?.animationMs)?x.animationMs:d.animationMs,sounds:typeof x?.sounds==='boolean'?x.sounds:d.sounds,volume:Number.isFinite(x?.volume)?Math.round(Math.max(0,Math.min(100,x.volume))):d.volume,coordinates:typeof x?.coordinates==='boolean'?x.coordinates:d.coordinates,shadows:typeof x?.shadows==='boolean'?x.shadows:d.shadows,drag:typeof x?.drag==='boolean'?x.drag:d.drag}}
+export function piecePath(set,code){const c=String(code||'');if(c.length!==2)return null;const name=c[0]+String(c[1]||'').toUpperCase();return PIECE_SETS.includes(set)&&PIECE_CODES.includes(name)?`pieces/${set}/${name}.svg`:null}
+export function squareAt(x,y,rect,flipped=false){if(!rect.width||!rect.height||x<rect.left||y<rect.top||x>=rect.left+rect.width||y>=rect.top+rect.height)return null;let col=Math.floor((x-rect.left)*8/rect.width),row=Math.floor((y-rect.top)*8/rect.height);if(flipped){col=7-col;row=7-row}return 'abcdefgh'[col]+(8-row)}
+export function dropChoices(moves,from,to){return from===to?[]:moves.filter(m=>m.from===from&&m.to===to)}
+export function effectiveDuration(prefs,systemReduced=false){return systemReduced||prefs?.motion==='reduced'?0:normalizeBoardPrefs(prefs).animationMs}

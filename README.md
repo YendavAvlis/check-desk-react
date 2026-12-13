@@ -75,3 +75,7 @@ See [UPDATE-v3.5.md](UPDATE-v3.5.md) for all nine new modules, installation, lim
 
 ## v4.4 Grandmaster UI/UX
 See [UPDATE-v4.4.md](UPDATE-v4.4.md) for navigation, customization, visual behavior, installation and regression checks. The original database and engine configuration are retained.
+
+## v4.5 Chessboard Experience
+
+See [UPDATE-v4.5.md](UPDATE-v4.5.md) for the appearance controls, build-time artwork preparation, licensing, regression tests and deployment checklist. `npm run prepare:pieces` retrieves 72 original artwork SVGs at a pinned Lichess revision and the CC0 legal text. They are packaged as local PWA assets during build; source/credits are documented in `public/piece-licenses/NOTICE.txt`.

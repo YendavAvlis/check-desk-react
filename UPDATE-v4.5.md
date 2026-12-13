@@ -1,0 +1,25 @@
+# Chess Desk v4.5 — Chessboard Experience
+
+Apply to v4.4 with the Lucide React patch installed. Export a JSON backup first. Copy the patch files into their matching repository paths, commit, and run the existing GitHub Actions deployment. Do not clear browser data. The full source package includes the prior Lucide patch; use the smaller update patch if already installed.
+
+## Features
+- Six actual upstream SVG sets: Cburnett, Chessnut, Merida, Fantasy, RhosGFX, Spatial. The artwork is fetched during build from the pinned Lichess source revision, not from a CDN in the running application. The source archive does not contain the 72 artwork files because the local runtime cannot download them. A fresh build needs Internet access to raw.githubusercontent.com and creativecommons.org, plus the usual npm dependencies. The script validates the SVG files and fails if any asset is missing; the postbuild check verifies all 72 SVGs and all license files are in the precache. Cached builds may reuse the locally prepared files. See public/piece-licenses/NOTICE.txt and the license texts for attribution. The original SVGs are distributed unmodified in dist. If distributing further, retain the corresponding artwork notices and source/license access.
+- Six board themes independent of the piece set: Grandmaster (sage), Walnut, Midnight, Marble, Tournament and Royal. Existing Classic Wood preference migrates to Walnut. Existing theme, layout and motion settings are retained.
+- Settings & backups → Appearance / accessibility: piece set, board theme, speed 0/100/150/250 ms, coordinates, shadows, drag-and-drop, sounds and volume; preview of all 12 pieces; audio test and reset board settings. Defaults for new/missing board settings: Cburnett, Grandmaster, 150 ms, sounds enabled at 75%, coordinates/shadows/drag enabled. OS reduced motion overrides animation speed.
+- Shared renderer for PGN replay, Stockfish position display, opening recall, personal puzzles, endgame drills and master-game replay. The analysis/replay boards remain read-only. Interactive boards keep tap/click and keyboard selection as alternatives to dragging. Pointer events allow touch and mouse dragging; moves are resolved from Chess.js legal move choices; promotions retain explicit selection. Visual feedback includes legal destinations/captures, selection, check highlight, last move on PGN replay. Movement uses inferred piece transitions (including unambiguous castling); ambiguous jumps may render immediately. Optional synthesized move/capture/check sounds require an initial user gesture; browsers may block audio. No external audio files. These are not recordings of wooden chess pieces.
+- Existing IndexedDB, backup version 2, chess rules, Lucide and engine worker unchanged. Appearance is local to the device, not exported in JSON. No new npm dependencies. Engine arrows, capture fade, captured-piece trays and special puzzle/checkmate sounds are not included.
+
+## Tests and deployment
+`npm install`, `npm test`, `npm run build`. Build hooks automatically run `prepare:engine` and `prepare:pieces`; manual preparation: `npm run prepare:pieces`. Do not upload generated public/pieces manually if CI can download them. Production checks include manifest, engine files, all artwork, and license precache entries. In the provided local environment, 81/86 tests passed, 4 failed and 1 skipped solely because Chess.js, Stockfish and/or Lucide packages are unavailable. All 10 new tests passed, including a mocked download/preparation test (not real asset retrieval); zero TS syntax diagnostics. Production build stopped at missing Stockfish. Real artwork download, Vite build, offline installation and pointer/audio behavior need CI/browser acceptance.
+
+## Browser acceptance
+1. Confirm V4.5.0, existing records and Lucide navigation intact.
+2. Visit Settings: switch through six sets and six boards; preview all pieces and verify after reload. Confirm defaults for new profiles; old custom settings retained.
+3. Replay a game; confirm last move, check, orientation, controls, 150ms motion and castling; verify reduced motion and instant mode. Stockfish board remains read-only.
+4. In a puzzle or recall exercise, tap a piece: legal dots/rings. Drag legal and illegal moves, drop off board, cancel, flip board and test with a finger on Android. Illegal drops do not submit moves; valid wrong recall moves still count as mistakes. Keyboard and tap remain usable. Disable drag; verify tap works.
+5. Test promotions and underpromotions in a suitable drill; verify no moves after completion or while busy.
+6. Test sound after a gesture, volume, mute, and the preview button. Browser autoplay restrictions may initially suppress sounds.
+7. Confirm engine analysis still runs, existing reports and game backup/restore work.
+8. After successful installation and cache preparation, go offline and test switching all 6 piece styles, puzzles, game replay and Stockfish. Inspect deployment logs for the 72 SVG/license precache check.
+
+No repository changes are applied automatically.
