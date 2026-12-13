@@ -7,4 +7,6 @@ export type Review={notes:string;lesson:string;critical:string;tags:string[];rev
 export type Session={id:string;date:string;minutes:number;topic:string;notes:string};
 export type EngineEval={kind:'cp'|'mate';value:number;depth:number;pv:string[];best?:string};
 export type EngineReport={signature:string;engine:string;at:number;depth:number;positions:EngineEval[]};
-export type State={engineReports?:Record<string,EngineReport>;version:number;user:string;target:number;baseline:number|null;baselineDate:string;months:number;games:Game[];stats:Record<string,any>;snapshots:{mode:string;t:number;rating:number}[];reviews:Record<string,Review>;sessions:Session[];repertoire:Opening[];lastSync?:number|null};
+export type TrainingTask={id:string;title:string;reason:string;exercise:string;target:string;gameIds:string[];action:string;date:string;minutes:number;done:boolean;note:string;completedAt:number|null};
+export type TrainingPlan={created:number;mode:string;minutes:number;days:number;items:TrainingTask[]};
+export type State={trainingPlan?:TrainingPlan|null;engineReports?:Record<string,EngineReport>;version:number;user:string;target:number;baseline:number|null;baselineDate:string;months:number;games:Game[];stats:Record<string,any>;snapshots:{mode:string;t:number;rating:number}[];reviews:Record<string,Review>;sessions:Session[];repertoire:Opening[];lastSync?:number|null};

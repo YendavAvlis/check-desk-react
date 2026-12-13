@@ -1,0 +1,3 @@
+import {readFileSync,existsSync} from 'node:fs';import assert from 'node:assert/strict';
+const read=p=>readFileSync('dist/'+p,'utf8');const m=JSON.parse(read('manifest.webmanifest'));assert.equal(m.start_url,'./');assert.equal(m.scope,'./');assert.equal(m.display,'standalone');for(const i of m.icons)assert(existsSync('dist/'+i.src),'Missing manifest icon '+i.src);
+const sw=read('sw.js');for(const f of ['index.html','engine/stockfish-19-lite-single.js','engine/stockfish-19-lite-single.wasm']){assert(existsSync('dist/'+f),'Missing built asset '+f);assert(sw.includes(f),'Missing precache entry '+f)}assert(!read('index.html').includes('src/main.tsx'),'Source entry not compiled');console.log('Production asset, manifest and engine precache checks passed.');

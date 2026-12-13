@@ -1,3 +1,7 @@
+# Chess Desk v2.6.0
+
+Combined personalized training and PWA reliability update. See [UPDATE-v2.5-v2.6.md](UPDATE-v2.5-v2.6.md) for installation, limitations and regression testing.
+
 # Chess Desk 2.0 — React migration
 
 React 18 + TypeScript/TSX + Vite + D3 + chess.js + IndexedDB + Vite PWA. The app uses React components and state (not the old DOM-rendered app in a wrapper). It is local-first, with no server or sign-in. The reference rating is 1301 on 2026-12-09, not a live rating. The 1600 goal is editable.
