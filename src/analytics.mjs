@@ -1,0 +1,17 @@
+// Derived analytics only: the existing v2 storage and backup schema are unchanged.
+import {summary} from './model.mjs';
+export const point=g=>g.result==='win'?1:g.result==='draw'?.5:0;
+export const knownRating=x=>Number.isFinite(x)&&x>0;
+export const knownAccuracy=x=>Number.isFinite(x)&&x>=0&&x<=100;
+export const opponentBands=['Lower (−100 or more)','Similar (within 99)','Higher (+100 or more)','Unknown'];
+export function opponentBand(g){if(!knownRating(g.rating)||!knownRating(g.oppRating))return opponentBands[3];const delta=g.oppRating-g.rating;return opponentBands[delta<=-100?0:delta>=100?2:1];}
+export const cellOf=g=>{const t=new Date(g.end*1000);return `${(t.getDay()+6)%7}:${Math.floor(t.getHours()/4)}`};
+export function selectGames(games,reviews,filters={}){return games.filter(g=>(!filters.color||filters.color==='all'||g.color===filters.color)&&(!filters.opponent||filters.opponent==='all'||opponentBand(g)===filters.opponent)&&(!filters.review||filters.review==='all'||Boolean(reviews[g.id]?.reviewed)===(filters.review==='reviewed'))&&(!filters.cell||cellOf(g)===filters.cell)&&(!filters.opening||`${g.color} ${g.opening} ${g.eco||''}`.toLowerCase().includes(filters.opening.trim().toLowerCase()))).slice().sort((a,b)=>a.end-b.end||a.id.localeCompare(b.id));}
+export function byGroup(games,key){const map=new Map();for(const g of games){const k=key(g);if(!map.has(k))map.set(k,[]);map.get(k).push(g)}return [...map].map(([k,v])=>({k,...summary(v)}));}
+export function openingRows(games,reviews,min=3,sort='score'){const rows=byGroup(games,g=>`${g.color} · ${g.opening}`).filter(r=>r.n>=min);const counts=new Map();for(const g of games){const k=`${g.color} · ${g.opening}`;if(reviews[g.id]?.reviewed)counts.set(k,(counts.get(k)||0)+1)}return rows.map(r=>({...r,reviewed:counts.get(r.k)||0})).sort((a,b)=>sort==='games'?b.n-a.n||b.score-a.score:sort==='low'?a.score-b.score||b.n-a.n:b.score-a.score||b.n-a.n).map(r=>({...r}));}
+export function rolling(games,window=20){if(!Number.isInteger(window)||window<1)throw Error('Invalid rolling window');const out=[];let sum=0;for(let i=0;i<games.length;i++){sum+=point(games[i]);if(i>=window)sum-=point(games[i-window]);if(i+1>=window)out.push({i:i+1,end:games[i].end,v:sum/window});}return out;}
+export function heatmap(games){const rows=new Map(byGroup(games,cellOf).map(r=>[r.k,r]));return Array.from({length:42},(_,i)=>{const day=Math.floor(i/6),slot=i%6,k=`${day}:${slot}`;return {day,slot,...(rows.get(k)||{k,n:0,w:0,d:0,l:0,score:NaN})};});}
+export function streaks(games){let win=0,loss=0,bestWin=0,worstLoss=0;for(const g of games){win=g.result==='win'?win+1:0;loss=g.result==='loss'?loss+1:0;bestWin=Math.max(win,bestWin);worstLoss=Math.max(loss,worstLoss)}return {win,loss,bestWin,worstLoss};}
+export function accuracyRows(games){return ['win','draw','loss'].map(k=>{const subset=games.filter(g=>g.result===k&&knownAccuracy(g.accuracy));return {k,n:subset.length,v:subset.length?subset.reduce((s,g)=>s+g.accuracy,0)/subset.length:NaN};});}
+export function phaseRows(games,reviews){return ['Opening','Middlegame','Endgame'].map(k=>({k,v:games.filter(g=>reviews[g.id]?.reviewed&&reviews[g.id].phase===k).length}));}
+export function csvRows(rows){const fields=['k','n','w','d','l','score','reviewed'];const safe=x=>{let s=String(x??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};return ['Opening and color,Games,Wins,Draws,Losses,Score percent,Reviewed',...rows.map(r=>fields.map(k=>safe(k==='score'?(100*r[k]).toFixed(2):r[k])).join(','))].join('\r\n');}

@@ -50,3 +50,7 @@ Uses the public Chess.com Published Data API: https://www.chess.com/news/view/pu
 ## Validation and scope
 
 The included Node tests cover normalization, score, duplicate merging, v1 backup compatibility, and mocked synchronization. TypeScript source was syntax-transpiled using the installed compiler. The restricted build environment could not reach the npm registry, so package installation, full dependency-aware type checking, Vite production build, actual rendering, IndexedDB browser migration, live API and PWA installation have not been end-to-end verified. The ZIP contains source, not a precompiled `dist` bundle or a live hosted app. No package lock could be generated. Run the commands above and acceptance-check each module on your device. Future milestones (Stockfish, evaluation graph, variation tree, heatmap, spaced repetition, automated recommendations) are not in 2.0. The initial migration deliberately uses React built-in state and CSS rather than adding Tailwind, Zustand and Router dependencies; navigation is a React tab state.
+
+## Version 2.1
+
+See [UPDATE-v2.1.md](UPDATE-v2.1.md) for new analytics, upgrade steps, data compatibility, limitations and acceptance tests.
