@@ -6,7 +6,7 @@ import {read,write} from './storage';
 import {importPGN,replay} from './chess';
 import {Board} from './board';
 import {Chart,RatingChart,OutcomeChart,Bars} from './charts';
-import {Analytics} from './analytics';
+import {Analytics} from './analytics.tsx';
 import type {State,Game,Opening,Review,Session} from './types';
 import './style.css';
 const modes=['rapid','blitz','bullet','daily','unknown'],tabs=['Overview','Analytics','Games','Repertoire','Development','Settings'];
