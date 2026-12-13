@@ -1,0 +1,5 @@
+import {defaults,migrate} from './model.mjs';
+let dbPromise:Promise<IDBDatabase>|undefined;
+function db(){if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{const r=indexedDB.open('chess-desk-react',1);r.onupgradeneeded=()=>r.result.createObjectStore('data');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});return dbPromise}
+export async function write(state:any){const d=await db();return new Promise<void>((resolve,reject)=>{const tx=d.transaction('data','readwrite');tx.objectStore('data').put(state,'state');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
+export async function read(){const d=await db();const saved=await new Promise<any>((resolve,reject)=>{const r=d.transaction('data').objectStore('data').get('state');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});if(saved)return migrate(saved);const old=localStorage.getItem('chessdesk-v1');const state=old?migrate(JSON.parse(old)):defaults();await write(state);return state}
