@@ -1,4 +1,4 @@
-Chess Desk v5.2 — third-party chess artwork (unmodified SVG source files)
+Chess Desk v5.2 — third-party chess artwork (SVG source files; Minimal Warmth compatibility normalization)
 Lichess license inventory: https://github.com/lichess-org/lila/blob/eab0a91b911ee3ff50b29743fe017000c4e68932/COPYING.md
 Primary artwork source: https://github.com/lichess-org/lila/tree/eab0a91b911ee3ff50b29743fe017000c4e68932/public/piece
 Monarchy source: https://github.com/lichess-org/lila-gif/tree/d2665934f2467e570ccc325e943bcecc0a72fe3b/theme/piece/monarchy
@@ -70,5 +70,5 @@ Anarcandy — caderek — CC-BY-NC-SA-4.0
 Pixel — therealqtpi — AGPL-3.0-or-later
   Editable original SVG source: https://github.com/lichess-org/lila/tree/eab0a91b911ee3ff50b29743fe017000c4e68932/public/piece/pixel/
 
-License texts in this directory: GPL-2.0.txt, Apache-2.0.txt, MIT.txt, CC0-1.0.txt, CC-BY-4.0.txt, CC-BY-SA-4.0.txt, CC-BY-NC-SA-4.0.txt, AGPL-3.0.txt. The SVGs are distributed as separate original editable assets; no artwork has been modified. NC sets are licensed only for non-commercial purposes; do not use them in a paid or commercial distribution without permission. Share-alike and attribution terms continue to apply to artwork and adaptations. GPL and AGPL artwork source is provided as the original SVG. No endorsement implied.
+License texts in this directory: GPL-2.0.txt, Apache-2.0.txt, MIT.txt, CC0-1.0.txt, CC-BY-4.0.txt, CC-BY-SA-4.0.txt, CC-BY-NC-SA-4.0.txt, AGPL-3.0.txt. The SVGs are distributed as separate original editable assets; the Minimal Warmth SVGs have only the exact empty Adobe Illustrator fallback element removed for validation compatibility; their drawing paths and colors are unchanged. These normalized files retain CC BY-NC-SA 4.0, attribution and source links. All other artwork is unmodified. NC sets are licensed only for non-commercial purposes; do not use them in a paid or commercial distribution without permission. Share-alike and attribution terms continue to apply to artwork and adaptations. GPL and AGPL artwork source is provided as the original SVG. No endorsement implied.
 Build-time downloads are pinned; all licenses and SVGs are included in offline precaching after successful build.
