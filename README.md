@@ -1,3 +1,7 @@
+# Chess Desk v5.2 — Chess Piece Studio
+
+22 piece sets, live previews, favorites and combination presets. See [UPDATE-v5.2.md](UPDATE-v5.2.md) for installation, artwork licensing and regression testing.
+
 # Chess Desk v5.0 — Analytics Intelligence Edition
 
 See [UPDATE-v5.0.md](UPDATE-v5.0.md) for the v4.5 → v5.0 patch, feature scope, data definitions and acceptance tests. Use Insights → Performance analytics → Visual intelligence. Classic analytics is retained.

@@ -1,4 +1,5 @@
-export const PIECE_SETS=['cburnett','chessnut','merida','fantasy','rhosgfx','spatial'];
+import {PIECE_SETS} from './piece-catalog.mjs';
+export {PIECE_SETS};
 export const BOARD_THEMES=[['sage','Grandmaster'],['walnut','Walnut'],['midnight','Midnight'],['marble','Marble'],['tournament','Tournament'],['royal','Royal']];
 export const PIECE_CODES=['w','b'].flatMap(c=>['K','Q','R','B','N','P'].map(p=>c+p));
 export const BOARD_DEFAULTS={pieceSet:'cburnett',board:'sage',animationMs:150,sounds:true,volume:75,coordinates:true,shadows:true,drag:true};
