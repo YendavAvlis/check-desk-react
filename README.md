@@ -87,3 +87,7 @@ See [UPDATE-v4.5.md](UPDATE-v4.5.md) for the appearance controls, build-time art
 ## v5.1 Theme Studio
 
 Nine preset themes plus one saved custom theme. Open Workspace → Settings & backups → Appearance / accessibility. Preview, validate, apply, export or import a palette. Appearance data is separate from game backups; see [UPDATE-v5.1.md](UPDATE-v5.1.md) for installation and verification.
+
+## v5.1.1 Unified Interactive Controls
+
+Theme-aware shared cards, switches, checkboxes, radio groups, segmented controls and sliders. See [UPDATE-v5.1.1.md](UPDATE-v5.1.1.md) for installation, test results and acceptance checks.
