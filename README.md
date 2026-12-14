@@ -1,3 +1,7 @@
+# Chess Desk v5.3 — Premium Dark Theme Collection
+
+17 application presets, theme favorites and filters, eight new coordinated appearances. See [UPDATE-v5.3.md](UPDATE-v5.3.md) for installation and regression checks. Includes the v5.2 SVG build fix.
+
 # Chess Desk v5.2 — Chess Piece Studio
 
 22 piece sets, live previews, favorites and combination presets. See [UPDATE-v5.2.md](UPDATE-v5.2.md) for installation, artwork licensing and regression testing.
