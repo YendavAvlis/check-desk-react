@@ -9,4 +9,14 @@ export type EngineEval={kind:'cp'|'mate';value:number;depth:number;pv:string[];b
 export type EngineReport={signature:string;engine:string;at:number;depth:number;positions:EngineEval[]};
 export type TrainingTask={id:string;title:string;reason:string;exercise:string;target:string;gameIds:string[];action:string;date:string;minutes:number;done:boolean;note:string;completedAt:number|null};
 export type TrainingPlan={created:number;mode:string;minutes:number;days:number;items:TrainingTask[]};
-export type State={advanced?:any;trainingPlan?:TrainingPlan|null;engineReports?:Record<string,EngineReport>;version:number;user:string;target:number;baseline:number|null;baselineDate:string;months:number;games:Game[];stats:Record<string,any>;snapshots:{mode:string;t:number;rating:number}[];reviews:Record<string,Review>;sessions:Session[];repertoire:Opening[];lastSync?:number|null};
+export type TalMatch={id:string;color:string;depth:number;moves:string[];left:number[];since:number|null};
+export type TalProgress={
+  position:string;
+  records:Record<string,{runs:number;matched:number;clean:number;last:number}>;
+  notes:Record<string,string>;
+  weeks:number[];
+  rapid:{id:string;game?:Game}[];
+  match:TalMatch|null;
+  timer:{date:string;index:number;left:number;since:number|null}|null;
+};
+export type State={tal:TalProgress;advanced?:any;trainingPlan?:TrainingPlan|null;engineReports?:Record<string,EngineReport>;version:number;user:string;target:number;baseline:number|null;baselineDate:string;months:number;games:Game[];stats:Record<string,any>;snapshots:{mode:string;t:number;rating:number}[];reviews:Record<string,Review>;sessions:Session[];repertoire:Opening[];lastSync?:number|null};

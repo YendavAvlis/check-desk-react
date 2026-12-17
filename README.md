@@ -1,3 +1,9 @@
+# Chess Desk v5.4 · Play like Tal
+
+Open **Train → Play like Tal** for the daily routine, 20 interactive positions, opening playbook, 12 weekly assignments and Rapid 30 challenge. The master library includes 15 Tal games. Local 10+0 practice and post-game analysis work offline once the app has cached its assets.
+
+See [installation, backup behavior and regression checks](UPDATE-v5.4.md).
+
 # Chess Desk v5.3 — Premium Dark Theme Collection
 
 17 application presets, theme favorites and filters, eight new coordinated appearances. See [UPDATE-v5.3.md](UPDATE-v5.3.md) for installation and regression checks. Includes the v5.2 SVG build fix.
