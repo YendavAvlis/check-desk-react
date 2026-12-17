@@ -1,3 +1,9 @@
+# Chess Desk v5.7 · Tactical Studio
+
+Open **Train → Tactical Studio** for the adaptive daily queue, twelve *Would Tal sacrifice?* decisions, Play it out against offline Stockfish, and five, fifteen or thirty minutes in Training Focus. You can also start from Personal puzzles, Advanced review or the current Tal exercise.
+
+See [the v5.4 upgrade, review intervals and regression checks](UPDATE-v5.7.md).
+
 # Chess Desk v5.4 · Play like Tal
 
 Open **Train → Play like Tal** for the daily routine, 20 interactive positions, opening playbook, 12 weekly assignments and Rapid 30 challenge. The master library includes 15 Tal games. Local 10+0 practice and post-game analysis work offline once the app has cached its assets.

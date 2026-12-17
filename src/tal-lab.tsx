@@ -506,6 +506,11 @@ export function TalLab({ s, save, busy, navigate, review }: Props) {
           <Practice key={tal.position + generation} {...props} pick={pick} />
           <div className="tal-panel tal-right">
             <Routine s={s} save={save} busy={busy} change={change} />
+            <button className="card tal-challenge" disabled={busy} onClick={()=>navigate('Tactics','t:'+tal.position)}>
+              <span className="tal-meta">Tactical Studio</span>
+              <b>Play this position against Stockfish</b>
+              <ChevronRight />
+            </button>
             <button className="card tal-challenge" onClick={() => change('Rapid 30')}>
               <span className="tal-meta">Rapid 30</span>
               <b>{tal.match ? 'Resume practice' : tal.rapid.length + ' / 30 games'}</b>

@@ -19,4 +19,25 @@ export type TalProgress={
   match:TalMatch|null;
   timer:{date:string;index:number;left:number;since:number|null}|null;
 };
-export type State={tal:TalProgress;advanced?:any;trainingPlan?:TrainingPlan|null;engineReports?:Record<string,EngineReport>;version:number;user:string;target:number;baseline:number|null;baselineDate:string;months:number;games:Game[];stats:Record<string,any>;snapshots:{mode:string;t:number;rating:number}[];reviews:Record<string,Review>;sessions:Session[];repertoire:Opening[];lastSync?:number|null};
+export type State={tactics:Tactics;tal:TalProgress;advanced?:any;trainingPlan?:TrainingPlan|null;engineReports?:Record<string,EngineReport>;version:number;user:string;target:number;baseline:number|null;baselineDate:string;months:number;games:Game[];stats:Record<string,any>;snapshots:{mode:string;t:number;rating:number}[];reviews:Record<string,Review>;sessions:Session[];repertoire:Opening[];lastSync?:number|null};
+
+export type TacticalCard = {
+  id:string; kind:string; title:string; source:string; fen:string; moves:string[];
+  ref?:string; hint:string; prompt:string; lesson:string; played?:string; goal?:string;
+  candidates?:{san:string;move:string}[]; key?:number; gameId?:string;
+};
+export type TacticalSession = {
+  order:string[]; index:number; mode:string; focus:boolean; step:number; hinted:boolean; flipped:boolean;
+  moves:string[]; finished:boolean;
+  timer:{minutes:number;left:number;since:number|null}|null;
+  answer:{grade:string;move:string|null;at:number}|null;
+};
+export type TacticalScore = Pick<EngineEval,'kind'|'value'>;
+export type TacticalAttempt = {
+  at:number; moves:string[]; depth:number; fen:string; before:TacticalScore; after:TacticalScore; result:string;
+};
+export type Tactics = {
+  session:TacticalSession|null; bar:boolean; depth:number;
+  reviews:Record<string,{grade:string;count:number;streak:number;at:number;due:number;first:number}>;
+  attempts:Record<string,TacticalAttempt[]>;
+};
