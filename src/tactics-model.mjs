@@ -1,4 +1,5 @@
 import { Chess } from 'chess.js';
+import { academyCards } from './academy-model.mjs';
 import { studyCards } from './tactics-cards.mjs';
 import { attempt } from './advanced-model.mjs';
 import { recordRun, dayKey, timerLeft, uci } from './tal-model.mjs';
@@ -70,6 +71,7 @@ export function dailyQueue(cards, reviews, legacy, talRecords, now = Date.now())
       if (dayKey(new Date(r.first)) === dayKey(new Date(now))) used++;
       continue;
     }
+    if(c.kind==='academy')continue; // Unseen positions are introduced by the selected program.
     const past = c.kind === 'personal' ? legacy?.[c.ref] : c.kind === 'tal' ? talRecords?.[c.ref] : null;
     if (past && (past.successes ?? past.clean) < (past.attempts ?? past.runs)) hard.push(c);
     else buckets[c.kind].push(c);
@@ -220,7 +222,7 @@ export function finishPlay(t, card, before, after, at = Date.now()) {
 const plain = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const time = (x) => Number.isSafeInteger(x) && x >= 0 && x < 8640000000000000;
 const key = (x) =>
-  typeof x === 'string' && /^(?:[dt]:[a-z0-9-]{1,64}|p:\d+:\d+:\d+:\d+)$/.test(x) && x.length < 100;
+  typeof x === 'string' && (!x.startsWith('a:') || academyCards().some(c=>c.id===x)) && /^(?:[adt]:[a-z0-9-]{1,64}|p:\d+:\d+:\d+:\d+)$/.test(x) && x.length < 100;
 const isMove = (m) => typeof m === 'string' && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(m);
 const validMoves = (a) => Array.isArray(a) && a.length <= MAX_PLIES && a.every(isMove);
 const score = (x) => plain(x) && ['cp', 'mate'].includes(x.kind) && Number.isSafeInteger(x.value);
@@ -284,7 +286,7 @@ function validSession(q, t) {
     return false;
   if (q.finished && !t.attempts[id]?.length) return false;
   if (q.mode === 'drill' && (q.moves.length || q.finished)) return false;
-  const c = studyCards().find((x) => x.id === id);
+  const c = (id.startsWith('a:')?academyCards():studyCards()).find((x) => x.id === id);
   if (c) {
     if (q.step >= c.moves.length) return false;
     if (a?.move) boardAt(c.fen, [...c.moves.slice(0, q.step), a.move]);

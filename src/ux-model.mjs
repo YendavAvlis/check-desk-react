@@ -3,9 +3,9 @@ import {favoritesOf} from './piece-catalog.mjs';
 import {normalizeBoardPrefs} from './board-prefs.mjs';
 export const GROUPS=[
  {id:'home',label:'Home',items:[{label:'Overview',tab:'Overview'}]},
- {id:'review',label:'Review',items:[{label:'Game library',tab:'Games'},{label:'Stockfish analysis',tab:'Engine'},{label:'Advanced review',tab:'Advanced',section:'Review+'}]},
- {id:'train',label:'Train',items:[{label:'Training plan',tab:'Training'},{label:'Tactical Studio',tab:'Tactics'},{label:'Play like Tal',tab:'Tal'},{label:'Opening repertoire',tab:'Repertoire'},{label:'Personal puzzles',tab:'Advanced',section:'Puzzles'},{label:'Endgames',tab:'Advanced',section:'Endgames'},{label:'Master games',tab:'Advanced',section:'Library'}]},
- {id:'insights',label:'Insights',items:[{label:'Performance analytics',tab:'Analytics'},{label:'Weaknesses',tab:'Weaknesses'},{label:'Opponent preparation',tab:'Advanced',section:'Opponent'},{label:'Transpositions',tab:'Advanced',section:'Transpositions'},{label:'Rating forecast',tab:'Advanced',section:'Forecast'}]},
+ {id:'review',label:'Review',items:[{label:'Game library',tab:'Games'},{label:'Stockfish analysis',tab:'Engine'},{label:'Post-game Coach',tab:'Coach'},{label:'Advanced review',tab:'Advanced',section:'Review+'}]},
+ {id:'train',label:'Train',items:[{label:'Training plan',tab:'Training'},{label:'Tactical Studio',tab:'Tactics'},{label:'Grandmaster Academy',tab:'Academy'},{label:'Play like Tal',tab:'Tal'},{label:'Opening repertoire',tab:'Repertoire'},{label:'Personal puzzles',tab:'Advanced',section:'Puzzles'},{label:'Endgames',tab:'Advanced',section:'Endgames'},{label:'Master games',tab:'Advanced',section:'Library'}]},
+ {id:'insights',label:'Insights',items:[{label:'Performance analytics',tab:'Analytics'},{label:'Personal Chess DNA',tab:'DNA'},{label:'Weaknesses',tab:'Weaknesses'},{label:'Opponent preparation',tab:'Advanced',section:'Opponent'},{label:'Transpositions',tab:'Advanced',section:'Transpositions'},{label:'Rating forecast',tab:'Advanced',section:'Forecast'}]},
  {id:'workspace',label:'Workspace',items:[{label:'Study history',tab:'Development'},{label:'Weekly reports',tab:'Advanced',section:'Weekly'},{label:'Encrypted sync',tab:'Advanced',section:'Sync'},{label:'Settings & backups',tab:'Settings'}]}
 ];
 export const routes=GROUPS.flatMap(g=>g.items);

@@ -79,7 +79,7 @@ export function DrillResult({
       </div>
       <div className="ts-stack ts-example">
         <span className="ts-kicker">
-          {decision ? plans[card.key!] : card.kind === 'tal' ? 'Study line' : 'Saved suggestion'}
+          {decision ? plans[card.key!] : card.kind !== 'personal' ? 'Study line' : 'Saved suggestion'}
         </span>
         <button
           className="ts-line"

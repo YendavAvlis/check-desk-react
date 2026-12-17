@@ -58,7 +58,7 @@ test('Tal is a first-class Train route without displacing the two previous class
     ['opera-1858', 'capablanca-1924'],
   );
   assert.equal(talGames.length, 15);
-  assert.equal(new Set(classics.map((g) => g.id)).size, 17);
+  assert.equal(new Set(classics.map((g) => g.id)).size, 29);
   assert.deepEqual(defaults().games, []);
   for (const g of talGames) {
     const c = new Chess();

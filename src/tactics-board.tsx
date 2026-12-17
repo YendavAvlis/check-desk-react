@@ -142,7 +142,7 @@ export function StudioBoard({ s, session: q, card, busy, back, save, saveStatus 
       ? 'Would Tal sacrifice?'
       : card.kind === 'personal'
         ? 'My mistakes'
-        : 'Play like Tal';
+        : card.kind==='academy'?'Grandmaster Academy':'Play like Tal';
   const tries = t.attempts[card.id] || [];
   const saveT = (value: Tactics) => {
     if (!busy) save({ ...s, tactics: value });

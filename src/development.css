@@ -1,0 +1,653 @@
+/* Coaching and training use the same palette as the board and the PWA shell. */
+.cd6 {
+  --six-tint: color-mix(in srgb, var(--green) 9%, var(--panel));
+  --six-rim: color-mix(in srgb, var(--green) 40%, var(--border));
+  --six-gap: clamp(12px, 1.45vw, 22px);
+  display: grid;
+  gap: var(--six-gap);
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  margin: 0 auto;
+  max-width: 1180px;
+  color: var(--ink);
+  container: develop/inline-size;
+}
+.cd6 * {
+  min-width: 0;
+}
+.cd6 :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.six-title h1 {
+  font-size: clamp(1.86rem, 3.25vw, 2.7rem);
+  letter-spacing: -0.048em;
+  line-height: 1.16;
+  margin-top: 6px;
+}
+.cd6 h2 {
+  font-size: clamp(1.22rem, 1.75vw, 1.5rem);
+  letter-spacing: -0.032em;
+  line-height: 1.24;
+}
+.cd6 h3 {
+  font-size: 1.08rem;
+  letter-spacing: -0.01em;
+}
+.cd6 p,
+.cd6 small {
+  color: var(--muted);
+  line-height: 1.46;
+}
+.cd6 small {
+  font-size: 0.84rem;
+  font-weight: 450;
+}
+.cd6 .six-title p {
+  margin-top: 7px;
+}
+.cd6 .card,
+.cd6.six-brief {
+  margin: 0;
+  padding: clamp(16px, 1.9vw, 24px);
+  border-radius: 17px;
+}
+.six-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.six-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--six-gap);
+}
+.six-between,
+.six-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.six-between {
+  justify-content: space-between;
+}
+.cd6 button:not(.square):not(.acad-card),
+.cd6 summary,
+.cd6 a,
+.six-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.cd6 button:not(.square),
+.cd6 summary,
+.cd6 a {
+  min-height: 44px;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  font-weight: 600;
+  max-width: 100%;
+  white-space: normal;
+}
+.cd6 :is(button:not(.square), summary, a):focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+.cd6 button:not(.square):hover:not(:disabled) {
+  border-color: var(--green);
+}
+.cd6 .lucide {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  vertical-align: middle;
+  stroke-width: 1.85;
+}
+.six-label {
+  font-size: 0.75rem;
+  font-weight: 730;
+  letter-spacing: 0.113em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  color: var(--green);
+  width: fit-content;
+}
+.cd6 :is(a, summary) {
+  color: var(--green);
+  cursor: pointer;
+  width: fit-content;
+}
+.cd6 summary::after {
+  content: '+';
+  margin-left: 5px;
+}
+.cd6 details[open] summary::after {
+  content: '−';
+}
+.cd6 details p {
+  margin: 6px 0 9px;
+}
+.cd6 select {
+  max-width: 100%;
+  min-height: 44px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.cd6 label:not(.uc-choice):not(.uc-option) {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+.cd6 label select {
+  width: 100%;
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+.cd6 button.six-link,
+.six-game-link {
+  background: transparent;
+  color: var(--green);
+  padding: 6px 8px;
+  border: 1px solid transparent;
+}
+.cd6 button.six-jump {
+  justify-content: space-between !important;
+  text-align: left;
+  gap: 12px;
+  padding: 12px 14px;
+}
+.six-jump small {
+  display: block;
+  margin-top: 4px;
+}
+.six-jump span:last-child {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--green);
+  flex: none;
+}
+.cd6 .card.six-tinted,
+.cd6 .dna-note,
+.cd6.six-brief {
+  background: linear-gradient(125deg, var(--six-tint), var(--panel));
+  border: 1px solid var(--six-rim);
+}
+.cd6.six-brief {
+  width: 100%;
+  max-width: none;
+  gap: 10px;
+}
+.cd6.six-brief button {
+  justify-self: start;
+}
+.six-filter {
+  display: grid;
+  align-items: end;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.six-coverage {
+  border-block: 1px solid var(--border);
+  padding: 10px 2px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.six-coverage b {
+  color: var(--green);
+}
+.six-score {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 1.45rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex-wrap: wrap;
+}
+.six-position .board {
+  width: 100%;
+  margin: auto;
+}
+.six-position .uc-options,
+.dna-filters .uc-options,
+.acad-tabs .uc-options {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+.six-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cd6 .six-line button {
+  padding: 8px;
+}
+.six-line button[aria-pressed='true'] {
+  color: var(--green);
+  border-color: var(--green);
+}
+.six-position .board button.square,
+.acad-preview .square {
+  padding: 0;
+  min-height: 0;
+  min-width: 0;
+}
+/* Chromeless vector plot. The adjacent list is the numeric alternative. */
+.dna-filters {
+  display: grid;
+  gap: var(--six-gap);
+  grid-template-columns: 1fr 1fr;
+}
+.dna-filters fieldset,
+.acad-tabs fieldset {
+  margin: 0;
+}
+.dna-overview {
+  align-items: center;
+}
+.dna-figure {
+  width: 100%;
+  max-width: 530px;
+  margin: auto;
+}
+.dna-chart {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  display: block;
+}
+.dna-chart g {
+  cursor: pointer;
+  outline: none;
+}
+.dna-chart .dna-ring,
+.dna-chart .dna-ray {
+  stroke: var(--border);
+  fill: none;
+  stroke-width: 1;
+}
+.dna-chart .dna-fill {
+  stroke: var(--green);
+  stroke-width: 2;
+  opacity: 0.7;
+}
+.dna-chart .dna-now {
+  fill: color-mix(in srgb, var(--green) 16%, transparent);
+  stroke: var(--green);
+  stroke-width: 2;
+}
+.dna-chart .dna-old {
+  stroke: var(--gold);
+  fill: none;
+  stroke-dasharray: 5 4;
+  stroke-width: 1.9;
+}
+.dna-chart .dna-past {
+  stroke: var(--gold);
+  fill: var(--panel);
+  stroke-width: 2;
+}
+.dna-chart .dna-dot {
+  fill: var(--green);
+  stroke: var(--panel);
+  stroke-width: 1.5;
+}
+.dna-chart text {
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 550;
+}
+.dna-chart .dna-value {
+  fill: var(--green);
+  font-weight: 750;
+  font-size: 13px;
+}
+.dna-chart rect {
+  fill: transparent;
+  stroke: transparent;
+  transition: fill var(--motion);
+}
+.dna-chart g:is(:hover, :focus, [aria-pressed='true']) rect {
+  fill: var(--six-tint);
+  stroke: var(--green);
+}
+.dna-chart g:focus-visible rect {
+  stroke-width: 3;
+}
+.dna-chart g[aria-pressed='true'] .dna-ray {
+  stroke: var(--green);
+  stroke-dasharray: 2 4;
+}
+.dna-legend {
+  justify-content: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  gap: 18px;
+}
+.dna-legend span:before {
+  content: '';
+  display: inline-block;
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  background: var(--green);
+  margin-right: 6px;
+}
+.dna-legend span + span:before {
+  border: 2px solid var(--gold);
+  background: none;
+}
+.dna-list {
+  display: grid;
+  gap: 5px;
+}
+.cd6 .dna-list button:not(.square) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px 72px;
+  text-align: left;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom-color: var(--border);
+  padding: 10px 11px;
+  border-radius: 11px;
+}
+.cd6 .dna-list button:not(.square)[aria-pressed='true'] {
+  background: var(--six-tint);
+  border-color: var(--six-rim);
+}
+.dna-list small {
+  display: block;
+  font-size: 0.79rem;
+}
+.dna-list button > b,
+.dna-list button > small {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.dna-list button > b {
+  color: var(--green);
+  font-size: 1.1rem;
+}
+.dna-note {
+  padding: 11px;
+  border-radius: 11px;
+}
+.dna-note svg {
+  color: var(--green);
+}
+.dna-stats,
+.acad-stats {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.dna-stats > div,
+.acad-stats > span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.dna-stats b,
+.acad-stats b {
+  font-size: 1.5rem;
+  line-height: 1.18;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.acad-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.acad-catalog {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--six-gap);
+}
+.cd6 .acad-card {
+  display: grid;
+  text-align: left;
+  grid-template-columns: clamp(90px, 10vw, 134px) minmax(0, 1fr);
+  padding: 0;
+  border-radius: 17px;
+  overflow: hidden;
+  background: var(--panel);
+}
+.acad-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-right: 1px solid var(--border);
+  color: var(--green);
+  isolation: isolate;
+  background-color: var(--six-tint);
+  background-image: repeating-conic-gradient(
+    color-mix(in srgb, currentColor 9%, transparent) 0 25%,
+    transparent 0 50%
+  );
+  background-size: 56px 56px;
+}
+.acad-card:nth-child(4n + 2) .acad-cover,
+.acad-card:nth-child(4n + 3) .acad-cover {
+  color: var(--gold);
+}
+.acad-cover:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, var(--panel), transparent 78%);
+  z-index: -1;
+}
+.acad-monogram {
+  font:
+    600 clamp(21px, 2.4vw, 35px) Georgia,
+    serif;
+  letter-spacing: -0.05em;
+}
+.acad-cover .lucide {
+  position: absolute;
+  bottom: calc(50% + 24px);
+  height: 20px;
+  width: 20px;
+}
+.acad-copy {
+  display: grid;
+  gap: 6px;
+  padding: clamp(15px, 1.6vw, 24px);
+}
+.acad-copy > b {
+  font-size: clamp(1.06rem, 1.5vw, 1.32rem);
+  letter-spacing: -0.025em;
+}
+.acad-copy > span {
+  color: var(--muted);
+  font-weight: 500;
+}
+.acad-copy .acad-open {
+  margin-top: 8px;
+  color: var(--green);
+  font-size: 0.91rem;
+  font-weight: 700;
+}
+.acad-copy progress {
+  height: 5px;
+  margin-top: 4px;
+  accent-color: var(--green);
+  width: 100%;
+}
+.acad-ring {
+  width: 99px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  position: relative;
+  flex: none;
+}
+.acad-ring svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.acad-ring b {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.acad-feature {
+  display: grid;
+  grid-template-columns: minmax(156px, 31%) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(14px, 2.3vw, 30px);
+}
+.acad-preview {
+  width: 100%;
+  max-width: 274px;
+  justify-self: center;
+  pointer-events: none;
+}
+.acad-preview .coordinate {
+  display: none;
+}
+.acad-tabs legend {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.acad-replay .replay-workspace {
+  width: 100%;
+}
+.acad-replay .replay-workspace.replay-focus {
+  grid-column: 1/-1;
+}
+.acad-replay .replay-controls button {
+  padding-inline: 10px;
+}
+.acad-replay .moves {
+  max-height: 182px;
+}
+.cd6 .acad-replay .moves button {
+  padding: 6px;
+  font-size: 0.86rem;
+  min-height: 34px;
+}
+@container develop (max-width:775px) {
+  .six-cols,
+  .dna-filters,
+  .acad-catalog {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cd6 .acad-card {
+    grid-template-columns: minmax(84px, 25%) minmax(0, 1fr);
+  }
+  .acad-ring {
+    width: 80px;
+  }
+  .dna-figure,
+  .six-position {
+    align-self: center;
+    max-width: 440px;
+    width: 100%;
+  }
+  .acad-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .dna-list button > small {
+    font-size: 0.76rem;
+  }
+  .acad-feature {
+    grid-template-columns: minmax(115px, 36%) minmax(0, 1fr);
+  }
+  .six-filter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container develop (max-width:510px) {
+  .cd6 .card {
+    padding: 14px;
+  }
+  .cd6 .six-title p {
+    font-size: 0.93rem;
+  }
+  .acad-feature {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .acad-preview {
+    max-width: 222px;
+  }
+  .acad-stats > span,
+  .dna-stats > div {
+    padding: 10px;
+    font-size: 0.82rem;
+  }
+  .dna-stats,
+  .acad-stats {
+    gap: 6px;
+  }
+  .dna-stats b,
+  .acad-stats b {
+    font-size: 1.2rem;
+  }
+  .dna-stats small,
+  .cd6 .dna-list small {
+    font-size: 0.72rem;
+  }
+  .cd6 .dna-list button:not(.square) {
+    grid-template-columns: minmax(0, 1fr) 42px 50px;
+    padding: 9px 5px;
+    font-size: 0.86rem;
+  }
+  .cd6 .six-jump {
+    padding: 10px;
+  }
+  .six-jump span:last-child {
+    flex: 0 1 auto;
+    font-size: 0.82rem;
+  }
+  .six-jump span:first-child {
+    flex: 1 1 50%;
+  }
+  .cd6 .six-row > button {
+    flex: auto;
+  }
+  .cd6 .uc-option .uc-face {
+    padding-inline: 4px;
+  }
+  .cd6 .acad-card {
+    grid-template-columns: 65px minmax(0, 1fr);
+  }
+  .acad-copy {
+    padding: 13px 11px;
+    gap: 5px;
+  }
+  .acad-copy > span {
+    font-size: 0.87rem;
+  }
+  .acad-copy small {
+    font-size: 0.78rem;
+  }
+  .cd6 .acad-replay .replay-controls button {
+    padding-inline: 7px;
+  }
+  .cd6 .acad-replay .replay-controls {
+    gap: 5px;
+  }
+  .acad-ring {
+    width: 67px;
+  }
+  .acad-ring b {
+    font-size: 0.99rem;
+  }
+}

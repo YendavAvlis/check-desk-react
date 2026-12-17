@@ -523,7 +523,7 @@ export function TalLab({ s, save, busy, navigate, review }: Props) {
       {section === 'Positions' && <Positions tal={tal} pick={pick} busy={busy} navigate={navigate} />}
       {section === 'Playbook' && <Playbook s={s} save={save} busy={busy} navigate={navigate} pick={pick} />}
       {section === '12 weeks' && <Program s={s} {...props} pick={pick} change={change} />}
-      {section === 'Rapid 30' && <Rapid s={s} save={save} {...props} review={review} />}
+      {section === 'Rapid 30' && <Rapid onCoach={id=>navigate('Coach',JSON.stringify([id,0]))} s={s} save={save} {...props} review={review} />}
     </div>
   );
 }

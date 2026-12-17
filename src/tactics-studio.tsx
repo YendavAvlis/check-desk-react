@@ -24,6 +24,7 @@ import {
   startSession,
   boardAt,
 } from './tactics-model.mjs';
+import {academyCards,courses,programCards} from './academy-model.mjs';
 import { personalCards, studyCards } from './tactics-cards.mjs';
 import { timerLeft } from './tal-model.mjs';
 import { clockLabel } from './tal-match.mjs';
@@ -31,12 +32,12 @@ import { StudioBoard } from './tactics-board';
 import type { State, TacticalCard, TacticalSession } from './types';
 import './tactics.css';
 
-const titles = { decision: 'Would Tal sacrifice?', tal: 'Play like Tal', personal: 'My mistakes' };
+const titles = { academy:'Grandmaster Academy',decision: 'Would Tal sacrifice?', tal: 'Play like Tal', personal: 'My mistakes' };
 const choices = [
   ['all', 'All positions'],
   ['personal', 'My mistakes'],
   ['decision', 'Would Tal sacrifice?'],
-  ['tal', 'Tal studies'],
+  ['tal', 'Tal studies'],['academy','Academy studies'],
   ['due', 'Due now'],
   ['played', 'Saved lines'],
 ];
@@ -51,7 +52,7 @@ type Props = {
   save: (s: State) => void;
   busy: boolean;
   target: string;
-  navigate: (tab: string) => void;
+  navigate: (tab: string, target?:string) => void;
   saveStatus: string;
 };
 export function TacticalStudio({ s, save, busy, target, navigate, saveStatus }: Props) {
@@ -62,7 +63,7 @@ export function TacticalStudio({ s, save, busy, target, navigate, saveStatus }: 
       personalCards([...s.games, ...s.tal.rapid.flatMap((r) => (r.game ? [r.game] : []))], s.engineReports),
     [s.games, s.tal.rapid, s.engineReports],
   );
-  const cards: TacticalCard[] = useMemo(() => [...personal, ...studyCards()], [personal]);
+  const cards: TacticalCard[] = useMemo(() => [...personal, ...studyCards(), ...academyCards()], [personal]);
   const byId = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
   const current = q ? byId.get(currentId(q)) : null;
   const [now, setNow] = useState(Date.now);
@@ -101,8 +102,13 @@ export function TacticalStudio({ s, save, busy, target, navigate, saveStatus }: 
     if (init.current || busy) return;
     init.current = true;
     if (target) {
-      const c = byId.get(target);
-      if (c) start([c, ...cards.filter((p) => p.kind === c.kind && p.id !== target)], 'play');
+      const course=target.startsWith('course:')?courses.find(x=>x.id===target.split(':')[1]):undefined;
+      const id=target.replace(/^course:[a-z]+:|^solve:/,'');
+      const c=byId.get(id);
+      const solve=!!course||target.startsWith('solve:');
+      const list=course?programCards(course):cards.filter(p=>p.kind===c?.kind);
+      const at=list.findIndex(x=>x.id===id);
+      if(c&&at>=0) start([...list.slice(at),...list.slice(0,at)],solve?'drill':'play');
       else {
         setView(false);
         setNotice(
@@ -178,6 +184,7 @@ export function TacticalStudio({ s, save, busy, target, navigate, saveStatus }: 
           <History /> Saved lines
         </button>
       </div>
+      {target.startsWith('course:')&&<button onClick={()=>navigate('Academy',target.split(':')[1])}>Return to Academy</button>}
       {busy && <p role="status">Finishing sync before training…</p>}
       {notice && <p role="status">{notice}</p>}
       {q &&

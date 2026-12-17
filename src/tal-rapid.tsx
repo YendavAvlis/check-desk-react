@@ -179,8 +179,8 @@ function LocalGame({ tal, update, busy }: TalProps) {
   );
 }
 
-type RapidProps = TalProps & { s: State; save: (s: State) => void; review: (g: Game) => void };
-export function Rapid({ s, tal, save, update, review, busy }: RapidProps) {
+type RapidProps = TalProps & { onCoach:(id:string)=>void;s: State; save: (s: State) => void; review: (g: Game) => void };
+export function Rapid({ s, tal, save, update, review, busy, onCoach }: RapidProps) {
   const [color, setColor] = useState('White'),
     [depth, setDepth] = useState('3'),
     [chosen, setChosen] = useState('');
@@ -201,7 +201,7 @@ export function Rapid({ s, tal, save, update, review, busy }: RapidProps) {
         <button className="tal-flat" onClick={() => setAnalyze(null)}>
           <ArrowLeft /> Back to Rapid 30
         </button>
-        <EngineLab
+        <EngineLab onCoach={onCoach}
           games={[analyze]}
           initialGameId={analyze.id}
           reports={s.engineReports || {}}

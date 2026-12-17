@@ -1,3 +1,9 @@
+# Chess Desk v6.0 · Grandmaster Academy
+
+This update brings v5.8, v5.9 and v6.0 to the v5.7 app. Open **Review → Post-game Coach** to inspect a completed game with Stockfish, **Insights → Personal Chess DNA** to compare your decisions across two periods, or **Train → Grandmaster Academy** to start one of eight programs.
+
+See the [v5.7 upgrade guide, metric definitions and regression checks](UPDATE-v6.0.md).
+
 # Chess Desk v5.7 · Tactical Studio
 
 Open **Train → Tactical Studio** for the adaptive daily queue, twelve *Would Tal sacrifice?* decisions, Play it out against offline Stockfish, and five, fifteen or thirty minutes in Training Focus. You can also start from Personal puzzles, Advanced review or the current Tal exercise.
