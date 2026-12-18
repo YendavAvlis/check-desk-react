@@ -501,6 +501,9 @@ export function TalLab({ s, save, busy, navigate, review }: Props) {
           </div>
           <h1>Play like Tal</h1>
         </div>
+        <button onClick={() => navigate('Spar')}>
+          <Crown size={17} /> {s.adaptive.match ? 'Resume sparring' : 'Start Tal sparring'}
+        </button>
         <button className="tal-weeklink" onClick={() => change('12 weeks')}>
           {week ? 'Week ' + week.week + ' of 12' : '12 weeks complete'}
           {week && <span>· {week.title}</span>} <ChevronRight />
@@ -519,7 +522,11 @@ export function TalLab({ s, save, busy, navigate, review }: Props) {
           <Practice key={tal.position + generation} {...props} pick={pick} />
           <div className="tal-panel tal-right">
             <Routine s={s} save={save} busy={busy} change={change} />
-            <button className="card tal-challenge" disabled={busy} onClick={()=>navigate('Tactics','t:'+tal.position)}>
+            <button
+              className="card tal-challenge"
+              disabled={busy}
+              onClick={() => navigate('Tactics', 't:' + tal.position)}
+            >
               <span className="tal-meta">Tactical Studio</span>
               <b>Play this position against Stockfish</b>
               <ChevronRight />
@@ -536,7 +543,15 @@ export function TalLab({ s, save, busy, navigate, review }: Props) {
       {section === 'Positions' && <Positions tal={tal} pick={pick} busy={busy} navigate={navigate} />}
       {section === 'Playbook' && <Playbook s={s} save={save} busy={busy} navigate={navigate} pick={pick} />}
       {section === '12 weeks' && <Program s={s} {...props} pick={pick} change={change} />}
-      {section === 'Rapid 30' && <Rapid onCoach={id=>navigate('Coach',JSON.stringify([id,0]))} s={s} save={save} {...props} review={review} />}
+      {section === 'Rapid 30' && (
+        <Rapid
+          onCoach={(id) => navigate('Coach', JSON.stringify([id, 0]))}
+          s={s}
+          save={save}
+          {...props}
+          review={review}
+        />
+      )}
     </div>
   );
 }

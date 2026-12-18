@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Check, Crown, ExternalLink, GitBranch, Plus, Shuffle } from 'lucide-react';
+import { mastery } from './adaptive-book.mjs';
 import { Board } from './board';
 import { Segmented } from './controls';
 import { replay } from './chess';
@@ -187,6 +188,12 @@ export function OpeningPractice({ s, save, busy, target, navigate }: Props) {
                   begin(index);
                 }}
                 onNext={() => begin((index + 1) % lines.length)}
+                onContinue={() =>
+                  navigate(
+                    'Spar',
+                    JSON.stringify({ moves: data.moves, color, style: 'classic', origin: branch.name }),
+                  )
+                }
                 tip={branch.notes}
               />
             )
@@ -207,13 +214,23 @@ export function OpeningPractice({ s, save, busy, target, navigate }: Props) {
             </span>
             <h2>{branch.name}</h2>
             <p>{family.plan}</p>
+            <div className="six-row">
+              <button
+                onClick={() => navigate('Adaptive', family.id === 'italian' ? 'italian-mix' : family.id)}
+              >
+                <Shuffle />
+                Mix replies
+              </button>
+              <button onClick={() => navigate('Performance')}>View performance</button>
+            </div>
             <a href={branch.url} target="_blank" rel="noreferrer" title="Open source online">
               {branch.source}
               <ExternalLink />
             </a>
             {entry?.record && (
               <small role="status">
-                {entry.record.perfect} perfect / {entry.record.attempts} saved ·{' '}
+                {entry.record.perfect} perfect / {entry.record.attempts} saved · {mastery(entry.record)}%
+                mastery ·{' '}
                 {status === 'Due'
                   ? 'Review due'
                   : 'Review ' +

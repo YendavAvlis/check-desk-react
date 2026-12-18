@@ -1,7 +1,7 @@
 // Semantic icon assignments; no custom SVG geometry.
 export const GROUP_ICONS=Object.freeze({home:'home',review:'review',train:'target',insights:'chart',workspace:'layers'});
 export const ADVANCED_ICONS=Object.freeze({Puzzles:'puzzle',Opponent:'users',Endgames:'flag','Review+':'review',Library:'library',Sync:'sync',Transpositions:'branch',Weekly:'report',Forecast:'forecast'});
-export const TAB_ICONS=Object.freeze({Overview:'home',Games:'games',Engine:'cpu',Training:'plan',Coach:'review',Academy:'library',DNA:'chart',Tal:'crown',Tactics:'swing',Openings:'branch',Repertoire:'book',Analytics:'chart',Weaknesses:'warning',Development:'history',Settings:'settings'});
+export const TAB_ICONS=Object.freeze({Overview:'home',Games:'games',Engine:'cpu',Training:'plan',Coach:'review',Academy:'library',DNA:'chart',Tal:'crown',Tactics:'swing',Openings:'branch',Adaptive:'target',Spar:'crown',Performance:'chart',Repertoire:'book',Analytics:'chart',Weaknesses:'warning',Development:'history',Settings:'settings'});
 export function routeIcon(tab,section){return tab==='Advanced'?(Object.hasOwn(ADVANCED_ICONS,section)?ADVANCED_ICONS[section]:'layers'):(Object.hasOwn(TAB_ICONS,tab)?TAB_ICONS[tab]:'info')}
 export const TAG_ICONS=Object.freeze({'Opening knowledge':'book','Tactics / calculation':'target','Time management':'clock','Middlegame planning':'plan',Endgame:'flag','Blunder / hanging piece':'swing',Conversion:'trophy',Defense:'shield',Other:'info'});
 export function tagIcon(tag){return Object.hasOwn(TAG_ICONS,tag)?TAG_ICONS[tag]:'review'}

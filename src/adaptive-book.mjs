@@ -1,0 +1,197 @@
+import { Chess } from 'chess.js';
+import { openingBook } from './opening-book.mjs';
+import { dueStatus } from './repertoire-model.mjs';
+
+export const italianExtension = {
+  name: 'Italian Game',
+  color: 'White',
+  id: 'italian',
+  match: 'Italian',
+  against: '1…e5',
+  lines: [
+    {
+      name: 'Early d6 · Central challenge',
+      turn: 4,
+      line: '1. e4 e5 2. Nf3 Nc6 3. Bc4 d6 4. d4 exd4 5. Nxd4',
+      notes:
+        'Black has spent a tempo supporting e5. Use it to open the centre with d4 and develop the knight on d4.',
+    },
+  ],
+};
+export const families = [...openingBook, italianExtension];
+export const pools = [
+  { id: 'italian-mix', label: 'Italian & Evans', color: 'White', ids: ['italian', 'evans'] },
+  ...openingBook.map((f) => ({ id: f.id, label: f.name, color: f.color, ids: [f.id] })),
+  {
+    id: 'black-mix',
+    label: 'All seven defences',
+    color: 'Black',
+    ids: openingBook.filter((f) => f.color === 'Black').map((f) => f.id),
+  },
+];
+let cached;
+export function bookRows() {
+  if (!cached)
+    cached = families.flatMap((f) =>
+      f.lines.map((branch) => {
+        // The shipped, numbered SAN is checked by strict replay in the test suite.
+        const moves = branch.line.replace(/\d+\.\s*/g, '').split(' ');
+        return { family: f, branch, moves, key: f.color + ':' + moves.join(' ') };
+      }),
+    );
+  return cached;
+}
+export function mastery(record) {
+  // Five clean attempts are needed to reach 100%. Empty slots carry no credit.
+  return 20 * (record?.history || []).slice(-5).filter((a) => a.perfect).length;
+}
+export function poolRows(id, index, now = Date.now()) {
+  const pool = pools.find((f) => f.id === id) || pools[0];
+  return bookRows()
+    .filter((row) => pool.ids.includes(row.family.id))
+    .map((row) => {
+      const record = index.get(row.key)?.record;
+      const status = dueStatus(record, row.key, now);
+      return { ...row, mastery: mastery(record), record, status };
+    });
+}
+export function branches(rows, history) {
+  const compatible = rows.filter((r) => history.every((move, i) => r.moves[i] === move));
+  const choices = [...new Set(compatible.map((r) => r.moves[history.length]).filter(Boolean))];
+  return { choices, compatible, completed: compatible.find((r) => r.moves.length === history.length) };
+}
+// Give each distinct reply a chance. The weakest continuation under that
+// reply sets its weight, so a popular line never crowds out a rare defence.
+export function replyFor(rows, history, random = Math.random) {
+  const { choices, compatible } = branches(rows, history);
+  if (!choices.length) return null;
+  const weights = choices.map((move) =>
+    Math.max(
+      ...compatible
+        .filter((r) => r.moves[history.length] === move)
+        .map((r) => 1 + (100 - r.mastery) / 50 + (r.status === 'Due' ? 2 : 0)),
+    ),
+  );
+  let n = random() * weights.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < choices.length; i++) {
+    n -= weights[i];
+    if (n < 0) return choices[i];
+  }
+  return choices.at(-1);
+}
+export function playRound(rows, history, side, random = Math.random) {
+  const moves = [...history];
+  const { completed, choices } = branches(rows, moves);
+  if (!choices.length && !completed) throw Error('Unexpected opening position');
+  // Some short beginner lines are also prefixes of the deeper lines.
+  if (completed && (!choices.length || random() < 0.22)) return { moves, completed };
+  if ((moves.length % 2 === 0 ? 'White' : 'Black') !== side) {
+    const reply = replyFor(rows, moves, random);
+    if (reply) moves.push(reply);
+  }
+  return { moves, completed: undefined };
+}
+export function moveText(moves, offset = 0) {
+  return moves
+    .map((m, i) => {
+      const ply = i + offset,
+        number = Math.floor(ply / 2) + 1;
+      return (ply % 2 === 0 ? number + '. ' : i === 0 ? number + '… ' : '') + m;
+    })
+    .join(' ');
+}
+
+export const traps = [
+  {
+    id: 'shilling',
+    title: 'The poisoned e5 pawn',
+    setup: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4',
+    mistake: 'Nxe5',
+    punish: 'Qg5 Nxf7 Qxg2 Rf1 Qxe4+ Be2 Nf3#',
+    safe: 'Nxd4 exd4 O-O',
+    why: 'The queen hits e5 and g2 together. If the knight chases the rook on h8, Black can attack the exposed king.',
+    avoid:
+      'Exchange the advanced knight first. After the pawn recaptures, castle and prepare to challenge d4.',
+  },
+  {
+    id: 'pin',
+    title: 'An expensive queen',
+    setup: '1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5',
+    mistake: 'Bxd1',
+    punish: 'Bxf7+ Ke7 Nd5#',
+    safe: 'dxe5 Qxg4',
+    why: 'Taking the queen gives White two forcing moves. The bishop on f7 drives the king to e7, where the other knight delivers mate.',
+    avoid: 'Capture the e5 knight. White can take the bishop on g4, but the mating attack has gone.',
+  },
+  {
+    id: 'liver',
+    title: 'The exposed king on f7',
+    setup: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5',
+    mistake: 'Nxd5',
+    punish: 'Nxf7 Kxf7 Qf3+ Ke6 Nc3',
+    safe: 'Na5 Bb5+ c6 dxc6 bxc6',
+    why: 'The sacrifice draws the king out. Qf3+ attacks d5, and Nc3 brings another attacker to that square.',
+    avoid:
+      'Attack the c4 bishop with the knight on a5. Answer the bishop check with c6 and gain time to develop.',
+  },
+  {
+    id: 'elephant',
+    title: 'The apparent pin',
+    setup: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Nbd7 5. cxd5 exd5',
+    mistake: 'Nxd5',
+    punish: 'Nxd5 Bxd8 Bb4+ Qd2 Bxd2+ Kxd2 Kxd8',
+    safe: 'e3 Be7 Nf3',
+    why: 'The bishop check on b4 forces the queen to block. Black recovers the queen and emerges a piece ahead for a pawn.',
+    avoid: 'Support the centre and develop the kingside. The pin on f6 does not win the pawn.',
+  },
+];
+export function trapLine(trap, defend) {
+  const b = new Chess();
+  b.loadPgn(trap.setup, { strict: true });
+  if (!defend) b.move(trap.mistake, { strict: true });
+  const setup = b.history(),
+    color = b.turn() === 'w' ? 'White' : 'Black';
+  const moves = (defend ? trap.safe : trap.punish).split(' ');
+  return { setup, moves, color, key: 'trap-' + trap.id + (defend ? '-avoid' : '-punish') };
+}
+
+export function explainReply(fen, pv) {
+  if (!pv?.length) return '';
+  const names = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+  try {
+    const b = new Chess(fen),
+      m = b.move(pv[0]);
+    if (b.isCheckmate()) return m.san + ' ends the game immediately.';
+    if (m.captured)
+      return (
+        m.san + ' takes your ' + names[m.captured] + ' on ' + m.to + (b.inCheck() ? ' with check.' : '.')
+      );
+    if (b.inCheck()) return m.san + ' gives check, forcing you to answer before continuing your plan.';
+    const target = b
+      .board()
+      .flat()
+      .find(
+        (p) =>
+          p &&
+          p.color !== m.color &&
+          ['q', 'r', 'b', 'n'].includes(p.type) &&
+          b.attackers(p.square, m.color).includes(m.to),
+      );
+    if (target)
+      return (
+        m.san +
+        ' attacks your ' +
+        names[target.type] +
+        ' on ' +
+        target.square +
+        '. Check whether it needs protection.'
+      );
+    if (m.isKingsideCastle() || m.isQueensideCastle())
+      return m.san + ' moves the king to safety and brings a rook closer to the centre.';
+    if (['d4', 'e4', 'd5', 'e5'].includes(m.to))
+      return m.san + ' contests the centre. Check what changes on the adjacent files.';
+    return 'Compare the position after ' + m.san + ' with the engine line before choosing your plan.';
+  } catch {
+    return '';
+  }
+}

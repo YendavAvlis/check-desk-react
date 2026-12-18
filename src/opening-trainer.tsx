@@ -19,12 +19,14 @@ export function Trainer({
   startPly = 0,
   onFull,
   onNext,
+  onContinue,
   tip,
 }: {
   line: { data: Parsed | null };
   startPly?: number;
   onFull?: () => void;
   onNext?: () => void;
+  onContinue?: () => void;
   tip?: string;
   black: boolean;
   busy: boolean;
@@ -210,6 +212,7 @@ export function Trainer({
               </button>
             </>
           )}
+          {onContinue && <button onClick={onContinue}>Continue against Stockfish</button>}
           {onNext && (
             <button disabled={busy} onClick={onNext}>
               Next variation

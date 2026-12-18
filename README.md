@@ -1,3 +1,9 @@
+# Chess Desk v6.3 · Adaptive chess training
+
+Practise a surprise reply in **Train → Adaptive openings**, turn a missed move from your own games into an exercise in **Insights → Opening performance**, or play a game in **Train → Tal sparring**. All three use your local board, pieces and theme.
+
+See the [combined v6.1–v6.3 update guide](UPDATE-v6.3.md) for installation over v6.0.2, scoring, data storage and regression checks.
+
 # Chess Desk v6.0.2 · Opening practice
 
 Go to **Train → Opening practice** to play 12 Italian Game and eight Evans Gambit variations as White, or 28 lines from Mikhail Tal’s games as Black. Study the moves, start at a key position, or recall the full line and schedule a review. The built-in collection works offline without importing a repertoire.

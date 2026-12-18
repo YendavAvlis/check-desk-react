@@ -2,10 +2,10 @@ export const ENGINE='Stockfish 19 lite single (19.0.2)';
 export const DEFAULT_DEPTH = 19;
 export const ANALYSIS_DEPTHS = Object.freeze([8, 10, 12, 14, 16, 19]);
 // UCI reports scores from the side to move. Convert exactly once to White perspective.
-export function parseInfo(line,turn){
+export function parseInfo(line,turn,index=1){
  if(!line.startsWith('info ')||/\b(?:upperbound|lowerbound)\b/.test(line))return null;
  const score=line.match(/\bscore (cp|mate) (-?\d+)\b/), depth=line.match(/\bdepth (\d+)\b/), pv=line.match(/\bpv (.+)$/), multi=line.match(/\bmultipv (\d+)\b/);
- if(!score||!depth||(multi&&multi[1]!=='1'))return null;
+ if(!score||!depth||Number(multi?.[1]||1)!==index)return null;
  return {kind:score[1],value:Number(score[2])*(turn==='b'?-1:1),depth:Number(depth[1]),pv:pv?pv[1].trim().split(/\s+/):[]};
 }
 export const formatEval=e=>!e?'—':e.kind==='mate'?(e.value===0?'Mate':`${e.value>0?'+':'−'}M${Math.abs(e.value)}`):`${e.value>0?'+':''}${(e.value/100).toFixed(2)}`;
