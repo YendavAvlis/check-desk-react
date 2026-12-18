@@ -19,7 +19,7 @@ export type TalProgress={
   match:TalMatch|null;
   timer:{date:string;index:number;left:number;since:number|null}|null;
 };
-export type State={adaptive:AdaptiveProgress;academy:{active:string;read:string[]};tactics:Tactics;tal:TalProgress;advanced?:any;trainingPlan?:TrainingPlan|null;engineReports?:Record<string,EngineReport>;version:number;user:string;target:number;baseline:number|null;baselineDate:string;months:number;games:Game[];stats:Record<string,any>;snapshots:{mode:string;t:number;rating:number}[];reviews:Record<string,Review>;sessions:Session[];repertoire:Opening[];lastSync?:number|null};
+export type State={practice:Practice;adaptive:AdaptiveProgress;academy:{active:string;read:string[]};tactics:Tactics;tal:TalProgress;advanced?:any;trainingPlan?:TrainingPlan|null;engineReports?:Record<string,EngineReport>;version:number;user:string;target:number;baseline:number|null;baselineDate:string;months:number;games:Game[];stats:Record<string,any>;snapshots:{mode:string;t:number;rating:number}[];reviews:Record<string,Review>;sessions:Session[];repertoire:Opening[];lastSync?:number|null};
 
 export type TacticalCard = {
   id:string; kind:string; title:string; source:string; fen:string; moves:string[];
@@ -46,3 +46,9 @@ export type SparGame={id:string;color:string;style:string;level:string;origin:st
 export type SparResult=SparGame & {reason:string;result:string;at:number};
 export type AdaptiveProgress={match:SparGame|null;history:SparResult[];practice:Record<string,{runs:number;streak:number;clean:number;at:number}>};
 export type TrainingProps={s:State;busy:boolean;save:(next:State)=>void;navigate:(tab:string,section?:string)=>void;target:string};
+
+export type CoachTask = {tab:string;title:string;reason:string;target:string;minutes:number;done:boolean};
+export type CoachDay = {date:string;minutes:number;focus:string;tasks:CoachTask[];note:string};
+export type Practice = {minutes:number;focus:string;days:CoachDay[];
+ attempts:{kind:string;id:string;score:number;max:number;assisted:boolean;at:number}[];
+ play:{id:string;depth:number;assisted:boolean;moves:string[]}|null};

@@ -1,3 +1,9 @@
+# Chess Desk v6.6 · Daily chess coach
+
+Open **Home → Daily coach** to choose a 10–60 minute plan. **Train → Calculation trainer** lets you calculate a line on a fixed board and compare it with Stockfish. **Train → Endgame Academy** offers 13 lessons to study, recall and play out.
+
+See the [combined v6.4–v6.6 update guide](UPDATE-v6.6.md) for installation over v6.3, scoring, offline use and regression checks.
+
 # Chess Desk v6.3 · Adaptive chess training
 
 Practise a surprise reply in **Train → Adaptive openings**, turn a missed move from your own games into an exercise in **Insights → Opening performance**, or play a game in **Train → Tal sparring**. All three use your local board, pieces and theme.

@@ -1,0 +1,297 @@
+.pc-page {
+  --pc-soft: color-mix(in srgb, var(--green) 8%, var(--panel));
+  --pc-faded: color-mix(in srgb, var(--green) 28%, var(--border));
+}
+.pc-page .at-heading h1 {
+  font-size: clamp(1.75rem, 3.05vw, 2.45rem);
+}
+.pc-page .six-label {
+  line-height: 1.45;
+}
+.pc-page .pc-controls,
+.pc-page .pc-grid,
+.pc-page .pc-answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.pc-page .pc-controls {
+  grid-template-columns: minmax(0, 1fr) minmax(145px, 0.28fr);
+}
+.pc-page .pc-lessons {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pc-page label:not(.uc-option, .uc-choice) {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.pc-page textarea {
+  display: block;
+  min-height: 88px;
+  resize: vertical;
+  width: 100%;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.pc-page .at-stack h2 .lucide {
+  vertical-align: -0.08em;
+  color: var(--green);
+  margin-right: 3px;
+}
+.pc-page :is(.pc-answers, .pc-time, .pc-step, .pc-evals, .pc-bars) {
+  font-variant-numeric: tabular-nums;
+}
+.pc-page .pc-answers > div {
+  display: grid;
+  align-content: start;
+  border-radius: 12px;
+  background: var(--pc-soft);
+  padding: 11px;
+  gap: 4px;
+  height: 100%;
+}
+.pc-page .pc-answers b {
+  font-size: 0.9rem;
+}
+.pc-page .pc-answers svg {
+  color: var(--green);
+}
+.pc-page .pc-answers s {
+  color: var(--muted);
+  font-weight: 400;
+}
+.pc-page .pc-mask {
+  width: 100%;
+  max-width: 530px;
+  aspect-ratio: 1;
+  margin: auto;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 10px;
+  background: var(--pc-soft);
+  border-radius: 14px;
+  border: 1px dashed var(--pc-faded);
+}
+.pc-page .pc-mask .lucide {
+  width: 42px;
+  height: 42px;
+  color: var(--green);
+}
+.pc-step {
+  display: grid;
+  grid-template-columns: 44px 44px minmax(54px, 1fr) 44px 44px;
+  align-items: center;
+  justify-items: stretch;
+  gap: 6px;
+  text-align: center;
+}
+.pc-page .pc-step button {
+  padding: 0;
+}
+.pc-page .pc-depth {
+  grid-template-columns: 1fr 74px;
+  align-items: center;
+}
+.pc-page .pc-depth select {
+  min-height: 40px;
+  padding: 8px 9px;
+}
+.pc-page .pc-evals,
+.pc-page.at-page button.pc-evals:not(.square) {
+  display: grid;
+  grid-template-columns: 1fr 0.8fr 1fr;
+  text-align: left;
+  gap: 4px;
+  width: 100%;
+  font-size: 0.9rem;
+  padding: 0 10px;
+}
+.pc-page .pc-evals > :last-child {
+  text-align: right;
+}
+.pc-page button.pc-evals[aria-pressed='true'],
+.pc-page.at-page .pc-lesson[aria-pressed='true'] {
+  border-color: var(--green);
+  background: var(--pc-soft);
+}
+.pc-page .at-history .pc-lesson {
+  padding-inline: 12px;
+}
+.pc-page .pc-progress {
+  height: 8px;
+  accent-color: var(--green);
+  width: 100%;
+  border: 0;
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--border);
+}
+.pc-progress::-webkit-progress-bar {
+  background: var(--border);
+}
+.pc-progress::-webkit-progress-value {
+  background: var(--green);
+}
+.pc-page .pc-daily {
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+}
+.pc-page .pc-today {
+  border-color: var(--pc-faded);
+  background: linear-gradient(140deg, var(--pc-soft), var(--panel));
+}
+.pc-page .pc-today h2 {
+  font-size: clamp(1.42rem, 2.25vw, 1.84rem);
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+}
+.pc-time,
+.pc-number {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.pc-number {
+  width: 33px;
+  height: 33px;
+  justify-content: center;
+  background: var(--six-tint);
+  color: var(--green);
+  border: 1px solid var(--six-rim);
+  border-radius: 50%;
+}
+.pc-page .pc-task {
+  display: grid;
+  grid-template-columns: 33px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.pc-page .pc-task-body {
+  display: grid;
+  gap: 7px;
+}
+.pc-page .pc-task-body .six-label {
+  letter-spacing: 0.075em;
+  font-size: 0.77rem;
+}
+.pc-page .pc-task-body p,
+.pc-page .pc-week p {
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.pc-page .pc-done .pc-number {
+  background: var(--green);
+  color: var(--panel);
+}
+.pc-page .pc-actions {
+  margin-top: 7px;
+}
+.pc-page .pc-actions .uc-face {
+  font-size: 0.89rem;
+}
+.pc-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+.pc-bars > div {
+  display: grid;
+  text-align: center;
+  gap: 3px;
+  align-content: center;
+  justify-items: center;
+}
+.pc-page .pc-bars small {
+  font-size: 0.79rem;
+}
+.pc-page .pc-bars [data-today='true'] small {
+  font-weight: 700;
+  color: var(--green);
+}
+.pc-evidence {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 14px;
+  background: var(--pc-soft);
+  border-radius: 13px;
+  font-size: 0.9rem;
+}
+.pc-evidence b {
+  text-align: right;
+}
+.pc-week details p {
+  padding: 9px 0;
+  border-top: 1px solid var(--border);
+  white-space: pre-wrap;
+}
+@container develop (max-width:890px) {
+  .pc-page .pc-daily {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pc-page .pc-daily .at-stack {
+    gap: 12px;
+  }
+  .pc-page .at-heading .six-row {
+    flex: 1 1 100%;
+  }
+}
+@container develop (max-width:590px) {
+  .pc-page .pc-controls {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+  .pc-page .pc-grid,
+  .pc-page .pc-answers {
+    gap: 8px;
+  }
+  .pc-page .pc-answers > div {
+    padding: 8px;
+  }
+  .pc-page .pc-today h2 {
+    font-size: 1.42rem;
+  }
+  .pc-page .pc-task {
+    gap: 9px;
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+  .pc-page .pc-number {
+    width: 28px;
+    height: 28px;
+  }
+  .pc-page .pc-step {
+    gap: 4px;
+  }
+  .pc-page .pc-actions button:not(.square) {
+    padding: 7px 11px;
+  }
+  .pc-page .pc-actions .uc-face {
+    padding: 8px;
+    gap: 6px;
+  }
+}
+@container develop (max-width:345px) {
+  .pc-page .pc-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pc-page .pc-task .pc-number {
+    display: none;
+  }
+  .pc-page .pc-task {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pc-page .pc-step {
+    grid-template-columns: repeat(2, 41px) 1fr repeat(2, 41px);
+  }
+  .pc-page .pc-bars small {
+    font-size: 0.7rem;
+  }
+}

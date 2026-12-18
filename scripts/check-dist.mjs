@@ -4,7 +4,7 @@ const sw=read('sw.js');for(const f of ['index.html','engine/stockfish-19-lite-si
 const {PIECE_SETS,PIECE_CODES}=await import('../src/board-prefs.mjs');for(const set of PIECE_SETS)for(const code of PIECE_CODES){const f=`pieces/${set}/${code}.svg`;assert(existsSync('dist/'+f),'Missing piece '+f);assert(sw.includes(f),'Missing piece precache entry '+f)}for(const f of ['NOTICE.txt','GPL-2.0.txt','Apache-2.0.txt','MIT.txt','CC0-1.0.txt','CC-BY-4.0.txt','CC-BY-SA-4.0.txt','CC-BY-NC-SA-4.0.txt','AGPL-3.0.txt']){assert(existsSync('dist/piece-licenses/'+f),'Missing artwork license '+f);assert(sw.includes('piece-licenses/'+f),'Missing license precache entry '+f)}console.log(`All ${PIECE_SETS.length*PIECE_CODES.length} chess artwork files and license precache entries verified.`);
 
 const bundles = readdirSync('dist/assets');
-for (const entry of ['dna-worker', 'studies', 'opening-worker', 'adaptive']) {
+for (const entry of ['dna-worker', 'studies', 'opening-worker', 'adaptive', 'practice-hub']) {
   const file = bundles.find(name => name.startsWith(entry + '-') && name.endsWith('.js'));
   assert(file && sw.includes('assets/' + file), 'Missing offline learning bundle ' + entry);
 }
