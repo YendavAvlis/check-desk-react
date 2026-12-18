@@ -12,6 +12,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { Board } from './board';
+import { bookKey, repertoireTarget, repertoireIndex } from './opening-practice-model.mjs';
 import { Choice } from './controls';
 import { Icon } from './ui-icon';
 import { uid } from './model.mjs';
@@ -273,7 +274,14 @@ function Positions({
 function Playbook({ s, save, busy, navigate, pick }: Omit<Props, 'review'> & { pick: PickDrill }) {
   const [lineIndex, setLine] = useState(0),
     opening = lines[lineIndex];
-  const saved = s.repertoire.some((r) => r.color === opening.color && (r.line || '').trim() === opening.line);
+  const book = useMemo(() => repertoireIndex(s.repertoire), [s.repertoire]);
+  const saved = book.get(bookKey(opening.color, opening));
+  const variations: Record<string, string> = {
+    'Italian Game': 'italian',
+    'Evans Gambit': 'evans',
+    'Sicilian Dragon': 'sicilian:Dragon',
+    'King’s Indian Defence': 'kings-indian',
+  };
   return (
     <div className="tal-panel">
       <section className="card tal-panel">
@@ -301,8 +309,13 @@ function Playbook({ s, save, busy, navigate, pick }: Omit<Props, 'review'> & { p
             </small>
             <b className="tal-coach">{opening.line}</b>
             <p>{opening.notes}</p>
+            {variations[opening.name] && (
+              <button onClick={() => navigate('Openings', variations[opening.name])}>
+                <BookOpen /> Practice variations
+              </button>
+            )}
             {saved ? (
-              <button onClick={() => navigate('Repertoire')}>
+              <button onClick={() => navigate('Repertoire', repertoireTarget(saved))}>
                 <CheckCircle2 /> Practice in repertoire
               </button>
             ) : (

@@ -1,3 +1,9 @@
+# Chess Desk v6.0.2 · Opening practice
+
+Go to **Train → Opening practice** to play 12 Italian Game and eight Evans Gambit variations as White, or 28 lines from Mikhail Tal’s games as Black. Study the moves, start at a key position, or recall the full line and schedule a review. The built-in collection works offline without importing a repertoire.
+
+See the [v6.0.1 upgrade guide, opening list and regression checks](UPDATE-v6.0.2.md).
+
 # Chess Desk v6.0.1 · Stockfish depth 19
 
 Open **Review → Stockfish analysis**, select a completed game and choose **Search depth**. The initial depth is 19. Chess Desk remembers your choice on this device. See the [upgrade guide](UPDATE-v6.0.1.md) for installation and backup instructions.
