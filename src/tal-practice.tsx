@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Interactive } from './interactive-board';
 import { Choice, Range } from './controls';
+import { AnalysisDepth, useAnalysisDepth } from './analysis-depth';
 import { LiveStatusLine, useLiveEngine } from './live-engine';
 import { positionCache } from './live-engine-model.mjs';
 import { formatEval } from './engine-model.mjs';
@@ -81,7 +82,8 @@ export function MoveEntry({
 
 function EngineReadout({ fen, busy }: { fen: string; busy: boolean }) {
   const cache = useMemo(() => positionCache(80), []);
-  const live = useLiveEngine({ fen, depth: 12, enabled: true, blocked: busy, existing: undefined, cache });
+  const [depth, setDepth] = useAnalysisDepth();
+  const live = useLiveEngine({ fen, depth, enabled: true, blocked: busy, existing: undefined, cache });
   const ev = live.result || live.provisional;
   const board = new Chess(fen);
   const pv: string[] = [];
@@ -94,7 +96,8 @@ function EngineReadout({ fen, busy }: { fen: string; busy: boolean }) {
   }
   return (
     <div className="tal-eval">
-      <LiveStatusLine phase={live.phase} depth={12} ev={ev} error={live.error} retry={live.retry} />
+      <AnalysisDepth depth={depth} onChange={setDepth} disabled={busy} />
+      <LiveStatusLine phase={live.phase} depth={depth} ev={ev} error={live.error} retry={live.retry} />
       {ev && (
         <div>
           <strong>{formatEval(ev)}</strong> · White’s perspective · depth {ev.depth}

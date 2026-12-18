@@ -13,7 +13,7 @@ export const ratings = {
   mastered: { label: 'Mastered', delay: 30 * DAY, period: '30 days' },
 };
 export const presets = [5, 15, 30];
-export const levels = [6, 10, 14];
+export const levels = [6, 10, 14, 19];
 export const blankTactics = () => ({ reviews: {}, attempts: {}, session: null, bar: false, depth: 10 });
 export function clearPersonal(t) {
   const keep = (entries) =>

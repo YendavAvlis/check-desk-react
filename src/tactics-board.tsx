@@ -147,6 +147,15 @@ export function StudioBoard({ s, session: q, card, busy, back, save, saveStatus 
   const saveT = (value: Tactics) => {
     if (!busy) save({ ...s, tactics: value });
   };
+  const depthPicker = (
+    <Segmented
+      label="Stockfish depth"
+      disabled={blocked}
+      value={String(t.depth)}
+      options={levels.map((n) => ({ value: String(n), label: String(n) }))}
+      onChange={(v) => saveT({ ...t, depth: +v })}
+    />
+  );
   const update = (patch: Partial<TacticalSession>) => {
     if (patch.focus === false) enlarge(false);
     saveT({ ...t, session: { ...q, ...patch } });
@@ -547,13 +556,7 @@ export function StudioBoard({ s, session: q, card, busy, back, save, saveStatus 
                       </p>
                       {!q.moves.length ? (
                         <>
-                          <Segmented
-                            label="Stockfish depth"
-                            disabled={blocked}
-                            value={String(t.depth)}
-                            options={levels.map((n) => ({ value: String(n), label: String(n) }))}
-                            onChange={(v) => saveT({ ...t, depth: +v })}
-                          />
+                          {depthPicker}
                           <p>
                             Play a move and let Stockfish reply. Save the line when you’re ready to compare.
                           </p>
@@ -638,6 +641,7 @@ export function StudioBoard({ s, session: q, card, busy, back, save, saveStatus 
                     </div>
                   </>
                 )}
+                {answered && depthPicker}
                 {worker.error && (
                   <div role="alert">
                     {worker.error} <button onClick={worker.retry}>Retry engine</button>

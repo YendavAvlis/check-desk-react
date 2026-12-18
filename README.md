@@ -1,3 +1,7 @@
+# Chess Desk v6.0.1 · Stockfish depth 19
+
+Open **Review → Stockfish analysis**, select a completed game and choose **Search depth**. The initial depth is 19. Chess Desk remembers your choice on this device. See the [upgrade guide](UPDATE-v6.0.1.md) for installation and backup instructions.
+
 # Chess Desk v6.0 · Grandmaster Academy
 
 This update brings v5.8, v5.9 and v6.0 to the v5.7 app. Open **Review → Post-game Coach** to inspect a completed game with Stockfish, **Insights → Personal Chess DNA** to compare your decisions across two periods, or **Train → Grandmaster Academy** to start one of eight programs.
