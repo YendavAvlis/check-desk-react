@@ -1,3 +1,9 @@
+# Chess Desk v6.6.1 · Vienna opening practice
+
+Open **Train → Opening practice → White** and choose **Vienna Gambit** or **Vienna System**. Each has ten variations. Select **Mix both Vienna openings** for changing replies, or search for `Vienna` to jump directly to a book. Both include a two-sided exercise in **Train → Adaptive openings → Traps & refutations**.
+
+See the [Vienna update guide](UPDATE-v6.6.1.md) for installation over v6.6, a first practice session and regression checks.
+
 # Chess Desk v6.6 · Daily chess coach
 
 Open **Home → Daily coach** to choose a 10–60 minute plan. **Train → Calculation trainer** lets you calculate a line on a fixed board and compare it with Stockfish. **Train → Endgame Academy** offers 13 lessons to study, recall and play out.

@@ -43,8 +43,11 @@ export function OpeningShortcuts({ navigate }: { navigate: Navigate }) {
         <GitBranch size={19} /> Opening practice
       </b>
       <div className="actions wrap">
-        <button onClick={() => navigate('Openings', 'italian')}>Italian Game</button>
-        <button onClick={() => navigate('Openings', 'evans')}>Evans Gambit</button>
+        {openingBook.filter((f) => f.color === 'White').map((f) => (
+          <button key={f.id} onClick={() => navigate('Openings', f.id)}>
+            {f.name}
+          </button>
+        ))}
         <button onClick={() => navigate('Openings', 'sicilian')}>Tal as Black</button>
       </div>
     </section>
@@ -221,6 +224,12 @@ export function OpeningPractice({ s, save, busy, target, navigate }: Props) {
                 <Shuffle />
                 Mix replies
               </button>
+              {family.id.startsWith('vienna-') && (
+                <button onClick={() => navigate('Adaptive', 'vienna-mix')}>
+                  <GitBranch />
+                  Mix both Vienna openings
+                </button>
+              )}
               <button onClick={() => navigate('Performance')}>View performance</button>
             </div>
             <a href={branch.url} target="_blank" rel="noreferrer" title="Open source online">

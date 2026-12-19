@@ -279,6 +279,8 @@ function Playbook({ s, save, busy, navigate, pick }: Omit<Props, 'review'> & { p
   const variations: Record<string, string> = {
     'Italian Game': 'italian',
     'Evans Gambit': 'evans',
+    'Vienna Gambit': 'vienna-gambit',
+    'Vienna System': 'vienna-system',
     'Sicilian Dragon': 'sicilian:Dragon',
     'King’s Indian Defence': 'kings-indian',
   };
@@ -288,8 +290,8 @@ function Playbook({ s, save, busy, navigate, pick }: Omit<Props, 'review'> & { p
         <div className="tal-meta">Opening repertoire</div>
         <h2>Build an attacking position</h2>
         <p>
-          Start with the Italian and Evans Gambit as White. Try the Sicilian against e4 and the King’s Indian
-          against d4.
+          Try the Italian, Evans Gambit or either Vienna opening as White. As Black, try the Sicilian
+          against e4 and the King’s Indian against d4.
         </p>
         <div className="tal-pair">
           <div className="tal-panel">

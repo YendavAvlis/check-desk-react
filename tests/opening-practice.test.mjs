@@ -17,9 +17,9 @@ import { talGames } from '../src/tal-games.mjs';
 import { lines } from '../src/tal-lessons.mjs';
 import { repertoireEntry } from '../src/tal-model.mjs';
 
-const [italian, evans, sicilian] = openingBook;
 const black = openingBook.filter((f) => f.color === 'Black');
 const book = Object.fromEntries(openingBook.map((f) => [f.id, f]));
+const { italian, evans, sicilian } = book;
 let n = 0;
 const uid = () => 'practice-' + ++n;
 const full = { questions: 6, hints: 0, errors: 0 };
@@ -29,12 +29,14 @@ function sans(pgn) {
   return c.history();
 }
 
-test('the book covers two White openings and seven Black openings with 48 distinct legal lines', () => {
+test('the book covers four White openings and seven Black openings with 68 distinct legal lines', () => {
   assert.deepEqual(
     openingBook.map((f) => [f.id, f.lines.length]),
     [
       ['italian', 12],
       ['evans', 8],
+      ['vienna-gambit', 10],
+      ['vienna-system', 10],
       ['sicilian', 5],
       ['ruy', 5],
       ['caro', 3],
@@ -67,7 +69,7 @@ test('the book covers two White openings and seven Black openings with 48 distin
       assert.equal(new URL(l.url).protocol, 'https:');
     }
   }
-  assert.equal(seen.size, 48);
+  assert.equal(seen.size, 68);
 });
 
 test('Italian covers both bishop and knight defences, Evans covers acceptance and refusal', () => {
@@ -101,8 +103,8 @@ test('all lines import once, reuse existing titles and remain compatible with th
   let repertoire = defaults().repertoire;
   const original = structuredClone(repertoire);
   for (const f of openingBook) repertoire = saveBookLines(repertoire, f, f.lines, uid);
-  assert.equal(repertoire.length, 10);
-  assert.equal(repertoireIndex(repertoire).size, 51);
+  assert.equal(repertoire.length, 12);
+  assert.equal(repertoireIndex(repertoire).size, 71);
   for (const f of openingBook) {
     assert.equal(saveBookLines(repertoire, f, f.lines, uid), repertoire);
   }

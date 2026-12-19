@@ -120,8 +120,8 @@ test('hinted, revealed and unaided attempts are counted separately', () => {
   assert.deepEqual(t.records, {});
   assert.equal(validateTal(after), after);
 });
-test('seven independently legal opening recommendations can be saved without replacing existing lines', () => {
-  assert.equal(lines.length, 7);
+test('nine independently legal opening recommendations can be saved without replacing existing lines', () => {
+  assert.equal(lines.length, 9);
   const s = defaults();
   for (const l of lines) {
     const c = new Chess();

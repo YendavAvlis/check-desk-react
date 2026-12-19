@@ -4,6 +4,11 @@ import { dayKey } from './training-model.mjs';
 
 export const budgets = [10, 20, 30, 45, 60];
 export const focuses = ['Automatic', 'Calculation', 'Endgames', 'Openings'];
+export const openingRotation = [
+  { target: 'italian-mix', title: 'Italian Game & Evans Gambit' },
+  { target: 'vienna-mix', title: 'Vienna Gambit & System' },
+  { target: 'black-mix', title: 'Practise a Black defence' },
+];
 export const blankPractice = () => ({ minutes: 20, focus: 'Automatic', days: [], attempts: [], play: null });
 export const lessonTabs = ['Calculate', 'EndgameAcademy'];
 const taskTabs = [...lessonTabs, 'Repertoire', 'Adaptive', 'Tactics', 'Coach'];
@@ -126,7 +131,7 @@ function validTask(t) {
     typeof t.done !== 'boolean'
   )
     return false;
-  if (t.tab === 'Adaptive' && !['italian-mix', 'black-mix'].includes(t.target)) return false;
+  if (t.tab === 'Adaptive' && !openingRotation.some((o) => o.target === t.target)) return false;
   if (t.tab === 'EndgameAcademy' && !endingById(t.target)) return false;
   if (t.tab === 'Coach') {
     const link = JSON.parse(t.target);

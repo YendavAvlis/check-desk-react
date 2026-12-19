@@ -1,3 +1,4 @@
+import { viennaBook } from './vienna-book.mjs';
 import { talGames } from './tal-games.mjs';
 
 // A reference line is a recorded decision, not an engine verdict. Derive all
@@ -378,6 +379,9 @@ export const lines = [
     'King|Indian',
     4,
     'Strike with e5 or c5. In a closed center, prepare f5 while keeping an eye on the queenside.',
+  ),
+  ...viennaBook.map((f) =>
+    line(f.name, f.color, f.against, f.lines[0].line, f.match, f.id === 'vienna-gambit' ? 3 : 2, f.lines[0].notes),
   ),
 ];
 export const books = [

@@ -21,6 +21,7 @@ export const italianExtension = {
 export const families = [...openingBook, italianExtension];
 export const pools = [
   { id: 'italian-mix', label: 'Italian & Evans', color: 'White', ids: ['italian', 'evans'] },
+  { id: 'vienna-mix', label: 'Vienna Gambit & System', color: 'White', ids: ['vienna-gambit', 'vienna-system'] },
   ...openingBook.map((f) => ({ id: f.id, label: f.name, color: f.color, ids: [f.id] })),
   {
     id: 'black-mix',
@@ -143,6 +144,26 @@ export const traps = [
     safe: 'e3 Be7 Nf3',
     why: 'The bishop check on b4 forces the queen to block. Black recovers the queen and emerges a piece ahead for a pawn.',
     avoid: 'Support the centre and develop the kingside. The pin on f6 does not win the pawn.',
+  },
+  {
+    id: 'vienna-gambit',
+    title: 'Vienna Gambit · Two knights under fire',
+    setup: '1. e4 e5 2. Nc3 Nf6 3. f4',
+    mistake: 'Nc6',
+    punish: 'fxe5 Nxe5 d4 Ng6 e5',
+    safe: 'd5 fxe5 Nxe4',
+    why: 'After the exchange on e5, d4 drives back the first knight. The e-pawn then attacks the knight on f6. White gains space with each threat.',
+    avoid: 'Challenge e4 with d5 immediately. If White takes on e5, the f6-knight can take on e4.',
+  },
+  {
+    id: 'vienna-system',
+    title: 'Vienna System · The h4 check',
+    setup: '1. e4 e5 2. Nc3 Nc6 3. Bc4 Bc5 4. d3 d6',
+    mistake: 'f4',
+    punish: 'Bxg1 Rxg1 Qh4+',
+    safe: 'Nge2 Nf6 O-O',
+    why: 'Moving the f-pawn opens the bishop’s route to g1 and the queen’s diagonal to e1. After the rook recaptures, White loses kingside castling rights and faces a check.',
+    avoid: 'Move the g1-knight to e2 and castle. Keep f2 occupied while the king stays on e1 and Black’s queen can reach h4.',
   },
 ];
 export function trapLine(trap, defend) {

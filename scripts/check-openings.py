@@ -179,10 +179,65 @@ def check(page, context, url):
     expect(page.locator('.op-info h2')).to_contain_text('Dragon')
     print('PASS  Black castling, hint scheduling, JSON restore and Playbook shortcut', flush=True)
 
+    nav('Train', 'Opening repertoire')
+    page.locator('.op-shortcuts').get_by_text('Vienna System', exact=True).click()
+    expect(family).to_have_value('vienna-system')
+    expect(page.locator('.op-list button')).to_have_count(10)
+    variation.select_option('1')
+    choose('Study')
+    expect(page.locator('.op-tip')).to_contain_text('Qh4+')
+    button('Practice from move 5').click()
+    play('g1e2 e1g1')
+    expect(op).to_contain_text('Perfect recall!')
+    widths('ViennaSystem')
+    button('Mix both Vienna openings').click()
+    pool = page.locator('.at-page').get_by_label('Opening pool')
+    expect(pool).to_have_value('vienna-mix')
+    expect(page.locator('.at-mastery progress')).to_have_count(20)
+    page.set_viewport_size({'width': 320, 'height': 780})
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    pool.select_option('vienna-system')
+    expect(page.locator('.at-mastery progress')).to_have_count(10)
+    nav('Train', 'Play like Tal')
+    page.locator('.tal-nav').get_by_role('button',name='Playbook',exact=True).click()
+    page.get_by_label('Choose a line').select_option(label='White · Vienna Gambit')
+    button('Practice variations').click()
+    expect(family).to_have_value('vienna-gambit')
+    widths('ViennaGambit')
+    button('Mix replies').click()
+    expect(pool).to_have_value('vienna-gambit')
+    for sq in ('e2','e4','b1','c3'):
+        page.locator(f'.at-board [data-cell="{sq}"]').click()
+    expect(page.locator('.at-board')).to_contain_text('Opponent played Nf6')
+    button('Reveal hint').click()
+    expect(page.locator('.at-board')).to_contain_text('Book choices · f4')
+    page.locator('.at-page .uc-face').get_by_text('Traps & refutations',exact=True).click()
+    trap = page.locator('.at-page .at-controls select')
+    for title, attack, defence in [
+        ('Vienna Gambit · Two knights under fire', 'f4e5 d2d4 e4e5', 'd7d5 f6e4'),
+        ('Vienna System · The h4 check', 'c5g1 d8h4', 'g1e2 e1g1'),
+    ]:
+        trap.select_option(label=title)
+        for role, moves in [('Punish', attack), ('Avoid', defence)]:
+            page.locator('.at-page .uc-face').get_by_text(role,exact=True).click()
+            for move in moves.split():
+                for sq in (move[:2],move[2:]):
+                    page.locator(f'.at-board [data-cell="{sq}"]').click()
+            expect(page.locator('.at-board')).to_contain_text('Clean solution!')
+            saved()
+    button('Search workspace').click()
+    dialog = page.locator('.gm-command')
+    dialog.get_by_role('textbox').fill('vienna')
+    expect(dialog.get_by_role('button', name='Vienna Gambit',exact=True)).to_be_visible()
+    dialog.get_by_role('button',name='Vienna System',exact=True).click()
+    expect(family).to_have_value('vienna-system')
+    print('PASS  Vienna trap exercises for both sides and offline search',flush=True)
+    print('PASS  Vienna shortcuts, study, key recall, mixed pool, Gambit hint and mobile layout', flush=True)
+
     # Play every position through actual board buttons. Click once per browser
     # task so React commits the selected piece before the destination.
     rows = variations()
-    assert len(rows)==48
+    assert len(rows)==68
     for mode in ['Key position','Full line']:
         choose(mode)
         for row in rows:
@@ -202,8 +257,27 @@ def check(page, context, url):
             }""",moves)
             assert 'Perfect recall!' in op.inner_text(), (mode,row['name'],op.inner_text()[:440])
             assert button('Save attempt & schedule review').count()==int(mode=='Full line')
-        print('PASS  All 48 variations completed offline in '+mode, flush=True)
+        print(f'PASS  All {len(rows)} variations completed offline in {mode}', flush=True)
     assert backup()['repertoire']==data['repertoire']
+    nav('Train', 'Opening practice')
+    family.select_option('vienna-gambit')
+    play('e2e4 b1c3 f2f4 e4e5 g1f3 d2d4')
+    button('Save attempt & schedule review').click()
+    saved()
+    button('Add 9 lines to repertoire').click()
+    saved()
+    family.select_option('vienna-system')
+    button('Add all 10 lines to repertoire').click()
+    saved()
+    page.reload()
+    restored = backup()
+    for name in ('Vienna Gambit','Vienna System'):
+        entry, = [r for r in restored['repertoire'] if r['name']==name]
+        assert len(entry['variants'])==9
+        if name=='Vienna Gambit':
+            assert entry['training']['main']['perfect']==1
+    assert restored['repertoire'][:-2]==data['repertoire']
+    print('PASS  Saved Vienna recall and both books survive offline reload without overwriting earlier training',flush=True)
     assert not errors,errors
     print('PASS  No automatic score writes, no browser errors, six phone to desktop widths',flush=True)
 

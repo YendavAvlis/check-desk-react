@@ -7,6 +7,8 @@ const start = positionId(new Chess().fen());
 const minimum = {
   italian: 5,
   evans: 7,
+  'vienna-system': 3, // 1.e4 e5 2.Nc3
+  'vienna-gambit': 5, // 2...Nf6 3.f4
   sicilian: 2,
   ruy: 5,
   caro: 2,

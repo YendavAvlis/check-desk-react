@@ -12,7 +12,18 @@ export function summary(a){const w=a.filter(g=>g.result==='win').length,d=a.filt
 function outcome(r){if(r==='win')return'win';if(['agreed','repetition','stalemate','insufficient','50move','timevsinsufficient'].includes(r))return'draw';if(['checkmated','timeout','resigned','lose','abandoned','kingofthehill','threecheck','bughouse'].includes(r))return'loss';return null}
 const tag=(pgn,k)=>String(pgn||'').match(new RegExp('^\\['+k+' "([^"\\r\\n]*)"\\]','m'))?.[1]||'';
 export function normalize(g,user){if(g.rules&&g.rules!=='chess'||g.rated===false)return null;let white=g.white?.username?.toLowerCase()===user.toLowerCase(),black=g.black?.username?.toLowerCase()===user.toLowerCase();if(!white&&!black)return null;let me=white?g.white:g.black,opp=white?g.black:g.white,r=outcome(me.result);if(!r||!g.end_time||!g.url)return null;let opening=tag(g.pgn,'Opening')||decodeURIComponent((g.eco||tag(g.pgn,'ECOUrl')).split('/').pop()||'').replace(/-/g,' ')||tag(g.pgn,'ECO')||'Unknown';return{id:g.url,url:g.url,end:g.end_time,mode:g.time_class,color:white?'White':'Black',rating:Number(me.rating)||null,opponent:opp.username,oppRating:Number(opp.rating)||null,result:r,reason:me.result,opening,eco:tag(g.pgn,'ECO'),accuracy:Number.isFinite(g.accuracies?.[white?'white':'black'])?g.accuracies[white?'white':'black']:null,pgn:g.pgn||'',time:g.time_control||''}}
-export function matches(r,g){if(g.color!==r.color)return false;let text=g.opening.toLowerCase(),terms=r.match.toLowerCase().split('|').map(x=>x.trim()).filter(Boolean);return terms.length>0&&terms.every(x=>text.includes(x))}
+export function matches(r, g) {
+  if (g.color !== r.color) return false;
+  const text = g.opening.toLowerCase();
+  const terms = r.match.toLowerCase().split('|').map((x) => x.trim()).filter(Boolean);
+  if (!terms.length || !terms.every((x) => text.includes(x))) return false;
+  // Keep imported opening tags separate even when they share the word Vienna.
+  if (r.name === 'Vienna System' && r.match === 'Vienna')
+    return !/gambit|qgd/.test(text);
+  if (r.name === 'Vienna Gambit' && r.match === 'Vienna|Gambit')
+    return !/queen.?s gambit|qgd/.test(text);
+  return true;
+}
 export const categories=['Opening knowledge','Tactics / calculation','Time management','Middlegame planning','Endgame','Blunder / hanging piece','Conversion','Defense','Other'];
 export const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random();
 export const pct=x=>Number.isFinite(x)?(x*100).toFixed(1)+'%':'—';

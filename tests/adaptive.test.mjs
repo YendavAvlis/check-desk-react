@@ -41,6 +41,7 @@ import {
 } from '../src/sparring-model.mjs';
 
 const white = poolRows('italian-mix', new Map());
+const vienna = poolRows('vienna-mix', new Map());
 const black = poolRows('black-mix', new Map());
 const base = ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4'];
 const graph = openingGraph(defaults().repertoire);
@@ -68,20 +69,22 @@ function analyzed(g, positions) {
   return measureGame(describeGame(g, graph), positions && report(g, positions), g.pgn);
 }
 
-test('all 49 adaptive paths are legal, selectable and finish on a player move', () => {
+test('all 69 adaptive paths are legal, selectable and finish on a player move', () => {
   assert.equal(white.length, 21);
+  assert.equal(vienna.length, 20);
   assert.equal(black.length, 28);
   const unique = new Set();
-  for (const row of [...white, ...black]) {
-    const pool = row.family.color === 'White' ? white : black;
-    assert.equal(boardAfter(row.moves).history().join(' '), row.moves.join(' '));
-    assert.equal(row.moves.length % 2, Number(pool === white));
-    for (let i = 0; i < row.moves.length; i++) {
-      const prefix = row.moves.slice(0, i);
-      assert.ok(branches(pool, prefix).choices.includes(row.moves[i]));
+  for (const pool of [white, vienna, black]) {
+    for (const row of pool) {
+      assert.equal(boardAfter(row.moves).history().join(' '), row.moves.join(' '));
+      assert.equal(row.moves.length % 2, Number(pool !== black));
+      for (let i = 0; i < row.moves.length; i++) {
+        const prefix = row.moves.slice(0, i);
+        assert.ok(branches(pool, prefix).choices.includes(row.moves[i]));
+      }
+      assert.equal(playRound(pool, row.moves, row.family.color, () => 0).completed.key, row.key);
+      unique.add(row.key);
     }
-    assert.equal(playRound(pool, row.moves, row.family.color, () => 0).completed.key, row.key);
-    unique.add(row.key);
   }
   assert.equal(unique.size, bookRows().length);
 });
@@ -134,7 +137,8 @@ test('mastery uses five clean decisions from full attempts and shares the existi
   assert.equal(ref.status, 'Due');
   assert.equal(r.length, 1);
 });
-test('both sides of all four traps replay and two refutations end in mate', () => {
+test('both sides of all six traps replay and two refutations end in mate', () => {
+  assert.equal(traps.length, 6);
   let mates = 0;
   for (const t of traps)
     for (const avoid of [true, false]) {

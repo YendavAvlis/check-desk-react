@@ -2,7 +2,7 @@ import { dayKey } from './training-model.mjs';
 import { replay } from './chess.ts';
 import { examples, personalLines } from './calculation-model.mjs';
 import { endings } from './ending-lessons.mjs';
-import { lessonProgress, budgets, focuses, planFor, dateShift, finished } from './practice-model.mjs';
+import { lessonProgress, budgets, focuses, openingRotation, planFor, dateShift, finished } from './practice-model.mjs';
 import { repertoireIndex, repertoireTarget } from './opening-practice-model.mjs';
 import { studyCards } from './tactics-cards.mjs';
 import { academyCards } from './academy-model.mjs';
@@ -134,11 +134,17 @@ export function dailyPlan(
       'Openings',
     );
   } else {
-    const black = used.has('Adaptive|italian-mix');
+    // Continue after the last opening assignment, even if intervening days had no opening task.
+    const previous = p.days
+      .filter((d) => d.date < date)
+      .flatMap((d) => d.tasks)
+      .find((t) => t.tab === 'Adaptive');
+    const last = openingRotation.findIndex((o) => o.target === previous?.target);
+    const next = openingRotation[(last + 1) % openingRotation.length];
     add(
       'Adaptive',
-      black ? 'black-mix' : 'italian-mix',
-      black ? 'Practise a Black defence' : 'Italian Game & Evans Gambit',
+      next.target,
+      next.title,
       tags(e.opening, 'the opening') + 'Handle a changing reply and save one full attempt.',
       38 + Math.min(33, 11 * e.opening),
       'Openings',

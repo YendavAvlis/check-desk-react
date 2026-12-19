@@ -1,3 +1,5 @@
+import { viennaBook } from './vienna-book.mjs';
+
 // Each turn names the first full move in key-position practice.
 // The Black lines preserve the recorded move orders, including transpositions.
 // Source links accompany the scores. All coaching text is original.
@@ -201,6 +203,7 @@ export const openingBook = [
       },
     ],
   },
+  ...viennaBook,
   {
     id: 'sicilian',
     name: 'Sicilian Defence',
