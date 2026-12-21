@@ -25,10 +25,19 @@ export const pools = [
   ...openingBook.map((f) => ({ id: f.id, label: f.name, color: f.color, ids: [f.id] })),
   {
     id: 'black-mix',
-    label: 'All seven defences',
+    label: 'All eight defences',
     color: 'Black',
     ids: openingBook.filter((f) => f.color === 'Black').map((f) => f.id),
   },
+  {
+    id: 'tal-mix',
+    label: 'Tal’s seven defences',
+    color: 'Black',
+    ids: openingBook.filter((f) => f.color === 'Black' && f.id !== 'modern').map((f) => f.id),
+  },
+  { id: 'modern-e4', label: 'Modern · 1.e4', color: 'Black', ids: ['modern'], starts: ['e4'] },
+  { id: 'modern-d4', label: 'Modern · 1.d4', color: 'Black', ids: ['modern'], starts: ['d4'] },
+  { id: 'modern-flank', label: 'Modern · 1.c4 and 1.Nf3', color: 'Black', ids: ['modern'], starts: ['c4', 'Nf3'] },
 ];
 let cached;
 export function bookRows() {
@@ -46,10 +55,13 @@ export function mastery(record) {
   // Five clean attempts are needed to reach 100%. Empty slots carry no credit.
   return 20 * (record?.history || []).slice(-5).filter((a) => a.perfect).length;
 }
+export function inPool(pool, row) {
+  return pool.ids.includes(row.family.id) && (!pool.starts || pool.starts.includes(row.moves[0]));
+}
 export function poolRows(id, index, now = Date.now()) {
   const pool = pools.find((f) => f.id === id) || pools[0];
   return bookRows()
-    .filter((row) => pool.ids.includes(row.family.id))
+    .filter((row) => inPool(pool, row))
     .map((row) => {
       const record = index.get(row.key)?.record;
       const status = dueStatus(record, row.key, now);
@@ -164,6 +176,16 @@ export const traps = [
     safe: 'Nge2 Nf6 O-O',
     why: 'Moving the f-pawn opens the bishop’s route to g1 and the queen’s diagonal to e1. After the rook recaptures, White loses kingside castling rights and faces a check.',
     avoid: 'Move the g1-knight to e2 and castle. Keep f2 occupied while the king stays on e1 and Black’s queen can reach h4.',
+  },
+  {
+    id: 'modern-f7',
+    title: 'Modern Defence · The f7 warning',
+    setup: '1. e4 g6 2. d4 Bg7 3. Nc3 d6 4. Bc4 a6 5. Qf3',
+    mistake: 'b5',
+    punish: 'Qxf7+',
+    safe: 'e6 Nge2 b5',
+    why: 'The queen on f3 and bishop on c4 both aim at f7. Qxf7+ forces the king to d7 and costs Black castling rights.',
+    avoid: 'Block the diagonal with …e6 before expanding on the queenside.',
   },
 ];
 export function trapLine(trap, defend) {

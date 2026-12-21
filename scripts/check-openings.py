@@ -145,7 +145,7 @@ def check(page, context, url):
     expect(button('All lines in repertoire')).to_be_disabled()
     print('PASS  Mobile Evans recall, keyboard moves, hint, retry, bulk save, D3 deep link and reload', flush=True)
 
-    choose('Black · Tal')
+    choose('Black')
     expect(family).to_have_value('sicilian')
     expect(page.locator('.op-info a')).to_contain_text('Bobby Fischer')
     expect(page.locator('.op-board [data-cell]').first).to_have_attribute('data-cell','h1')
@@ -216,6 +216,7 @@ def check(page, context, url):
     for title, attack, defence in [
         ('Vienna Gambit · Two knights under fire', 'f4e5 d2d4 e4e5', 'd7d5 f6e4'),
         ('Vienna System · The h4 check', 'c5g1 d8h4', 'g1e2 e1g1'),
+        ('Modern Defence · The f7 warning', 'f3f7', 'e7e6 b7b5'),
     ]:
         trap.select_option(label=title)
         for role, moves in [('Punish', attack), ('Avoid', defence)]:
@@ -231,19 +232,20 @@ def check(page, context, url):
     expect(dialog.get_by_role('button', name='Vienna Gambit',exact=True)).to_be_visible()
     dialog.get_by_role('button',name='Vienna System',exact=True).click()
     expect(family).to_have_value('vienna-system')
-    print('PASS  Vienna trap exercises for both sides and offline search',flush=True)
+    print('PASS  Vienna and Modern trap exercises for both sides and offline search',flush=True)
     print('PASS  Vienna shortcuts, study, key recall, mixed pool, Gambit hint and mobile layout', flush=True)
 
     # Play every position through actual board buttons. Click once per browser
     # task so React commits the selected piece before the destination.
     rows = variations()
-    assert len(rows)==68
+    assert len(rows)==92
     for mode in ['Key position','Full line']:
         choose(mode)
         for row in rows:
             if row['index']==0:
-                choose('White' if row['color']=='White' else 'Black · Tal')
+                choose('White' if row['color']=='White' else 'Black')
                 family.select_option(row['family'])
+                choose(mode)
             variation.select_option(str(row['index']))
             expect(page.locator('.op-info h2')).to_have_text(row['name'])
             expect(page.locator('.op-info a')).to_have_attribute('href',row['url'])
@@ -278,6 +280,70 @@ def check(page, context, url):
             assert entry['training']['main']['perfect']==1
     assert restored['repertoire'][:-2]==data['repertoire']
     print('PASS  Saved Vienna recall and both books survive offline reload without overwriting earlier training',flush=True)
+    button('Search workspace').click()
+    dialog.get_by_role('textbox').fill('modern defense')
+    dialog.get_by_role('button',name='Modern Defence',exact=True).click()
+    expect(family).to_have_value('modern')
+    expect(op).to_contain_text('Cyrus Lakdawala')
+    expect(op).not_to_contain_text('Tal as Black')
+    expect(page.locator('.op-list button')).to_have_count(2)
+    chapter = op.get_by_role('combobox', name='Chapter')
+    expect(chapter.locator('option')).to_have_count(12)
+    expect(op).to_contain_text('After 7.h4')
+    widths('Modern')
+    button('Flip board').click()
+    expect(page.locator('.op-board [data-cell]').first).to_have_attribute('data-cell', 'a8')
+    button('Flip board').click()
+    answers = op.locator('.modern-answers button')
+    answers.first.focus()
+    page.keyboard.press('Enter')
+    expect(op.locator('.modern-question')).to_contain_text('Try again.')
+    answers.last.click()
+    expect(op.locator('.modern-question')).to_contain_text('Fix the h4-pawn')
+    widths('ModernAnswer')
+    button('Next lesson').click()
+    expect(variation).to_have_value('1')
+    expect(button('Next lesson')).to_have_count(0)
+    chapter.select_option('12')
+    expect(variation).to_have_value('22')
+    expect(op.locator('.op-info h2')).to_contain_text('London')
+    chapter.select_option('1')
+    button('Replay line').click()
+    button('Last position').click()
+    expect(op).to_contain_text('14/14 plies')
+    button('Back to question').click()
+    button('Practice from move 7').click()
+    play('h7h5')
+    expect(button('Save attempt & schedule review')).to_have_count(0)
+    button('Try full line').click()
+    play('g7g6 f8g7 d7d6 a7a6 b7b5 b8d7 h7h5')
+    expect(op).to_contain_text('Perfect recall!')
+    button('Save attempt & schedule review').click()
+    saved()
+    button('Add 23 lines to repertoire').click()
+    saved()
+    expect(op).to_contain_text('1 / 24 practiced')
+    expect(button('All lines in repertoire')).to_be_disabled()
+    button('Mix replies').click()
+    expect(pool).to_have_value('modern')
+    for pool_id, count in [('modern',24),('modern-e4',13),('modern-d4',7),('modern-flank',4),('tal-mix',28),('black-mix',52)]:
+        pool.select_option(pool_id)
+        expect(page.locator('.at-mastery progress')).to_have_count(count)
+    page.reload()
+    final = backup()
+    assert final['repertoire'][:-1]==restored['repertoire']
+    entry = final['repertoire'][-1]
+    assert entry['name']=='Modern Defence' and len(entry['variants'])==23
+    assert entry['training']['main']['perfect']==1
+    page.get_by_label('Restore Chess Desk JSON backup').set_input_files({
+        'name':'modern.json','mimeType':'application/json','buffer':json.dumps(final).encode()})
+    expect(page.get_by_text('Backup restored and verified in IndexedDB.',exact=True)).to_be_visible()
+    page.reload()
+    nav('Train', 'Opening repertoire')
+    page.locator('.op-shortcuts').get_by_text('Modern Defence', exact=True).click()
+    expect(op).to_contain_text('1 perfect / 1 saved')
+    expect(op).to_contain_text('1 / 24 practiced')
+    print('PASS  Modern search, quiz, chapter navigation, replay, recall, reply pools and backup restore',flush=True)
     assert not errors,errors
     print('PASS  No automatic score writes, no browser errors, six phone to desktop widths',flush=True)
 

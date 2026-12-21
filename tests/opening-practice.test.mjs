@@ -29,7 +29,7 @@ function sans(pgn) {
   return c.history();
 }
 
-test('the book covers four White openings and seven Black openings with 68 distinct legal lines', () => {
+test('the book covers four White openings and eight Black openings with 92 distinct legal lines', () => {
   assert.deepEqual(
     openingBook.map((f) => [f.id, f.lines.length]),
     [
@@ -44,9 +44,10 @@ test('the book covers four White openings and seven Black openings with 68 disti
       ['benoni', 3],
       ['nimzo', 3],
       ['qgd', 3],
+      ['modern', 24],
     ],
   );
-  assert.equal(black.length, 7);
+  assert.equal(black.length, 8);
   const seen = new Set();
   for (const f of openingBook) {
     assert.ok(f.plan && f.match && f.against);
@@ -69,7 +70,7 @@ test('the book covers four White openings and seven Black openings with 68 disti
       assert.equal(new URL(l.url).protocol, 'https:');
     }
   }
-  assert.equal(seen.size, 68);
+  assert.equal(seen.size, 92);
 });
 
 test('Italian covers both bishop and knight defences, Evans covers acceptance and refusal', () => {
@@ -85,7 +86,7 @@ test('Italian covers both bishop and knight defences, Evans covers acceptance an
 });
 
 test('28 distinct Tal game sources, with exact move orders for the two local master games', () => {
-  const games = black.flatMap((f) => f.lines);
+  const games = black.filter((f) => f.id !== 'modern').flatMap((f) => f.lines);
   assert.equal(new Set(games.map((l) => l.url)).size, 28);
   for (const l of games) assert.match(l.source, / – Tal · 19\d\d · [A-E]\d\d$/);
   for (const id of ['tal-4', 'tal-8']) {
@@ -96,15 +97,15 @@ test('28 distinct Tal game sources, with exact move orders for the two local mas
   }
   assert.match(sicilian.lines[0].source, /Fischer .*1959/);
   assert.equal(sans(sicilian.lines[0].line).slice(-4).join(' '), 'Qf3 Qc7 O-O b5');
-  assert.ok(black.flatMap((f) => f.lines).some((l) => l.line.startsWith('1. Nf3')));
+  assert.ok(games.some((l) => l.line.startsWith('1. Nf3')));
 });
 
 test('all lines import once, reuse existing titles and remain compatible with the D3 tree', () => {
   let repertoire = defaults().repertoire;
   const original = structuredClone(repertoire);
   for (const f of openingBook) repertoire = saveBookLines(repertoire, f, f.lines, uid);
-  assert.equal(repertoire.length, 12);
-  assert.equal(repertoireIndex(repertoire).size, 71);
+  assert.equal(repertoire.length, 13);
+  assert.equal(repertoireIndex(repertoire).size, 95);
   for (const f of openingBook) {
     assert.equal(saveBookLines(repertoire, f, f.lines, uid), repertoire);
   }

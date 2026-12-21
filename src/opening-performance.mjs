@@ -5,6 +5,7 @@ import { fingerprint, moveLoss, reportMatches } from './engine-model.mjs';
 export const positionId = (fen) => fen.split(' ').slice(0, 4).join(' ');
 const start = positionId(new Chess().fen());
 const minimum = {
+  modern: 4, // Wait for the bishop on g7.
   italian: 5,
   evans: 7,
   'vienna-system': 3, // 1.e4 e5 2.Nc3

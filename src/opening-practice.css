@@ -203,3 +203,56 @@
     line-height: 1.14;
   }
 }
+
+.op-practice .modern-turn {
+  font-size: 0.93rem;
+}
+.op-practice .modern-turn button {
+  padding: 8px;
+  width: 44px;
+}
+.modern-question {
+  line-height: 1.5;
+}
+.modern-question [role='status']:empty {
+  display: none;
+}
+.modern-answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.op-practice .modern-answers button {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  padding: 10px;
+}
+.op-practice .modern-answers button[aria-pressed='true'] {
+  border-color: var(--green);
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+.modern-answers svg {
+  flex: none;
+}
+.modern-question .six-row > button {
+  flex: 1 1 auto;
+}
+.modern-chapters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.modern-chapters select,
+.modern-chapters progress {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.modern-chapters progress {
+  height: 6px;
+  accent-color: var(--green);
+}
+@container develop (max-width: 410px) {
+  .modern-answers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

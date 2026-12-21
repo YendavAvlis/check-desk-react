@@ -15,6 +15,8 @@ export function normalize(g,user){if(g.rules&&g.rules!=='chess'||g.rated===false
 export function matches(r, g) {
   if (g.color !== r.color) return false;
   const text = g.opening.toLowerCase();
+  if (r.color === 'Black' && /^modern defen[cs]e$/i.test(r.name) && /^modern defen[cs]e$/i.test(r.match))
+    return /\bmodern[ -]defen[cs]e\b/.test(text);
   const terms = r.match.toLowerCase().split('|').map((x) => x.trim()).filter(Boolean);
   if (!terms.length || !terms.every((x) => text.includes(x))) return false;
   // Keep imported opening tags separate even when they share the word Vienna.

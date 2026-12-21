@@ -1,11 +1,11 @@
 import { dayKey } from './training-model.mjs';
 import { repertoireTarget } from './opening-practice-model.mjs';
-import { bookRows, pools } from './adaptive-book.mjs';
+import { bookRows, inPool, pools } from './adaptive-book.mjs';
 import { planFor, markTask } from './practice-model.mjs';
 
 function matchesBook(pool, key) {
   const group = pools.find((p) => p.id === pool);
-  return !!group && bookRows().some((r) => r.key === key && group.ids.includes(r.family.id));
+  return !!group && bookRows().some((r) => r.key === key && inPool(group, r));
 }
 
 // Check for a newly saved result from the existing modules. Merely visiting a

@@ -1,3 +1,9 @@
+# Chess Desk v6.7 · Modern Defence
+
+Open **Train → Opening practice → Black → Modern Defence**. Each of the 12 chapters has two original exercises for Black. Start in **Study**, choose a plan, then play it on the board from the key position or from move one. Use **Mix replies** to practise against 1.e4, 1.d4 or flank openings.
+
+See the [Modern Defence update guide](UPDATE-v6.7.md) for the reading map, installation over v6.6.1, offline use and tests.
+
 # Chess Desk v6.6.1 · Vienna opening practice
 
 Open **Train → Opening practice → White** and choose **Vienna Gambit** or **Vienna System**. Each has ten variations. Select **Mix both Vienna openings** for changing replies, or search for `Vienna` to jump directly to a book. Both include a two-sided exercise in **Train → Adaptive openings → Traps & refutations**.

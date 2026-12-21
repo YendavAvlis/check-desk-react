@@ -1,7 +1,8 @@
+import { modernBook } from './modern-book.mjs';
 import { viennaBook } from './vienna-book.mjs';
 
 // Each turn names the first full move in key-position practice.
-// The Black lines preserve the recorded move orders, including transpositions.
+// The Tal lines preserve recorded move orders. The Modern course contains original exercises.
 // Source links accompany the scores. All coaching text is original.
 export const openingBook = [
   {
@@ -523,4 +524,5 @@ export const openingBook = [
       },
     ],
   },
+  modernBook,
 ];
