@@ -1,4 +1,6 @@
-# Chess Desk v6.8 · Jobava London System
+# Chess Desk v6.8.1 · Jobava London System
+
+This release fixes HTTP 503 failures during artwork preparation. Keep `scripts/piece-assets.json.gz` next to `scripts/prepare-pieces.mjs`. See the [upgrade instructions](UPDATE-v6.8.1.md).
 
 Choose **Train → Opening practice → White → Jobava London System** or search for **Rapport-Jobava**. Start with the [linked Lichess guide](https://lichess.org/study/u9MrHDFP/Xwh7ezhS) and play through its three White decisions. There are 24 lines across eight chapters, four focused reply groups and two traps with both sides playable.
 
@@ -148,7 +150,7 @@ See [UPDATE-v4.4.md](UPDATE-v4.4.md) for navigation, customization, visual behav
 
 ## v4.5 Chessboard Experience
 
-See [UPDATE-v4.5.md](UPDATE-v4.5.md) for the appearance controls, build-time artwork preparation, licensing, regression tests and deployment checklist. `npm run prepare:pieces` retrieves 72 original artwork SVGs at a pinned Lichess revision and the CC0 legal text. They are packaged as local PWA assets during build; source/credits are documented in `public/piece-licenses/NOTICE.txt`.
+The build prepares all 264 SVGs and the associated license texts locally. For credits and the original source revisions, see [the artwork notice](public/piece-licenses/NOTICE.txt).
 
 ## v5.1 Theme Studio
 

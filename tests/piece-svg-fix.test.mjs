@@ -1,9 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validSvg,normalizeArtwork,prepare,LICENSE_DOWNLOADS} from '../scripts/prepare-pieces.mjs';
+import {validSvg,normalizeArtwork,prepare} from '../scripts/prepare-pieces.mjs';
 import {CATALOG} from '../src/piece-catalog.mjs';
-import {PIECE_CODES} from '../src/board-prefs.mjs';
-import {mkdtemp,mkdir,readFile,writeFile,rm} from 'node:fs/promises';
+import {mkdtemp,stat,readFile,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 const marker='<foreignObject width="1" height="1" x="0" y="0" requiredExtensions="http://ns.adobe.com/AdobeIllustrator/10.0/"/>';
@@ -13,4 +12,37 @@ const pawn='<svg xmlns="http://www.w3.org/2000/svg" style="color-scheme:light on
 test('actual upstream white pawn passes after exact marker removal',()=>{assert(!validSvg(pawn));const clean=normalizeArtwork(pawn,'minimal-warmth');assert(validSvg(clean));assert.equal(clean,pawn.replace(marker,''));assert.equal(normalizeArtwork(clean,'minimal-warmth'),clean)});
 test('normalization is restricted to Minimal Warmth and does not modify other art',()=>{for(const s of CATALOG.filter(s=>s.id!=='minimal-warmth')){assert.equal(normalizeArtwork(pawn,s.id),pawn);assert(!validSvg(normalizeArtwork(pawn,s.id)))}assert.equal(normalizeArtwork('<svg><path/></svg>','minimal-warmth'),'<svg><path/></svg>')});
 test('nonempty foreign objects, different attributes, scripts and event handlers still rejected',()=>{for(const payload of ['<foreignObject><div>content</div></foreignObject>','<foreignObject width="2"/>','<script>alert(1)</script>','<g onload="alert(1)"/>']){const input=pawn.replace('</svg>',payload+'</svg>');assert(!validSvg(normalizeArtwork(input,'minimal-warmth')),payload)}});
-test('prepare downloads and validates 264 mock assets, normalizes cached artwork and preserves license text',async()=>{const dir=await mkdtemp(join(tmpdir(),'pieces-fix-'));const cwd=process.cwd(),oldFetch=globalThis.fetch;const urls=[];try{process.chdir(dir);await mkdir('public/pieces/minimal-warmth',{recursive:true});await writeFile('public/pieces/minimal-warmth/wP.svg',pawn);globalThis.fetch=async url=>{urls.push(url);const license=LICENSE_DOWNLOADS.find(x=>x[1]===url);const body=license?['CC0 1.0 Universal','Attribution 4.0 International','Attribution-ShareAlike 4.0 International','Attribution-NonCommercial-ShareAlike 4.0 International','GNU AFFERO GENERAL PUBLIC LICENSE'].join('\n')+' '.repeat(12000):url.includes('/minimal-warmth/')?pawn:'<svg><path/></svg>';return new Response(body)};await prepare();assert.equal(urls.length,263+LICENSE_DOWNLOADS.length);for(const s of CATALOG)for(const code of PIECE_CODES){const data=await readFile(`public/pieces/${s.id}/${code}.svg`,'utf8');assert(validSvg(data));if(s.id==='minimal-warmth')assert.equal(data,pawn.replace(marker,''))}for(const [file,,validate] of LICENSE_DOWNLOADS)assert(validate(await readFile(`public/piece-licenses/${file}`,'utf8')));const count=urls.length;await prepare();assert.equal(urls.length,count)}finally{globalThis.fetch=oldFetch;process.chdir(cwd);await rm(dir,{recursive:true,force:true})}});
+
+test('preparation repairs a stale pawn, missing black rook and bad license from local assets', async t => {
+  const outputRoot = await mkdtemp(join(tmpdir(), 'pieces-fix-'));
+  t.after(() => rm(outputRoot, {recursive:true, force:true}));
+  const pawnFile = join(outputRoot, 'pieces/minimal-warmth/wP.svg');
+  const rook = join(outputRoot, 'pieces/cburnett/bR.svg');
+  const license = join(outputRoot, 'piece-licenses/AGPL-3.0.txt');
+  await prepare({outputRoot});
+  const expected = await readFile(rook);
+  const {createHash} = await import('node:crypto');
+  assert.equal(createHash('sha256').update(expected).digest('hex'),
+    '5928b86919ae815f5d35dea8a25f5a84c3f8839468a137e429d42f618185cbcd');
+  const originalLicense = await readFile(license);
+  await rm(rook);
+  await writeFile(pawnFile, pawn);
+  await writeFile(license, 'HTTP 503');
+  await prepare({outputRoot});
+  assert.equal((await readFile(pawnFile, 'utf8')).trim(), pawn.replace(marker,''));
+  assert.deepEqual(await readFile(rook), expected);
+  assert.deepEqual(await readFile(license), originalLicense);
+  await writeFile(rook, '<svg><path/></svg>');
+  await prepare({outputRoot});
+  assert.deepEqual(await readFile(rook), expected);
+});
+
+test('missing or corrupt bundle stops preparation before touching output', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'chess-archive-'));
+  t.after(() => rm(dir, {recursive:true, force:true}));
+  const opts = {outputRoot: join(dir, 'public'), bundle: join(dir, 'broken.gz')};
+  await assert.rejects(prepare(opts), /Cannot read scripts\/piece-assets/);
+  await writeFile(opts.bundle, 'HTTP 503');
+  await assert.rejects(prepare(opts), /Damaged or mismatched/);
+  await assert.rejects(stat(opts.outputRoot), {code:'ENOENT'});
+});

@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {mkdtemp,readFile,readdir,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';import {PIECE_SETS,PIECE_CODES,BOARD_THEMES,BOARD_DEFAULTS,normalizeBoardPrefs,piecePath,squareAt,dropChoices,effectiveDuration} from '../src/board-prefs.mjs';import {normalizePrefs} from '../src/ux-model.mjs';import {defaults,migrate} from '../src/model.mjs';import {prepare,validSvg,REV,GIF_REV,LICENSE_DOWNLOADS} from '../scripts/prepare-pieces.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {mkdtemp,readFile,readdir,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';import {PIECE_SETS,PIECE_CODES,BOARD_THEMES,BOARD_DEFAULTS,normalizeBoardPrefs,piecePath,squareAt,dropChoices,effectiveDuration} from '../src/board-prefs.mjs';import {normalizePrefs} from '../src/ux-model.mjs';import {defaults,migrate} from '../src/model.mjs';import {prepare,validSvg,LICENSE_DOWNLOADS} from '../scripts/prepare-pieces.mjs';
 test('all six board themes and 22 sets, exactly 264 asset paths',()=>{assert.equal(PIECE_SETS.length,22);assert.equal(BOARD_THEMES.length,6);const paths=PIECE_SETS.flatMap(set=>PIECE_CODES.map(code=>piecePath(set,code.toLowerCase())));assert.equal(new Set(paths).size,264);assert(paths.every(p=>p?.endsWith('.svg')));assert.equal(piecePath('../evil','wk'),null);assert.equal(piecePath('cburnett','wking'),null);assert.equal(piecePath('cburnett','xx'),null)});
 test('requested default preferences and old board migration',()=>{assert.deepEqual(normalizeBoardPrefs(null),BOARD_DEFAULTS);assert.equal(normalizePrefs({board:'classic'}).board,'walnut');assert.equal(normalizePrefs({board:'sage'}).board,'sage');assert.equal(normalizePrefs({motion:'reduced'}).motion,'reduced')});
 test('appearance preferences sanitize invalid settings and persist valid selections',()=>{assert.deepEqual(normalizeBoardPrefs({pieceSet:'bad',board:'bad',animationMs:1,sounds:'yes',volume:NaN}),BOARD_DEFAULTS);const p=normalizePrefs({pieceSet:'spatial',board:'royal',animationMs:250,sounds:false,volume:0,coordinates:false,shadows:false,drag:false});assert.deepEqual(normalizePrefs(JSON.parse(JSON.stringify(p))),p);assert.equal(normalizeBoardPrefs({volume:150}).volume,100);assert.equal(normalizeBoardPrefs({volume:-10}).volume,0)});
@@ -8,4 +8,23 @@ test('drag choices preserve legal moves including all four promotions',()=>{cons
 test('reduced motion and instant animation take precedence',()=>{assert.equal(effectiveDuration({}),150);assert.equal(effectiveDuration({animationMs:250},true),0);assert.equal(effectiveDuration({motion:'reduced',animationMs:250}),0);assert.equal(effectiveDuration({animationMs:0}),0)});
 test('appearance preferences do not modify IndexedDB backup schema',()=>{const s=defaults(),before=JSON.stringify(s);normalizePrefs({pieceSet:'fantasy',board:'marble',volume:75});assert.equal(JSON.stringify(s),before);assert.equal(migrate(JSON.parse(before)).version,2)});
 test('SVG preparation rejects HTML and executable SVG',()=>{assert(validSvg('<svg xmlns="http://www.w3.org/2000/svg"><path/></svg>'));assert(!validSvg('<html>error</html>'));assert(!validSvg('<svg><script>alert(1)</script></svg>'))});
-test('mocked build-time preparation creates all 264 SVGs, pinned URLs and licenses',async()=>{const dir=await mkdtemp(join(tmpdir(),'chess-art-test-')),cwd=process.cwd(),fetch=globalThis.fetch,calls=[];try{process.chdir(dir);globalThis.fetch=async url=>{calls.push(url);return new Response(url.endsWith('.svg')?'<svg xmlns="http://www.w3.org/2000/svg"><path/></svg>':'CC0 1.0 Universal\nAttribution 4.0 International\nAttribution-ShareAlike 4.0 International\nAttribution-NonCommercial-ShareAlike 4.0 International\nGNU AFFERO GENERAL PUBLIC LICENSE\n'+'license '.repeat(2000))};await prepare();assert.equal(calls.length,264+LICENSE_DOWNLOADS.length);assert(calls.filter(x=>x.endsWith('.svg')).every(x=>x.includes(REV)||x.includes(GIF_REV)));for(const set of PIECE_SETS)assert.equal((await readdir('public/pieces/'+set)).length,12);assert((await readFile('public/piece-licenses/CC0-1.0.txt','utf8')).includes('CC0 1.0 Universal'));await prepare();assert.equal(calls.length,264+LICENSE_DOWNLOADS.length)}finally{globalThis.fetch=fetch;process.chdir(cwd);await rm(dir,{recursive:true,force:true})}});
+
+test('a clean checkout prepares all 264 SVGs and five license texts with zero HTTP requests', async t => {
+  const outputRoot = await mkdtemp(join(tmpdir(), 'chess-art-test-'));
+  t.after(() => rm(outputRoot, { recursive: true, force: true }));
+  const network = t.mock.method(globalThis, 'fetch', async () => new Response('', {status: 503}));
+  await prepare({outputRoot});
+  for (const set of PIECE_SETS) {
+    const dir = join(outputRoot, 'pieces', set);
+    assert.equal((await readdir(dir)).length, 12);
+    for (const code of PIECE_CODES) {
+      const path = join(dir, code + '.svg');
+      assert(validSvg(await readFile(path, 'utf8')), path);
+    }
+  }
+  for (const [file,,validate] of LICENSE_DOWNLOADS) {
+    assert(validate(await readFile(join(outputRoot, 'piece-licenses', file), 'utf8')), file);
+  }
+  await prepare({outputRoot});
+  assert.equal(network.mock.callCount(), 0);
+});
