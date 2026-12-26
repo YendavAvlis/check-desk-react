@@ -1,4 +1,17 @@
-# Chess Desk v6.8.1 · Jobava London System
+# Chess Desk v6.9 · Move review
+
+Open **Review → Stockfish analysis**, select a completed game and press **Analyze game**. Choose **Full game** to cover up to 600 half-moves. Select a side, a category and a move under **Move quality** to jump to the position. The board shows the rating of the move just played. The arrow shows the next side’s recommendation. Use **Before move** to compare an alternative. **Save report** keeps the search in IndexedDB and JSON backups. Post-game Coach also shows your ratings.
+
+Chess Desk uses its own depth-dependent estimates. Game analysis searches two lines when possible and costs more time than quick evaluation. Older reports work immediately. Reanalyze to add the alternative needed for Great. Only moves with completed scores on both sides are rated.
+
+- Brilliant requires a first-choice move that offers material to a legal capture after accounting for immediate exchanges. It is a conservative estimate that can miss indirect sacrifices.
+- Great needs a meaningful gap to the second choice at the same depth. A forced move gets a separate label.
+- Best indicates a first choice or checkmate. For other moves the comparison uses the mover’s score on a logistic scale with a 240-centipawn scale factor. Losses of 0.02, 0.055, 0.12 and 0.25 start Good, Inaccuracy, Mistake and Blunder respectively. Smaller losses receive Excellent.
+- Mate scores use the endpoints of that scale. Miss highlights a winning opportunity lost after the opponent’s error or a missed forced mate that leaves a roughly balanced game. Forced losses and changes in the engine’s first choice have special handling.
+
+Run `npm test` and `npm run build`. With Playwright and Chromium installed, run `python3 scripts/check-move-review.py` for offline browser coverage.
+
+## v6.8.1 · Jobava London System
 
 This release fixes HTTP 503 failures during artwork preparation. Keep `scripts/piece-assets.json.gz` next to `scripts/prepare-pieces.mjs`. See the [upgrade instructions](UPDATE-v6.8.1.md).
 
