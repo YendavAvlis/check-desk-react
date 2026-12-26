@@ -1,3 +1,4 @@
+import {Grade} from './move-review';
 import React, { useMemo } from 'react';
 import { ArrowRight, GraduationCap } from 'lucide-react';
 import type { Game, EngineReport } from './types';
@@ -33,7 +34,7 @@ export function Brief({
       </div>
       <h3>
         {r.number}
-        {r.played} · {classify(r)}
+        {r.played} <Grade item={r.rating}/> · {classify(r)}
       </h3>
       <p>
         {formatEval(r.before)} → {formatEval(r.after)} for White.{' '}

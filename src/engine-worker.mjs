@@ -92,7 +92,7 @@ export function createEngine(worker, { timeout } = {}) {
     );
   }
   // MultiPV is opt-in. Restore the single-line default before reusing the worker.
-  async function candidates(fen, depth, count = 5) {
+  async function candidates(fen, depth, count = 5, onProgress = undefined) {
     if (!Number.isInteger(count) || count < 1 || count > 6) throw Error('Invalid candidate count');
     const turn = fen.split(' ')[1],
       iterations = new Map();
@@ -114,6 +114,7 @@ export function createEngine(worker, { timeout } = {}) {
         if (index < 1 || index > count) return;
         const info = parseInfo(line, turn, index);
         if (!info?.pv.length) return;
+        if (index === 1) onProgress?.(info);
         if (!iterations.has(info.depth)) iterations.set(info.depth, new Map());
         iterations.get(info.depth).set(index, { ...info, best: info.pv[0] });
       },
@@ -123,5 +124,11 @@ export function createEngine(worker, { timeout } = {}) {
     worker.postMessage('setoption name MultiPV value 1');
     return lines;
   }
-  return { ready, evaluate, candidates, close };
+  // Only the game report needs a second choice. Keep live/manual searches single-line.
+  async function compare(fen, depth, progress) {
+    const [top, next] = await candidates(fen, depth, 2, progress);
+    const {kind,value,best,depth:actual} = next;
+    return {...top, runnerUp: {kind,value,best,depth:actual}};
+  }
+  return { ready, evaluate, candidates, compare, close };
 }

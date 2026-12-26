@@ -1,3 +1,4 @@
+import {Grade} from './move-review';
 import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
@@ -297,7 +298,7 @@ export function CoachLab({ s, save, busy, navigate, target, review }: Props) {
                       {data.rows.map((x) => (
                         <option key={x.ply} value={x.ply}>
                           {x.number}
-                          {x.played} · {classify(x)}
+                          {x.played} · {x.rating.grade} · {classify(x)}
                         </option>
                       ))}
                     </select>
@@ -321,8 +322,9 @@ export function CoachLab({ s, save, busy, navigate, target, review }: Props) {
                     </span>
                     <h2>
                       {r.number}
-                      {r.played} · {classify(r)}
+                      {r.played} <Grade item={r.rating}/> · {classify(r)}
                     </h2>
+                    <p>{r.rating.reason}</p>
                     <div className="six-score">
                       {formatEval(r.before)} <ArrowRight /> {formatEval(r.after)} <small>White’s score</small>
                     </div>

@@ -1,3 +1,4 @@
+import { gradeMove } from './move-grades.mjs';
 import { Chess } from 'chess.js';
 import { reportMatches, moveLoss } from './engine-model.mjs';
 const values = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
@@ -56,7 +57,7 @@ function verifiedLine(fen, before) {
   }
   return line;
 }
-export function gameEvidence(game, report) {
+export function gameEvidence(game, report, includeGrades = false) {
   const empty = (status) => ({ status, rows: [], plies: 0, covered: 0, own: 0, depth: 0 });
   if (!game?.pgn || !['White', 'Black'].includes(game.color)) return empty('unreadable');
   const chess = new Chess();
@@ -93,6 +94,7 @@ export function gameEvidence(game, report) {
     if (i < covered) {
       const before = report.positions[i],
         after = report.positions[i + 1];
+      if (includeGrades) row.rating = gradeMove(m, before, after, report.positions[i-1]);
       const line = verifiedLine(fen, before),
         best = line[0]?.move || '';
       const from = signMate(side, before, side),
@@ -220,7 +222,7 @@ export function lessonFor(r) {
   };
 }
 export function coaching(game, report) {
-  const analysis = gameEvidence(game, report);
+  const analysis = gameEvidence(game, report, true);
   const rows = analysis.rows.filter((r) => r.covered);
   const issues = rows.filter((r) => r.issue).sort((a, b) => impact(b) - impact(a));
   const missed =

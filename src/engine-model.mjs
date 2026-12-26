@@ -15,5 +15,10 @@ export function moveLoss(before,after,side){
 }
 export function severity(cp){return cp==null?'Mate / unavailable':cp>=200?'Large swing':cp>=100?'Mistake candidate':cp>=50?'Inaccuracy candidate':'Small / none';}
 export function fingerprint(pgn){let h=2166136261;for(let i=0;i<pgn.length;i++)h=Math.imul(h^pgn.charCodeAt(i),16777619);return `${pgn.length}:${h>>>0}`;}
-export function validReport(r){return !!r&&typeof r.signature==='string'&&typeof r.engine==='string'&&Number.isFinite(r.at)&&ANALYSIS_DEPTHS.includes(r.depth)&&Array.isArray(r.positions)&&r.positions.length>0&&r.positions.length<=601&&r.positions.every(e=>e&&['cp','mate'].includes(e.kind)&&Number.isFinite(e.value)&&Number.isInteger(e.depth)&&e.depth>=0&&Array.isArray(e.pv)&&e.pv.every(x=>typeof x==='string'));}
+function validRunnerUp(e) {
+  const a = e.runnerUp;
+  return a === undefined || !!a && ['cp','mate'].includes(a.kind) && Number.isFinite(a.value)
+    && a.depth === e.depth && typeof a.best === 'string' && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(a.best);
+}
+export function validReport(r){return !!r&&typeof r.signature==='string'&&typeof r.engine==='string'&&Number.isFinite(r.at)&&ANALYSIS_DEPTHS.includes(r.depth)&&Array.isArray(r.positions)&&r.positions.length>0&&r.positions.length<=601&&r.positions.every(e=>e&&['cp','mate'].includes(e.kind)&&Number.isFinite(e.value)&&Number.isInteger(e.depth)&&e.depth>=0&&validRunnerUp(e)&&Array.isArray(e.pv)&&e.pv.every(x=>typeof x==='string'));}
 export function reportMatches(r,pgn){return validReport(r)&&r.signature===fingerprint(pgn)&&r.engine===ENGINE;}
