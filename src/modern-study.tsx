@@ -1,36 +1,65 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { ArrowRight, Check, ChevronRight, FlipVertical2, Play, RotateCcw } from 'lucide-react';
 import { Board } from './board';
 import { BoardSurface } from './board-art';
 import type { replay } from './chess';
-import { modernBook } from './modern-book.mjs';
 import { startPly } from './opening-practice-model.mjs';
 
+type Decision = {
+  turn: number;
+  question: string;
+  options: string[];
+  answer: number;
+  explain: string;
+  feedback?: string;
+};
 type Props = {
-  lesson: (typeof modernBook.lines)[number];
+  lesson: Decision & { name: string; line: string; notes: string; followUps?: Decision[] };
+  color: string;
+  lastLesson: boolean;
   data: NonNullable<ReturnType<typeof replay>>;
-  practice: () => void;
+  practice: (turn: number) => void;
   next: () => void;
 };
 
-export function ModernStudy({ lesson, data, practice, next }: Props) {
+export function GuidedStudy({ lesson, color, lastLesson, data, practice, next }: Props) {
   const [choice, setChoice] = useState<number | null>(null);
-  const [black, setBlack] = useState(true);
+  const [black, setBlack] = useState(color === 'Black');
   const [showLine, setShowLine] = useState(false);
-  const at = startPly('Black', lesson);
+  const [step, setStep] = useState(0);
+  const header = useRef<HTMLDivElement>(null);
+  const decisions: Decision[] = [lesson, ...(lesson.followUps || [])];
+  const current = decisions[step];
+  const at = startPly(color, current);
   const last = new Chess(data.fens[at - 1]).move(data.moves[at - 1]);
-  const correct = choice === lesson.answer;
+  const correct = choice === current.answer;
+  const lastStep = step === decisions.length - 1;
+  function changeStep(index: number) {
+    setChoice(null);
+    setStep(index);
+    header.current?.focus({ preventScroll: true });
+    header.current?.scrollIntoView({ block: 'start' });
+  }
   return (
     <>
       {showLine ? (
         <Board pgn={lesson.line} black={black} />
       ) : (
         <>
-          <div className="six-between modern-turn">
-            <b>
-              Black to move · After {lesson.turn}.{last.san}
-            </b>
+          <div className="six-between modern-turn" ref={header} tabIndex={-1}>
+            <div aria-live="polite">
+              <b>
+                {color} to move · After {Math.ceil(at / 2)}
+                {color === 'White' ? '…' : '.'}
+                {last.san}
+              </b>
+              {decisions.length > 1 && (
+                <small>
+                  Decision {step + 1} of {decisions.length}
+                </small>
+              )}
+            </div>
             <button onClick={() => setBlack(!black)} aria-label="Flip board" title="Flip board">
               <FlipVertical2 />
             </button>
@@ -39,17 +68,17 @@ export function ModernStudy({ lesson, data, practice, next }: Props) {
             chess={new Chess(data.fens[at])}
             black={black}
             lastMove={[last.from, last.to]}
-            label={lesson.name + ' · Black to move'}
+            label={lesson.name + ' · ' + color + ' to move'}
           />
         </>
       )}
       <div className="op-tip modern-question">
         {!showLine && (
           <>
-            <b id="modern-prompt">{lesson.question}</b>
+            <b id="modern-prompt">{current.question}</b>
             <div role="group" aria-labelledby="modern-prompt" className="modern-answers">
-              {lesson.options.map((option, i) => (
-                <button key={option} aria-pressed={choice === i} onClick={() => setChoice(i)}>
+              {current.options.map((option, i) => (
+                <button key={step + '-' + option} aria-pressed={choice === i} onClick={() => setChoice(i)}>
                   {choice === i && (correct ? <Check /> : <RotateCcw />)}
                   {option}
                 </button>
@@ -63,10 +92,15 @@ export function ModernStudy({ lesson, data, practice, next }: Props) {
             : choice !== null && (
                 <>
                   <strong>{correct ? 'Correct. ' : 'Try again. '}</strong>
-                  {correct ? lesson.notes : lesson.explain}
+                  {correct ? current.feedback || lesson.notes : current.explain}
                 </>
               )}
         </div>
+        {!showLine && correct && !lastStep && (
+          <button className="primary" onClick={() => changeStep(step + 1)}>
+            Next decision <ChevronRight />
+          </button>
+        )}
         <div className="six-row">
           <button onClick={() => setShowLine(!showLine)}>
             {showLine ? (
@@ -79,13 +113,17 @@ export function ModernStudy({ lesson, data, practice, next }: Props) {
               </>
             )}
           </button>
-          <button className="primary" onClick={practice}>
-            Practice from move {lesson.turn} <ArrowRight />
+          <button
+            className={correct && !lastStep && !showLine ? undefined : 'primary'}
+            onClick={() => practice(current.turn)}
+          >
+            Practice from move {current.turn} <ArrowRight />
           </button>
         </div>
-        {correct && (
+        {!showLine && step > 0 && <button onClick={() => changeStep(step - 1)}>Previous decision</button>}
+        {correct && lastStep && (
           <button onClick={next}>
-            {lesson === modernBook.lines.at(-1) ? 'Return to first lesson' : 'Next lesson'}
+            {lastLesson ? 'Return to first lesson' : 'Next lesson'}
             <ChevronRight />
           </button>
         )}

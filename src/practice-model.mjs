@@ -8,6 +8,7 @@ export const openingRotation = [
   { target: 'italian-mix', title: 'Italian Game & Evans Gambit' },
   { target: 'vienna-mix', title: 'Vienna Gambit & System' },
   { target: 'black-mix', title: 'Practise a Black defence' },
+  { target: 'jobava', title: 'Jobava London System' },
 ];
 export const blankPractice = () => ({ minutes: 20, focus: 'Automatic', days: [], attempts: [], play: null });
 export const lessonTabs = ['Calculate', 'EndgameAcademy'];

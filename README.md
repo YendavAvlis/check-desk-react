@@ -1,3 +1,9 @@
+# Chess Desk v6.8 · Jobava London System
+
+Choose **Train → Opening practice → White → Jobava London System** or search for **Rapport-Jobava**. Start with the [linked Lichess guide](https://lichess.org/study/u9MrHDFP/Xwh7ezhS) and play through its three White decisions. There are 24 lines across eight chapters, four focused reply groups and two traps with both sides playable.
+
+See the [v6.8 guide](UPDATE-v6.8.md) for installation over v6.7, study coverage, review scheduling and tests.
+
 # Chess Desk v6.7 · Modern Defence
 
 Open **Train → Opening practice → Black → Modern Defence**. Each of the 12 chapters has two original exercises for Black. Start in **Study**, choose a plan, then play it on the board from the key position or from move one. Use **Mix replies** to practise against 1.e4, 1.d4 or flank openings.

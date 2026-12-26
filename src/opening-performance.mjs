@@ -5,6 +5,7 @@ import { fingerprint, moveLoss, reportMatches } from './engine-model.mjs';
 export const positionId = (fen) => fen.split(' ').slice(0, 4).join(' ');
 const start = positionId(new Chess().fen());
 const minimum = {
+  jobava: 5,
   modern: 4, // Wait for the bishop on g7.
   italian: 5,
   evans: 7,
@@ -45,6 +46,8 @@ export function openingGraph(repertoire = []) {
     }
     const line = replay(pgn);
     let whiteCentre = false;
+    // Bf4 may come first. Wait for both pieces so a regular London start stays unclassified.
+    let knightOnC3 = false, bishopOnF4 = false;
     for (const [i, m] of line.entries()) {
       node(m.before).moves.add(m.san);
       const after = node(m.after);
@@ -52,9 +55,14 @@ export function openingGraph(repertoire = []) {
       // 1.c4 or 1.Nf3. A flank opening alone does not identify the defence.
       if (m.color === 'w' && m.piece === 'p' && m.to === (family === 'sicilian' ? 'e4' : 'd4'))
         whiteCentre = true;
+      if (family === 'jobava' && m.color === 'w') {
+        if (m.piece === 'n' && m.to === 'c3') knightOnC3 = true;
+        if (m.piece === 'b' && m.to === 'f4') bishopOnF4 = true;
+      }
       if (family) {
         if (
           i + 1 >= minimum[family] &&
+          (family !== 'jobava' || (whiteCentre && knightOnC3 && bishopOnF4)) &&
           (!['sicilian', 'kings-indian', 'nimzo', 'qgd', 'benoni'].includes(family) || whiteCentre)
         ) {
           labels.set(positionId(m.after), label);

@@ -204,7 +204,12 @@
   }
 }
 
+.op-practice .modern-turn > div {
+  display: grid;
+  gap: 3px;
+}
 .op-practice .modern-turn {
+  scroll-margin-top: 84px;
   font-size: 0.93rem;
 }
 .op-practice .modern-turn button {

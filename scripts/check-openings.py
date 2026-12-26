@@ -238,7 +238,7 @@ def check(page, context, url):
     # Play every position through actual board buttons. Click once per browser
     # task so React commits the selected piece before the destination.
     rows = variations()
-    assert len(rows)==92
+    assert len(rows)==116
     for mode in ['Key position','Full line']:
         choose(mode)
         for row in rows:

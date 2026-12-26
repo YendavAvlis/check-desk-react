@@ -155,7 +155,7 @@ test('daily assignments rotate, accept only matching scores, and prioritise due 
   const state = defaults();
   const italian = poolRows('italian-mix', new Map())[0],
     defence = poolRows('black-mix', new Map())[0];
-  const schedule = ['italian-mix', 'vienna-mix', 'black-mix', 'italian-mix'];
+  const schedule = ['italian-mix', 'vienna-mix', 'black-mix', 'jobava', 'italian-mix'];
   for (const [i, target] of schedule.entries()) {
     const day = dailyPlan(state, 10, 'Openings', now + nextDay * i);
     assert.equal(day.tasks[0].target, target);
@@ -171,7 +171,7 @@ test('daily assignments rotate, accept only matching scores, and prioritise due 
     }
   }
   const r = score(state.repertoire, system[1]);
-  const review = dailyPlan({ ...state, repertoire: r }, 10, 'Openings', now + nextDay * 4).tasks[0];
+  const review = dailyPlan({ ...state, repertoire: r }, 10, 'Openings', now + nextDay * 5).tasks[0];
   assert.equal(review.tab, 'Repertoire');
   assert.equal(review.target, repertoireTarget(repertoireIndex(r).get(system[1].key)));
 });

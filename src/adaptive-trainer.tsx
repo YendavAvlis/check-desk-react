@@ -143,6 +143,7 @@ function Traps({ s, busy, save, navigate }: TrainingProps) {
               Trap workshop
             </span>
             <h2>{trap.title}</h2>
+            {trap.url && <a href={trap.url} target="_blank" rel="noreferrer">View Lichess study</a>}
             <p className="at-notation">{moveText(moves)}</p>
             <small>
               {record?.clean || 0} clean / {record?.runs || 0} {record?.runs === 1 ? 'attempt' : 'attempts'} ·

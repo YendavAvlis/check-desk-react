@@ -29,7 +29,7 @@ function sans(pgn) {
   return c.history();
 }
 
-test('the book covers four White openings and eight Black openings with 92 distinct legal lines', () => {
+test('the book covers five White openings and eight Black openings with 116 distinct legal lines', () => {
   assert.deepEqual(
     openingBook.map((f) => [f.id, f.lines.length]),
     [
@@ -37,6 +37,7 @@ test('the book covers four White openings and eight Black openings with 92 disti
       ['evans', 8],
       ['vienna-gambit', 10],
       ['vienna-system', 10],
+      ['jobava', 24],
       ['sicilian', 5],
       ['ruy', 5],
       ['caro', 3],
@@ -70,7 +71,7 @@ test('the book covers four White openings and eight Black openings with 92 disti
       assert.equal(new URL(l.url).protocol, 'https:');
     }
   }
-  assert.equal(seen.size, 92);
+  assert.equal(seen.size, 116);
 });
 
 test('Italian covers both bishop and knight defences, Evans covers acceptance and refusal', () => {
@@ -104,8 +105,8 @@ test('all lines import once, reuse existing titles and remain compatible with th
   let repertoire = defaults().repertoire;
   const original = structuredClone(repertoire);
   for (const f of openingBook) repertoire = saveBookLines(repertoire, f, f.lines, uid);
-  assert.equal(repertoire.length, 13);
-  assert.equal(repertoireIndex(repertoire).size, 95);
+  assert.equal(repertoire.length, 14);
+  assert.equal(repertoireIndex(repertoire).size, 119);
   for (const f of openingBook) {
     assert.equal(saveBookLines(repertoire, f, f.lines, uid), repertoire);
   }

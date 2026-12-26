@@ -5,7 +5,8 @@ import { Board } from './board';
 import { Segmented } from './controls';
 import { replay } from './chess';
 import { modernBook, modernChapters } from './modern-book.mjs';
-import { ModernStudy } from './modern-study';
+import { jobavaBook, jobavaChapters } from './jobava-book.mjs';
+import { GuidedStudy } from './modern-study';
 import { Trainer } from './opening-trainer';
 import { openingBook } from './opening-book.mjs';
 import {
@@ -28,6 +29,10 @@ type Props = {
   target: string;
   navigate: Navigate;
 };
+const courses = new Map([
+  [modernBook.id, { book: modernBook, chapters: modernChapters }],
+  [jobavaBook.id, { book: jobavaBook, chapters: jobavaChapters }],
+] as const);
 const sides = [
   { value: 'White', label: 'White' },
   { value: 'Black', label: 'Black' },
@@ -68,7 +73,8 @@ export function OpeningPractice({ s, save, busy, target, navigate }: Props) {
       family.lines.findIndex((l) => l.name.startsWith(initialLine)),
     ),
   );
-  const [mode, setMode] = useState(initialId === 'modern' ? 'study' : 'full');
+  const [mode, setMode] = useState(courses.has(initialId) ? 'study' : 'full');
+  const [recallTurn, setRecallTurn] = useState<number | null>(null);
   const board = useRef<HTMLElement>(null);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -78,7 +84,9 @@ export function OpeningPractice({ s, save, busy, target, navigate }: Props) {
   const { color, lines } = family;
   const black = color === 'Black';
   const branch = lines[index];
-  const modern = family.id === 'modern' ? modernBook.lines[index] : null;
+  const course = courses.get(family.id);
+  const lesson = course?.book.lines[index];
+  const keyTurn = recallTurn ?? branch.turn;
   const data = useMemo(() => replay(branch.line), [branch.line]);
   const saved = useMemo(() => repertoireIndex(s.repertoire), [s.repertoire]);
   const details = lines.map((l) => {
@@ -93,11 +101,16 @@ export function OpeningPractice({ s, save, busy, target, navigate }: Props) {
 
   function choose(f: typeof family) {
     setFamily(f);
-    if (f.id === 'modern') setMode('study');
+    setRecallTurn(null);
+    if (courses.has(f.id)) setMode('study');
     setIndex(0);
   }
-  function begin(i: number) {
+  function selectLine(i: number) {
+    setRecallTurn(null);
     setIndex(i);
+  }
+  function begin(i: number) {
+    selectLine(i);
     board.current?.scrollIntoView({ block: 'start' });
   }
   function storeLines(
@@ -113,7 +126,7 @@ export function OpeningPractice({ s, save, busy, target, navigate }: Props) {
       <div className="six-between six-title">
         <div>
           <span className="six-label">
-            <GitBranch /> {modern ? 'Modern Defence' : black ? 'From Tal’s games' : 'White repertoire'}
+            <GitBranch /> {lesson ? family.name : black ? 'From Tal’s games' : 'White repertoire'}
           </span>
           <h1>Opening practice</h1>
         </div>
@@ -143,10 +156,10 @@ export function OpeningPractice({ s, save, busy, target, navigate }: Props) {
         </label>
         <label>
           <span>Variation</span>
-          <select value={index} onChange={(e) => setIndex(+e.target.value)}>
+          <select value={index} onChange={(e) => selectLine(+e.target.value)}>
             {lines.map((l, i) => (
               <option key={l.name} value={i}>
-                {modern && 'Ch. ' + modernBook.lines[i].chapter + ' · '}
+                {course && 'Ch. ' + course.book.lines[i].chapter + ' · '}
                 {l.name}
               </option>
             ))}
@@ -156,7 +169,7 @@ export function OpeningPractice({ s, save, busy, target, navigate }: Props) {
           aria-label="Shuffle variations"
           title="Another variation in this opening"
           onClick={() =>
-            setIndex((index + 1 + Math.floor(Math.random() * (lines.length - 1))) % lines.length)
+            selectLine((index + 1 + Math.floor(Math.random() * (lines.length - 1))) % lines.length)
           }
         >
           <Shuffle />
@@ -166,15 +179,26 @@ export function OpeningPractice({ s, save, busy, target, navigate }: Props) {
 
       <div className="op-columns">
         <section className="card op-board" ref={board} aria-label="Training board">
-          <Segmented label="Practice mode" value={mode} options={modes} onChange={setMode} />
-          {mode === 'study' && modern && data ? (
-            <ModernStudy
-              key={index}
-              lesson={modern}
+          <Segmented
+            label="Practice mode"
+            value={mode}
+            options={modes}
+            onChange={(v) => {
+              setRecallTurn(null);
+              setMode(v);
+            }}
+          />
+          {mode === 'study' && lesson && data ? (
+            <GuidedStudy
+              key={family.id + '-' + index}
+              lesson={lesson}
+              color={color}
+              lastLesson={index === lines.length - 1}
               data={data}
-              practice={() => {
+              practice={(turn) => {
+                setRecallTurn(turn);
                 setMode('key');
-                begin(index);
+                board.current?.scrollIntoView({ block: 'start' });
               }}
               next={() => begin((index + 1) % lines.length)}
             />
@@ -203,7 +227,7 @@ export function OpeningPractice({ s, save, busy, target, navigate }: Props) {
                 line={{ data }}
                 black={black}
                 busy={busy}
-                startPly={mode === 'key' ? startPly(color, branch) : 0}
+                startPly={mode === 'key' ? startPly(color, { turn: keyTurn }) : 0}
                 onComplete={(a) => storeLines([branch], a)}
                 onFull={() => {
                   setMode('full');
@@ -222,10 +246,10 @@ export function OpeningPractice({ s, save, busy, target, navigate }: Props) {
           )}
           <small className="op-footnote">
             {mode === 'key'
-              ? 'Start at move ' + branch.turn + '. Only full lines count toward your review schedule.'
+              ? 'Start at move ' + keyTurn + '. Only full lines count toward your review schedule.'
               : mode === 'full'
                 ? 'Follow this variation. Saving a completed attempt adds the line to your repertoire and schedules a review.'
-                : modern
+                : lesson
                   ? 'Study at your own pace. To schedule a review, finish a full line and save the attempt.'
                   : 'Step through the moves or play the line, then try it from memory.'}
           </small>
@@ -233,14 +257,17 @@ export function OpeningPractice({ s, save, busy, target, navigate }: Props) {
         <div className="op-side">
           <section className="card op-info">
             <span className="six-label">
-              {black && !modern ? <Crown /> : <BookOpen />}
-              {modern
-                ? 'Chapter ' + modern.chapter + ' / ' + modernChapters.length + ' · ' + modern.title
+              {black && !lesson ? <Crown /> : <BookOpen />}
+              {lesson
+                ? 'Chapter ' + lesson.chapter + ' / ' + course.chapters.length + ' · ' + lesson.title
                 : (black ? 'Tal as Black' : 'Play as White') + ' · ' + family.name}
             </span>
             <h2>{branch.name}</h2>
-            <p>{modern?.focus || family.plan}</p>
-            {modern && (
+            <p>{lesson?.focus || family.plan}</p>
+            {family.id === 'jobava' && (
+              <small>Follow the study line from the White side. Other moves may also be playable.</small>
+            )}
+            {family.id === 'modern' && (
               <small>
                 Original drills for readers of <cite>First Steps: The Modern</cite> by Cyrus Lakdawala.
               </small>
@@ -291,23 +318,23 @@ export function OpeningPractice({ s, save, busy, target, navigate }: Props) {
           </section>
           <section className="card op-library">
             <div className="six-between">
-              <h3>{modern ? 'Course progress' : 'Variations'}</h3>
+              <h3>{course ? 'Course progress' : 'Variations'}</h3>
               <small>
                 {practiced} / {lines.length} practiced{due > 0 ? ' · ' + due + ' due' : ''}
               </small>
             </div>
-            {modern && (
+            {lesson && (
               <div className="modern-chapters">
                 <progress value={practiced} max={lines.length} aria-label="Lines practiced" />
                 <label>
                   <span>Chapter</span>
                   <select
-                    value={modern.chapter}
-                    onChange={(e) => begin(modernBook.lines.findIndex((l) => l.chapter === +e.target.value))}
+                    value={lesson.chapter}
+                    onChange={(e) => begin(course.book.lines.findIndex((l) => l.chapter === +e.target.value))}
                   >
-                    {modernChapters.map((chapter) => {
+                    {course.chapters.map((chapter) => {
                       const done = details.filter(
-                        (d, i) => d.entry?.record && modernBook.lines[i].chapter === chapter.number,
+                        (d, i) => d.entry?.record && course.book.lines[i].chapter === chapter.number,
                       ).length;
                       return (
                         <option key={chapter.number} value={chapter.number}>
@@ -322,7 +349,7 @@ export function OpeningPractice({ s, save, busy, target, navigate }: Props) {
             <div className="op-list">
               {lines.map(
                 (l, i) =>
-                  (!modern || modernBook.lines[i].chapter === modern.chapter) && (
+                  (!lesson || course.book.lines[i].chapter === lesson.chapter) && (
                     <button
                       key={l.name}
                       aria-current={i === index ? 'true' : undefined}

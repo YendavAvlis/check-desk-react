@@ -35,6 +35,10 @@ export const pools = [
     color: 'Black',
     ids: openingBook.filter((f) => f.color === 'Black' && f.id !== 'modern').map((f) => f.id),
   },
+  { id: 'jobava-centre', label: 'Jobava · c7 and the centre', color: 'White', ids: ['jobava'], chapters: [1,2,4] },
+  { id: 'jobava-bishop', label: 'Jobava · …Bf5 and …c6', color: 'White', ids: ['jobava'], chapters: [3,5] },
+  { id: 'jobava-indian', label: 'Jobava · …g6 and …Bb4', color: 'White', ids: ['jobava'], chapters: [6,7] },
+  { id: 'jobava-games', label: 'Jobava · Model games', color: 'White', ids: ['jobava'], chapters: [8] },
   { id: 'modern-e4', label: 'Modern · 1.e4', color: 'Black', ids: ['modern'], starts: ['e4'] },
   { id: 'modern-d4', label: 'Modern · 1.d4', color: 'Black', ids: ['modern'], starts: ['d4'] },
   { id: 'modern-flank', label: 'Modern · 1.c4 and 1.Nf3', color: 'Black', ids: ['modern'], starts: ['c4', 'Nf3'] },
@@ -56,7 +60,9 @@ export function mastery(record) {
   return 20 * (record?.history || []).slice(-5).filter((a) => a.perfect).length;
 }
 export function inPool(pool, row) {
-  return pool.ids.includes(row.family.id) && (!pool.starts || pool.starts.includes(row.moves[0]));
+  return pool.ids.includes(row.family.id)
+    && (!pool.starts || pool.starts.includes(row.moves[0]))
+    && (!pool.chapters || pool.chapters.includes(row.branch.chapter));
 }
 export function poolRows(id, index, now = Date.now()) {
   const pool = pools.find((f) => f.id === id) || pools[0];
@@ -186,6 +192,28 @@ export const traps = [
     safe: 'e6 Nge2 b5',
     why: 'The queen on f3 and bishop on c4 both aim at f7. Qxf7+ forces the king to d7 and costs Black castling rights.',
     avoid: 'Block the diagonal with …e6 before expanding on the queenside.',
+  },
+  {
+    id: 'jobava-queen',
+    title: 'Jobava London · The queen raid',
+    setup: '1. d4 d5 2. Nc3 Nf6 3. Bf4 c5 4. e3 e6 5. Nb5',
+    mistake: 'Qa5+',
+    punish: 'b4 Qxb4+ c3 Qb2 Rb1 Qxa2 Nc7+',
+    safe: 'Na6 c3 Be7',
+    why: 'White blocks with b4 and then c3, attacking the queen twice. If the queen keeps taking pawns, Nc7+ forks the king and the a8-rook. The bishop on f4 guards c7.',
+    avoid: 'Cover c7 with …Na6 first. After c3, develop the bishop to e7 to prepare castling.',
+    url: 'https://lichess.org/study/u9MrHDFP/FHFCMMZh',
+  },
+  {
+    id: 'jobava-fork',
+    title: 'Jobava London · Recover the queen',
+    setup: '1. d4 Nf6 2. Nc3 d5 3. Bf4 c5 4. e3 cxd4 5. exd4',
+    mistake: 'Nc6',
+    punish: 'Nb5 e5 Bxe5 Nxe5 dxe5 Ng4 Qxd5 Qxd5 Nc7+ Kd7 Nxd5',
+    safe: 'a6 Bd3 Nc6',
+    why: 'The early knight move permits Nb5. In this line White takes on d5 with the queen because Nc7+ forks the king on e8 and the queen on d5. After the king moves, Nxd5 recovers the queen.',
+    avoid: 'Play …a6 before …Nc6. Removing the b5-square prevents the fork in this sequence.',
+    url: 'https://lichess.org/study/u9MrHDFP/P73xA2Sk',
   },
 ];
 export function trapLine(trap, defend) {
