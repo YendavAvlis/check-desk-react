@@ -1,4 +1,24 @@
-# Chess Desk v6.9 · Move review
+# Chess Desk v6.10 · Board motion and dashboard
+
+## Install over v6.9
+
+Extract the patch into the repository root alongside `package.json`, preserving the `src`, `scripts` and `tests` folders. Replace the matching files. The patch uses the v6.9 artwork archive, dependencies and workflow already in your project. The complete source ZIP is a separate alternative for a fresh checkout. Keep the original host and URL path to retain access to browser data.
+
+After you publish, open the installed app online and choose **Check update**. Finish any active session, save drafts and select **Update available · reload**. A JSON backup is available under **Workspace → Settings & backups**.
+
+## What's new
+
+- The dashboard has theme-aware knight artwork, direct practice and review actions, compact rating cards and a single filter row. Workspace search opens the first match with Enter.
+- Open **Workspace → Settings & backups → Preview moves and captures**. Play through the Scandinavian Defence preview to try different timings. The preview has no effect on game or training records.
+- The default is still 150 ms. Choose **Smooth · 250 ms** to see the motion more clearly. Instant and reduced motion skip all movement effects. Existing animation and sound preferences are retained.
+- A knight lifts during its move, dragged pieces settle from the release point, and a captured piece shrinks away on contact. Castling, promotion, en passant and backward replay have their own transitions. A move and an immediate reply play in order. Larger timeline jumps update directly.
+- Enabled coordinates appear on the board edges. Select **Every square** to restore the full labels. This preference stays on this device.
+
+## Verify locally
+
+Use Node 22 and run `npm install --no-audit --no-fund`, `npm test`, `npx tsc --noEmit` and `npm run build`. With Python Playwright and Chromium installed, run `python3 scripts/check-board-motion.py` after building. Set the CHROMIUM environment variable if your Chromium executable is in a custom location.
+
+## Chess Desk v6.9 · Move review
 
 Open **Review → Stockfish analysis**, select a completed game and press **Analyze game**. Choose **Full game** to cover up to 600 half-moves. Select a side, a category and a move under **Move quality** to jump to the position. The board shows the rating of the move just played. The arrow shows the next side’s recommendation. Use **Before move** to compare an alternative. **Save report** keeps the search in IndexedDB and JSON backups. Post-game Coach also shows your ratings.
 
