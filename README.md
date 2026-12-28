@@ -1,3 +1,23 @@
+# Chess Desk v6.11.1 · Chess.com rating sync
+
+## Updating from v6.11
+
+1. Export a JSON backup in Settings. Keep the same username, browser storage and deployed URL.
+2. Extract the update ZIP directly into the v6.11 project root beside `package.json`, preserving directories. Replace the matching files and include the new files. The complete React source ZIP is an alternative for a fresh checkout. Use the contents of its `chess-desk-react/` folder including `.github`.
+3. With Node 22, run `npm ci`, `npm test`, `npx tsc --noEmit` and `npm run build`. The existing Pages workflow builds and deploys when you push to main.
+4. In the installed app, choose **Check update**, accept the reload, and tap **Sync Chess.com**. The first sync or monthly archive import supplies dated game ratings for this update.
+
+## Understanding the rating card
+
+- **Official** means the latest sync obtained a dated player rating for the selected time class. **Saved official** is an older saved result. The date is the rating date.
+- **Archive** is the rating recorded for your side in the latest available rated standard game for that time class. It can differ from your current profile. A game already in the library can update the card even when the count of new games is zero. A newer or equally dated official rating takes precedence.
+- The archive value never creates an official snapshot, an all-time best or an achievement. An imported PGN cannot supply this value. A manually imported Chess.com monthly JSON can.
+- A stats 404 triggers one recheck after the archive list loads, unless rate limited. A partial sync retains the last full sync date. Try Sync again later for official ratings. Changing the account to troubleshoot can clear local progress.
+
+The script `python scripts/check-ratings.py` exercises a simulated service failure and recovery in the production PWA with a temporary mobile Chromium profile. Install Python Playwright and Chromium for this check. Set `CHROMIUM` if using a custom executable. No personal game files or network credentials are needed.
+
+---
+
 # Chess Desk v6.11 · Silman’s Endgame Course
 
 ## Updating v6.10
