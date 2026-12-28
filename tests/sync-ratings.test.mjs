@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defaults, normalize, mergeArchive, migrate, synchronize } from '../src/model.mjs';
+import { defaults, normalize, mergeArchive, migrate, syncWithNotice } from '../src/model.mjs';
 import { ratingView } from '../src/rating-sync.mjs';
 
 const player = 'Test_Player';
@@ -45,13 +45,14 @@ async function run(
     if (url.endsWith('/stats')) data = stats[Math.min(count++, stats.length - 1)];
     else if (url === base + '/games/archives')
       data = Number.isInteger(archives) ? archives : { archives };
+    else if (url === base + '/games/2026/11') data = 404;
     else if (url === month) data = Number.isInteger(games) ? games : { games };
     else throw Error('Unexpected request');
     if (data instanceof Error) throw data;
     if (typeof data === 'number') return { ok: false, status: data };
     return { ok: true, json: async () => data };
   });
-  const message = await synchronize(
+  const { message, temporary } = await syncWithNotice(
     state,
     (x) => {
       next = x;
@@ -59,19 +60,20 @@ async function run(
     () => {},
     mode,
   );
-  return { next, calls, message, view: ratingView(next, mode) };
+  return { next, calls, message, temporary, view: ratingView(next, mode) };
 }
 
 test('404 on stats with zero new games still refreshes the archived Rapid value and preserves official history', async (t) => {
   const state = saved();
-  const { next, calls, message, view } = await run(t, { state });
+  const { next, calls, message, temporary, view } = await run(t, { state });
   assert.deepEqual(calls, [
     base + '/stats',
     base + '/games/archives',
     month,
     'https://api.chess.com/pub/player/' + player + '/stats',
   ]);
-  assert.match(message, /0 new games. 1 stored. Partial sync.*404.*latest archived game/);
+  assert.equal(message, 'Rapid rating from your latest archived game. 1 game stored.');
+  assert.equal(temporary, true);
   assert.equal(view.value, 1273);
   assert.equal(view.source, 'archive');
   assert.equal(view.best, 1362);
@@ -222,4 +224,47 @@ test('when an archive is rate limited the pending stats retry is cancelled', asy
   assert.equal(calls.length, 3);
   assert.match(message, /Rate limited/);
   assert.equal(view.source, 'saved');
+});
+
+test('repeat sync verifies a previously cached game again with no HTTP warning', async (t) => {
+  const state = mergeArchive(saved(), { games: [game()] });
+  const { temporary, message, next } = await run(t, { state });
+  assert.equal(temporary, true);
+  assert.doesNotMatch(message, /404|partial|unavailable/i);
+  assert.match(message, /latest archived game/);
+  assert.equal(next.lastSync, state.lastSync);
+});
+
+test('a previous archive value cannot mask a missing or stale download', async (t) => {
+  const state = mergeArchive(saved(), { games: [game()] });
+  const { temporary, message, view } = await run(t, {
+    state,
+    games: [game(150), game(220, 1190, 'blitz')],
+  });
+  assert.equal(temporary, false);
+  assert.equal(view.value, 1273);
+  assert.match(message, /saved Rapid archive rating/);
+  assert.doesNotMatch(message, /HTTP 404/);
+});
+
+test('an archive outage stays visible even if another month verified the rating', async (t) => {
+  const { temporary, message, view } = await run(t, { archives: [month, base + '/games/2026/11'] });
+  assert.equal(temporary, false);
+  assert.equal(view.source, 'archive');
+  assert.match(message, /monthly game archive is unavailable/);
+  assert.doesNotMatch(message, /404/);
+});
+
+test('404 without archived rating asks the user to retry and does not report success', async (t) => {
+  const { temporary, message } = await run(t, { archives: [] });
+  assert.equal(temporary, false);
+  assert.match(message, /saved Rapid rating.*Try again later/);
+  assert.doesNotMatch(message, /404|Synchronization complete/);
+});
+
+test('a new game for the selected time class gives a temporary confirmation', async (t) => {
+  const { view, message, temporary } = await run(t, { mode: 'blitz', games: [game(250, 940, 'blitz')] });
+  assert.equal(view.value, 940);
+  assert.equal(temporary, true);
+  assert.match(message, /Blitz rating from your latest archived game. 1 new game. 2 stored/);
 });

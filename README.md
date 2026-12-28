@@ -1,11 +1,17 @@
-# Chess Desk v6.11.1 · Chess.com rating sync
+# Chess Desk v6.11.2 · Sync notifications
 
-## Updating from v6.11
+## Updating from v6.11.1
 
 1. Export a JSON backup in Settings. Keep the same username, browser storage and deployed URL.
-2. Extract the update ZIP directly into the v6.11 project root beside `package.json`, preserving directories. Replace the matching files and include the new files. The complete React source ZIP is an alternative for a fresh checkout. Use the contents of its `chess-desk-react/` folder including `.github`.
+2. Extract the update ZIP directly into the v6.11.1 project root beside `package.json`, preserving directories. Replace the matching files and include the new files. The complete React source ZIP is an alternative for a fresh checkout. Use the contents of its `chess-desk-react/` folder including `.github`.
 3. With Node 22, run `npm ci`, `npm test`, `npx tsc --noEmit` and `npm run build`. The existing Pages workflow builds and deploys when you push to main.
 4. In the installed app, choose **Check update**, accept the reload, and tap **Sync Chess.com**. The first sync or monthly archive import supplies dated game ratings for this update.
+
+## Sync notifications
+
+When the stats request returns HTTP 404 but all requested archives load and confirm the displayed archive rating, the app shows a five-second confirmation. The rating card keeps its source and date. Only a complete official sync advances the last full sync date. A cached value alone cannot trigger this confirmation.
+
+Successful official sync messages also disappear after five seconds. Failures remain visible until the next notice. A pending timer cannot erase a newer warning.
 
 ## Understanding the rating card
 

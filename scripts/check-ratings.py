@@ -38,6 +38,7 @@ def check(context, url):
     page.on('pageerror', lambda error: errors.append(str(error)))
     state, raw = test_data()
     recovered = False
+    archive_down = False
 
     def mock_api(route):
         request = route.request.url
@@ -53,7 +54,10 @@ def check(context, url):
         elif request == BASE + '/games/archives':
             data = {'archives': [MONTH]}
         elif request == MONTH:
-            data = {'games': [raw]}
+            if archive_down:
+                status, data = 404, {'message': 'Unavailable'}
+            else:
+                data = {'games': [raw]}
         else:
             raise AssertionError(request)
         route.fulfill(status=status, json=data, headers={'Access-Control-Allow-Origin': '*'})
@@ -69,13 +73,17 @@ def check(context, url):
     expect(current.locator('.metric span')).to_have_attribute('aria-label', '1267')
     page.evaluate("localStorage.removeItem('chessdesk-v1')")
     sync.click()
-    expect(notice).to_contain_text('0 new games. 494 stored. Partial sync')
+    confirmation = 'Rapid rating from your latest archived game. 494 games stored.'
+    expect(notice).to_have_text(confirmation)
     expect(current).to_contain_text('Archive · 28 Dec 2026')
     expect(current.locator('.metric span')).to_have_attribute('aria-label', '1273')
     expect(best).to_contain_text('Saved official best')
     expect(best.locator('.metric span')).to_have_attribute('aria-label', '1362')
     assert len(requests) == 4, requests
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    expect(notice).to_be_hidden(timeout=7000)
+    expect(current).to_contain_text('Archive · 28 Dec 2026')
+    print('PASS  Archive confirmation disappears without removing its source label', flush=True)
     page.get_by_label('Time class', exact=True).select_option('blitz')
     expect(current).to_contain_text('Not synchronized')
     page.get_by_label('Time class', exact=True).select_option('rapid')
@@ -87,6 +95,18 @@ def check(context, url):
     expect(current).to_contain_text('Archive · 28 Dec 2026')
     expect(current.locator('.metric span')).to_have_attribute('aria-label','1273')
     context.set_offline(False)
+    # A new failure immediately after a success must outlast the previous timer.
+    sync.click()
+    expect(notice).to_have_text(confirmation)
+    archive_down = True
+    sync.click()
+    expect(notice).to_contain_text('A monthly game archive is unavailable.')
+    expect(notice).not_to_contain_text('404')
+    page.wait_for_timeout(5400)
+    expect(notice).to_be_visible()
+    expect(current.locator('.metric span')).to_have_attribute('aria-label','1273')
+    print('PASS  Failed archive refresh stays visible beyond an earlier success timer', flush=True)
+    archive_down = False
     recovered = True
     sync.click()
     expect(notice).to_contain_text('Synchronization complete.')
@@ -101,6 +121,7 @@ def check(context, url):
           db.transaction('data').objectStore('data').get('state').onsuccess=e=>resolve(e.target.result)
         })
     }""")
+    expect(notice).to_be_hidden(timeout=7000)
     assert len(stored['games']) == 494 and stored['reviews'] == state['reviews']
     assert [s['rating'] for s in stored['snapshots']] == [1267, 1275]
     assert stored['lastSync'] and not errors, errors

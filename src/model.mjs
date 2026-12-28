@@ -46,7 +46,7 @@ export async function fetchJSON(url) {
 
 // Both the sync button and manual monthly JSON imports use this path.
 // A repeated game can refresh a rating even if the game count stays the same.
-export function mergeArchive(s, raw) {
+export function mergeArchive(s, raw, checkedModes = new Set()) {
   if (!Array.isArray(raw?.games)) throw Error('Missing games in archive');
   const ratingSync = ratingMetadata(s);
   const incoming = [];
@@ -54,7 +54,7 @@ export function mergeArchive(s, raw) {
     try {
       const game = normalize(g, s.user);
       if (!game) continue;
-      recordGameRating(ratingSync, g, game);
+      if (recordGameRating(ratingSync, g, game)) checkedModes.add(game.mode);
       incoming.push(game);
     } catch {
       /* One malformed game must not discard the rest of the month. */
@@ -63,7 +63,14 @@ export function mergeArchive(s, raw) {
   return { ...s, games: mergeGames(s.games, incoming), ratingSync };
 }
 
+// Retain the text-only API for existing callers.
 export async function synchronize(s, update, progress, selected = 'rapid') {
+  return (await syncWithNotice(s, update, progress, selected)).message;
+}
+
+export async function syncWithNotice(s, update, progress, selected = 'rapid') {
+  // This set only contains ratings verified by this attempt, never cached ones.
+  const checkedModes = new Set();
   const player = (name) => 'https://api.chess.com/pub/player/' + encodeURIComponent(name);
   const base = player(s.user.toLowerCase());
   let next = pendingRatings(s);
@@ -94,10 +101,10 @@ export async function synchronize(s, update, progress, selected = 'rapid') {
       for (const [i, url] of urls.entries()) {
         progress(`Importing archive ${i + 1} of ${urls.length}…`);
         try {
-          next = mergeArchive(next, await fetchJSON(url));
+          next = mergeArchive(next, await fetchJSON(url), checkedModes);
           update(next);
         } catch (e) {
-          errors.push(e.message);
+          errors.push(e.status === 404 ? 'A monthly game archive is unavailable.' : e.message);
           if (e.status === 429) {
             limited = true;
             break;
@@ -107,7 +114,7 @@ export async function synchronize(s, update, progress, selected = 'rapid') {
     } catch (e) {
       archiveError = e;
       limited = e.status === 429;
-      errors.push('Archives: ' + e.message);
+      errors.push(e.status === 404 ? 'The game archive is unavailable.' : 'Archives: ' + e.message);
     }
   }
 
@@ -120,26 +127,49 @@ export async function synchronize(s, update, progress, selected = 'rapid') {
 
   const view = ratingView(next, selected);
   const mode = selected.charAt(0).toUpperCase() + selected.slice(1);
+  const added = next.games.length - s.games.length;
+  const stored = next.games.length;
+  const counts = added + (added === 1 ? ' new game. ' : ' new games. ') + stored + ' stored.';
+
+  // Only soften a stats 404 when all archives loaded and the selected
+  // rating was actually verified. Do not advance the full-sync timestamp.
+  if (
+    statsError?.status === 404 &&
+    !errors.length &&
+    view.source === 'archive' &&
+    checkedModes.has(selected)
+  ) {
+    update(next);
+    const summary = added ? counts : stored + (stored === 1 ? ' game stored.' : ' games stored.');
+    return {
+      message: mode + ' rating from your latest archived game. ' + summary,
+      temporary: true,
+    };
+  }
+
   const hint =
     view.source === 'archive'
-      ? mode + ' rating from the latest archived game.'
+      ? 'Showing your saved ' + mode + ' archive rating.'
       : view.source === 'saved'
         ? 'Showing your saved ' + mode + ' rating.'
         : '';
   if (statsError) {
-    const detail =
-      statsError.status === 404 && archiveError?.status === 404
-        ? 'Check the Chess.com username. Local data kept.'
-        : 'Official ratings unavailable (' + statsError.message + '). ' + hint;
-    errors.unshift(detail.trim());
+    if (statsError.status === 404) {
+      errors.unshift(
+        archiveError?.status === 404
+          ? 'Check the Chess.com username. Local data kept.'
+          : ['Official ratings unavailable.', hint, 'Try again later.'].filter(Boolean).join(' '),
+      );
+    } else {
+      errors.unshift(('Official ratings unavailable (' + statsError.message + '). ' + hint).trim());
+    }
   } else if (view.source === 'saved' || view.source === 'archive') {
     errors.unshift('Official ' + mode + ' stats are missing or older. ' + hint);
   }
   if (limited) errors.push('Rate limited. Try again later.');
   if (!errors.length) next = { ...next, lastSync: Date.now() };
   update(next);
-  const added = next.games.length - s.games.length;
   const outcome = errors.length ? 'Partial sync: ' + errors.join(' ') : 'Synchronization complete.';
-  return `${added} new games. ${next.games.length} stored. ${outcome}`;
+  return { message: counts + ' ' + outcome, temporary: errors.length === 0 };
 }
 export { tag };

@@ -34,9 +34,12 @@ export function recordGameRating(meta, raw, game) {
     !timestamp(game.end) ||
     !rating(game.rating)
   )
-    return;
+    return false;
   const old = meta.archive[game.mode];
-  if (!old || game.end >= old.date) meta.archive[game.mode] = { date: game.end, rating: game.rating };
+  if (old && game.end < old.date) return false;
+  meta.archive[game.mode] = { date: game.end, rating: game.rating };
+  // An unchanged game still verifies the displayed value on a repeat sync.
+  return true;
 }
 
 export function pendingRatings(s) {
