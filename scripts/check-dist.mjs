@@ -9,3 +9,10 @@ for (const entry of ['dna-worker', 'studies', 'opening-worker', 'adaptive', 'pra
   assert(file && sw.includes('assets/' + file), 'Missing offline learning bundle ' + entry);
 }
 console.log('Verified offline study, adaptive training and analysis bundles.');
+for (const pattern of [/^pdf\.worker\.min-.*\.mjs$/, /^course-reader-.*\.js$/]) {
+  const file = readdirSync('dist/assets').find(name => pattern.test(name));
+  assert(file && sw.includes('assets/' + file), 'Missing offline PDF component ' + pattern);
+}
+assert(sw.includes('pdfjs-LICENSE.txt'));
+assert(!readdirSync('dist',{recursive:true}).some(name=>/\.pdf$/i.test(name)), 'Do not publish a private PDF');
+console.log('Offline book reader and PDF worker verified. No personal PDF shipped.');

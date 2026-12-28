@@ -1,8 +1,11 @@
+import { parts } from './silman-course.mjs';
+import { workbook, questionById } from './endgame-workbook.mjs';
+import './silman.css';
 import React, { useEffect, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
-import { ArrowRight, Check, Cpu, Flag, Lightbulb, Play, RefreshCw, Undo2 } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, Cpu, Flag, Lightbulb, Play, RefreshCw, Undo2 } from 'lucide-react';
 import { Segmented } from './controls';
-import { endings, endingById } from './ending-lessons.mjs';
+import { course as endings, endingById } from './ending-lessons.mjs';
 import {
   stepGame,
   undoGame,
@@ -324,85 +327,405 @@ function Live({ lesson: l, props, choose }: Props) {
   );
 }
 
+const Reader = React.lazy(() => import('./course-reader'));
+type Prompt = (typeof workbook)[number];
+
+function WorkbookBoard({
+  item,
+  props,
+  read,
+  next,
+}: {
+  item: Prompt;
+  props: TrainingProps;
+  read: (n: number) => void;
+  next: () => void;
+}) {
+  const { s, save, busy } = props;
+  const [moves, setMoves] = useState<string[]>([]),
+    [shown, show] = useState(false),
+    [pos, jump] = useState(0);
+  const game = new Chess(item.fen);
+  moves.forEach((m) => game.move(m));
+  const last = game.history({ verbose: true }).at(-1);
+  const mark = s.practice.workbook?.[item.id];
+  const black = item.fen.split(' ')[1] === 'b';
+  const ours = moveText(moves, black ? 1 : 0);
+  function grade(value: 'solved' | 'retry') {
+    save({ ...s, practice: { ...s.practice, workbook: { ...s.practice.workbook, [item.id]: value } } });
+  }
+  return (
+    <div className="at-columns">
+      <section className="card at-stack at-board">
+        <div className="six-between">
+          <b>
+            {shown
+              ? 'Reference line'
+              : game.isCheckmate()
+                ? 'Checkmate'
+                : game.isDraw()
+                  ? 'Draw'
+                  : (game.turn() === 'w' ? 'White' : 'Black') + ' to move'}
+          </b>
+          <small>
+            {item.title} · p. {item.page}
+          </small>
+        </div>
+        {shown ? (
+          <>
+            <LineBoard fen={item.fen} moves={item.moves} position={pos} black={black} />
+            <Stepper index={pos} length={item.moves.length} change={jump} />
+          </>
+        ) : (
+          <>
+            <Interactive
+              black={black}
+              fen={game.fen()}
+              disabled={game.isGameOver() || moves.length >= 120}
+              lastMove={last ? [last.from, last.to] : undefined}
+              onMove={(m) => setMoves([...moves, game.move(m).san])}
+            />
+            <div className="six-row">
+              <button onClick={() => setMoves(moves.slice(0, -1))} disabled={!moves.length}>
+                <Undo2 />
+                Undo
+              </button>
+              <button disabled={!moves.length} onClick={() => setMoves([])}>
+                <RefreshCw />
+                Reset board
+              </button>
+            </div>
+          </>
+        )}
+        <div className="at-notation">
+          {shown ? moveText(item.moves, black ? 1 : 0) : ours || 'Explore a line for both sides.'}
+        </div>
+      </section>
+      <section className="card at-stack">
+        <span className="six-label">
+          <Flag /> {black ? 'Black' : 'White'} to start · {item.title}
+        </span>
+        <h2>{item.question}</h2>
+        {!shown ? (
+          <>
+            <p>
+              Play both sides or calculate in your head. When you’re ready, compare your idea with the reference
+              and grade your attempt.
+            </p>
+            <button
+              className="primary"
+              onClick={() => {
+                show(true);
+                jump(1);
+              }}
+            >
+              <Lightbulb />
+              Reveal solution
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="at-tip">{item.explanation}</p>
+            {ours && <div className="at-notation">Your line · {ours}</div>}
+            <small>
+              One illustrative continuation. Some lines show the mistake being tested. Other moves may work.
+            </small>
+            <div className="six-row">
+              <button onClick={() => show(false)}>
+                <Undo2 />
+                Your board
+              </button>
+              <button onClick={() => read(item.answerPage)}>
+                <BookOpen />
+                Solution · p. {item.answerPage}
+              </button>
+            </div>
+            <b>How did you do?</b>
+            <div className="six-row">
+              <button disabled={busy} aria-pressed={mark === 'retry'} onClick={() => grade('retry')}>
+                <RefreshCw />
+                Review again
+              </button>
+              <button disabled={busy} aria-pressed={mark === 'solved'} onClick={() => grade('solved')}>
+                <Check />
+                Solved
+              </button>
+            </div>
+          </>
+        )}
+        <small role="status">
+          {mark === 'solved' ? 'Marked solved' : mark === 'retry' ? 'In your review list' : 'Not yet graded'}
+        </small>
+        <button onClick={next} disabled={busy}>
+          Next position <ArrowRight />
+        </button>
+      </section>
+    </div>
+  );
+}
+
 export function EndgameAcademy(props: TrainingProps) {
   const { s, target, navigate } = props;
-  const [id, choose] = useState(endingById(target)?.id || endings[0].id),
-    [view, mode] = useState(endingById(target) ? 'test' : 'study'),
-    [attempt, again] = useState(0);
+  const key = 'silman-position:' + s.user;
+  const [initial] = useState(() => {
+    let previous = '';
+    try {
+      previous = localStorage.getItem(key) || '';
+    } catch {}
+    const task = endingById(target);
+    const prompt = !task && questionById(previous);
+    return {
+      id:
+        task?.id ||
+        endingById(previous)?.id ||
+        endings.find((l) => l.part === prompt?.part)?.id ||
+        endings[0].id,
+      page: task ? 'test' : prompt ? 'workbook' : 'study',
+      q: prompt?.id,
+    };
+  });
+  const [id, setId] = useState(initial.id),
+    [view, mode] = useState(initial.page),
+    [attempt, again] = useState(0),
+    [reader, read] = useState(0),
+    [qid, setQid] = useState(initial.q);
   const lesson = endingById(id)!;
+  const part = parts[lesson.part - 1];
+  const group = endings.filter((l) => l.part === part.id);
+  const questions = workbook.filter((q) => q.part === part.id);
+  const marks = s.practice.workbook || {};
+  const item =
+    questions.find((q) => q.id === qid) || questions.find((q) => marks[q.id] !== 'solved') || questions[0];
+  const inBook = view === 'workbook' && !!item;
+  const position = inBook ? item.id : id;
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, position);
+    } catch {}
+  }, [position, key]);
   const stats = endings.map((l) => lessonProgress(s.practice, 'EndgameAcademy', l.id));
-  const passed = stats.filter((s) => s.passed).length,
-    index = endings.indexOf(lesson);
-  const Component = view === 'study' ? Study : view === 'test' ? Recall : Live;
+  const complete = (l: Lesson) => stats[endings.indexOf(l)].passed;
+  const passed = stats.filter((s) => s.passed).length;
+  const review = workbook.filter((q) => marks[q.id] === 'retry');
+  const solved = workbook.filter((q) => marks[q.id] === 'solved').length;
+  const Component = view === 'test' ? Recall : view === 'play' ? Live : Study;
+  const page = inBook ? item.page : lesson.page;
+  function choose(v: string) {
+    setId(v);
+    if (endingById(v)?.part !== part.id) setQid(undefined);
+  }
+  function openQuestion(q: Prompt) {
+    if (q.part !== part.id) setId(endings.find((l) => l.part === q.part)!.id);
+    setQid(q.id);
+    mode('workbook');
+  }
+  function selectPart(n: number) {
+    const list = endings.filter((l) => l.part === n);
+    const book = workbook.filter((q) => q.part === n);
+    choose((list.find((l) => !complete(l)) || list[0]).id);
+    if (inBook && book.length) openQuestion(book.find((q) => marks[q.id] !== 'solved') || book[0]);
+    else mode('study');
+  }
+  const top = () => document.querySelector('.sc-overview')?.scrollIntoView({ block: 'start' });
+  const revealSaved = () => {
+    choose(s.practice.play!.id);
+    mode('play');
+    top();
+  };
   return (
     <>
-      <div className="pc-controls pc-lessons">
-        <label>
-          Endgame lesson
-          <select value={id} onChange={(e) => choose(e.target.value)}>
-            {[...new Set(endings.map((l) => l.group))].map((g) => (
-              <optgroup key={g} label={g}>
-                {endings
-                  .filter((l) => l.group === g)
-                  .map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {stats[endings.indexOf(l)].passed ? '✓ ' : ''}
-                      {l.title}
-                    </option>
-                  ))}
-              </optgroup>
+      <section className="card sc-overview">
+        <div className="sc-row">
+          <label className="sc-part">
+            Course part
+            <select value={part.id} onChange={(e) => selectPart(+e.target.value)}>
+              {parts.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.id}. {p.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="sc-progress">
+            <b>
+              {group.filter(complete).length} / {group.length} lessons
+            </b>
+            <progress className="pc-progress" value={group.filter(complete).length} max={group.length} />
+          </div>
+          <button onClick={() => read(page)}>
+            <BookOpen />
+            Read p. {page}
+          </button>
+        </div>
+        <div className="sc-path" role="group" aria-label="Nine parts">
+          {parts.map((p) => (
+            <button
+              key={p.id}
+              title={p.title}
+              aria-label={'Part ' + p.id + ' · ' + p.title}
+              aria-pressed={p === part}
+              onClick={() => {
+                if (p !== part) selectPart(p.id);
+              }}
+            >
+              {p.id}
+              {endings.filter((l) => l.part === p.id).every(complete) && <Check />}
+            </button>
+          ))}
+        </div>
+        <details key={part.id}>
+          <summary>{part.level} · Reading guide</summary>
+          <p>{part.summary}</p>
+          <div className="six-row">
+            {part.topics.map((t) => (
+              <button key={t.page} onClick={() => read(t.page)}>
+                {t.name} · {t.page}
+              </button>
             ))}
-          </select>
-        </label>
+          </div>
+          <small>Reading links open your own PDF. Guided lessons and the workbook are built in.</small>
+        </details>
+      </section>
+      <div className="pc-controls pc-lessons">
+        {inBook ? (
+          <label>
+            Workbook position
+            <select value={item.id} onChange={(e) => openQuestion(questionById(e.target.value)!)}>
+              {parts
+                .filter((p) => p.id !== 8)
+                .map((p) => (
+                  <optgroup key={p.id} label={'Part ' + p.id + ' · ' + p.title}>
+                    {workbook
+                      .filter((q) => q.part === p.id)
+                      .map((q) => (
+                        <option key={q.id} value={q.id}>
+                          {marks[q.id] === 'solved' ? '✓ ' : marks[q.id] === 'retry' ? '↻ ' : ''}
+                          {q.title} · p. {q.page} · {q.question}
+                        </option>
+                      ))}
+                  </optgroup>
+                ))}
+            </select>
+          </label>
+        ) : (
+          <label>
+            Endgame lesson
+            <select value={id} onChange={(e) => choose(e.target.value)}>
+              {parts.map((p) => (
+                <optgroup key={p.id} label={'Part ' + p.id + ' · ' + p.title}>
+                  {endings
+                    .filter((l) => l.part === p.id)
+                    .map((l) => (
+                      <option key={l.id} value={l.id}>
+                        {complete(l) ? '✓ ' : ''}
+                        {l.title}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+        )}
         <Segmented
           label="Lesson mode"
           value={view}
-          onChange={mode}
+          onChange={(v) => (v === 'workbook' ? openQuestion(item) : mode(v))}
           options={[
             { value: 'study', label: 'Study' },
             { value: 'test', label: 'Test' },
             { value: 'play', label: 'Play' },
+            ...(questions.length ? [{ value: 'workbook', label: 'Workbook' }] : []),
           ]}
         />
       </div>
-      <Component
-        key={id + attempt}
-        lesson={lesson}
-        choose={choose}
-        props={props}
-        mode={mode}
-        next={() => {
-          choose(endings[(index + 1) % endings.length].id);
-          mode('study');
-          window.scrollTo(0, 0);
-        }}
-        reset={() => again(attempt + 1)}
-      />
+      {inBook ? (
+        <WorkbookBoard
+          key={item.id}
+          item={item}
+          props={props}
+          read={read}
+          next={() => {
+            openQuestion(workbook[(workbook.indexOf(item) + 1) % workbook.length]);
+            top();
+          }}
+        />
+      ) : (
+        <Component
+          key={id + ':' + attempt}
+          lesson={lesson}
+          choose={choose}
+          props={props}
+          mode={mode}
+          next={() => {
+            choose(endings[(endings.indexOf(lesson) + 1) % endings.length].id);
+            mode('study');
+            top();
+          }}
+          reset={() => again(attempt + 1)}
+        />
+      )}
       <section className="card at-stack">
         <div className="six-between">
-          <h2>Academy progress</h2>
+          <h2>Course progress</h2>
           <b>
-            {passed} / {endings.length} clean lessons
+            {passed} / {endings.length} clean tests
           </b>
         </div>
         <progress className="pc-progress" value={passed} max={endings.length} />
-        <div className="six-row">
-          {s.practice.play && view !== 'play' && (
+        <div className="six-between">
+          <b>
+            Workbook · {solved} / {workbook.length} positions solved
+          </b>
+          {review.length > 0 && (
             <button
               onClick={() => {
-                choose(s.practice.play!.id);
-                mode('play');
-                window.scrollTo(0, 0);
+                openQuestion(review.find((q) => q !== item) || review[0]);
+                top();
               }}
             >
-              Saved board · {endingById(s.practice.play.id)?.title}
+              <RefreshCw />
+              Review list · {review.length}
+            </button>
+          )}
+        </div>
+        <progress className="pc-progress" value={solved} max={workbook.length} />
+        <small>
+          85 tests and 40 tactics. Part 4, Test 12 has three boards. Part 8 uses guided master games. Workbook
+          grades are self-assessed.
+        </small>
+        <div className="six-row">
+          {s.practice.play && view !== 'play' && (
+            <button onClick={revealSaved}>Saved board · {endingById(s.practice.play.id)?.title}</button>
+          )}
+          {!inBook && (
+            <button
+              onClick={() => {
+                const next = endings.find((l) => !complete(l) && l !== lesson);
+                if (next) {
+                  choose(next.id);
+                  mode('study');
+                  top();
+                }
+              }}
+              disabled={!endings.some((l) => !complete(l) && l !== lesson)}
+            >
+              Next unfinished lesson <ArrowRight />
             </button>
           )}
           <button onClick={() => navigate('Advanced', 'Endgames')}>
             Classic endgame drills <ArrowRight />
           </button>
         </div>
+        <small>
+          Based on Jeremy Silman, Silman’s Complete Endgame Course (Siles Press, 2007). Chess Desk provides
+          adapted exercises and explanations. Printed page links refer to the original edition.
+        </small>
       </section>
+      {reader > 0 && (
+        <React.Suspense fallback={<p role="status">Opening reader…</p>}>
+          <Reader start={reader} close={() => read(0)} user={s.user} />
+        </React.Suspense>
+      )}
     </>
   );
 }

@@ -1,7 +1,7 @@
 import { dayKey } from './training-model.mjs';
 import { replay } from './chess.ts';
 import { examples, personalLines } from './calculation-model.mjs';
-import { endings } from './ending-lessons.mjs';
+import { course as endings } from './ending-lessons.mjs';
 import { lessonProgress, budgets, focuses, openingRotation, planFor, dateShift, finished } from './practice-model.mjs';
 import { repertoireIndex, repertoireTarget } from './opening-practice-model.mjs';
 import { studyCards } from './tactics-cards.mjs';

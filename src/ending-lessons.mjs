@@ -1,3 +1,4 @@
+import { createCourse } from './silman-course.mjs';
 // Original teaching positions. Each pair gives one player decision and, when
 // present, one illustrative defence. The live board accepts other plans.
 function lesson(id, group, title, goal, short, idea, steps) {
@@ -198,4 +199,5 @@ export const endings = [
     ],
   ),
 ];
-export const endingById = (id) => endings.find((e) => e.id === id);
+export const course = createCourse(endings, lesson);
+export const endingById = (id) => course.find((e) => e.id === id);

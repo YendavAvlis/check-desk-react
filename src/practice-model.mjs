@@ -1,3 +1,4 @@
+import { questionById } from './endgame-workbook.mjs';
 import { Chess } from 'chess.js';
 import { endingById } from './ending-lessons.mjs';
 import { dayKey } from './training-model.mjs';
@@ -13,8 +14,7 @@ export const openingRotation = [
 export const blankPractice = () => ({ minutes: 20, focus: 'Automatic', days: [], attempts: [], play: null });
 export const lessonTabs = ['Calculate', 'EndgameAcademy'];
 const taskTabs = [...lessonTabs, 'Repertoire', 'Adaptive', 'Tactics', 'Coach'];
-const integer = (v, min = 0, max = Number.MAX_SAFE_INTEGER) =>
-  Number.isSafeInteger(v) && v >= min && v <= max;
+const integer = (v, min = 0, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(v) && v >= min && v <= max;
 const text = (s, max) => typeof s === 'string' && s.length <= max;
 export const dateShift = (date, delta) => {
   const d = new Date(date + 'T12:00:00');
@@ -159,6 +159,16 @@ export function validatePractice(value) {
   if (value === undefined) return blankPractice();
   try {
     const { minutes, focus, days, attempts, play } = value;
+    if (
+      value.workbook !== undefined &&
+      (!value.workbook ||
+        typeof value.workbook !== 'object' ||
+        Array.isArray(value.workbook) ||
+        Object.entries(value.workbook).some(
+          ([key, mark]) => !questionById(key) || !['solved', 'retry'].includes(mark),
+        ))
+    )
+      throw Error();
     if (play !== null) {
       if (![8, 10, 12, 14, 16, 19].includes(play.depth) || typeof play.assisted !== 'boolean') throw Error();
       endBoard(play);

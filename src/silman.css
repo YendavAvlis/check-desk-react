@@ -1,0 +1,197 @@
+.pc-page .sc-overview {
+  display: grid;
+  gap: 12px;
+  scroll-margin-top: 90px;
+  min-width: 0;
+  background: linear-gradient(110deg, var(--pc-soft), var(--panel) 75%);
+}
+.pc-page .sc-row,
+.sc-reader form,
+.sc-reader label,
+.sc-reader b {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.pc-page .sc-row {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.pc-page .sc-overview > .sc-row {
+  align-items: flex-end;
+  gap: 12px 20px;
+}
+.pc-page .sc-part {
+  flex: 1 1 270px;
+  min-width: 0;
+}
+.pc-page .sc-part select,
+.pc-page .pc-lessons select,
+.sc-reader select {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+.pc-page .pc-lessons > * {
+  min-width: 0;
+}
+.pc-page .sc-part select {
+  font-weight: 650;
+}
+.sc-progress {
+  display: grid;
+  flex: 1 1 125px;
+  gap: 8px;
+  align-self: center;
+  min-width: 0;
+  max-width: 240px;
+  font-size: 0.85rem;
+}
+.pc-page .sc-path {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 5px;
+}
+.pc-page .sc-path button {
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  min-height: 35px;
+  font-size: 0.87rem;
+  font-weight: 650;
+  border-radius: 9px;
+}
+.pc-page .sc-path button svg {
+  width: 12px;
+  position: absolute;
+  right: 4px;
+  top: 0;
+}
+.pc-page :is(.sc-path, .six-row) button[aria-pressed='true'] {
+  background: var(--pc-soft);
+  box-shadow: inset 0 0 0 1px var(--green);
+  border-color: var(--green);
+  color: var(--green);
+}
+.pc-page .sc-overview summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.sc-overview details[open] > :not(summary) {
+  margin-top: 12px;
+}
+.pc-page .sc-overview details button {
+  font-size: 0.82rem;
+  padding: 6px 10px;
+}
+.pc-page .sc-reader {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 16px;
+  max-height: 94dvh;
+  width: min(780px, 95vw);
+  border-radius: 16px;
+  overscroll-behavior: contain;
+  margin: auto;
+}
+.sc-reader[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sc-reader::backdrop {
+  background: #090e13ab;
+}
+.sc-reader .sc-row b {
+  flex: 1 1 55%;
+}
+.sc-reader .sc-row b svg {
+  flex-shrink: 0;
+  color: var(--green);
+}
+.sc-reader .sc-link {
+  display: grid;
+  gap: 15px;
+  padding: 20px 0;
+}
+.sc-reader .sc-link label {
+  display: grid;
+  gap: 8px;
+}
+.sc-reader input[type='file'] {
+  max-width: 100%;
+  width: 100%;
+}
+.sc-reader .sc-paper {
+  overflow: auto;
+  min-height: 120px;
+  overscroll-behavior: contain;
+  flex: 1 1 auto;
+}
+.sc-reader .sc-paper canvas {
+  display: block;
+  max-width: none;
+  height: auto;
+}
+.sc-reader canvas[hidden] {
+  display: none;
+}
+.pc-page .sc-reader :is(form, label) {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.pc-page .sc-reader input[type='number'] {
+  width: 76px;
+  padding: 7px;
+}
+.pc-page .sc-reader button {
+  padding: 8px 10px;
+}
+.sc-reader p[role='alert'] {
+  color: var(--text);
+  padding: 10px;
+  border-left: 3px solid var(--green);
+}
+@container develop (max-width:590px) {
+  .pc-page .sc-overview {
+    padding: 12px;
+    gap: 10px;
+  }
+  .pc-page .sc-overview > .sc-row {
+    gap: 9px;
+  }
+  .pc-page .sc-path {
+    gap: 3px;
+  }
+  .pc-page .sc-path button svg {
+    top: auto;
+    bottom: 0;
+    width: 9px;
+    height: 9px;
+    right: 1px;
+  }
+  .pc-page .sc-part {
+    flex-basis: 100%;
+  }
+  .pc-page .sc-reader {
+    padding: 10px;
+  }
+  .pc-page .sc-reader .sc-bar {
+    justify-content: center;
+    gap: 4px;
+  }
+  .pc-page .sc-reader .sc-bar small {
+    order: 1;
+    flex-basis: 100%;
+    text-align: center;
+  }
+  .pc-page .pc-lessons .uc-face {
+    padding: 9px 5px;
+    font-size: 0.83rem;
+  }
+}

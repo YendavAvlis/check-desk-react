@@ -50,5 +50,6 @@ export type TrainingProps={s:State;busy:boolean;save:(next:State)=>void;navigate
 export type CoachTask = {tab:string;title:string;reason:string;target:string;minutes:number;done:boolean};
 export type CoachDay = {date:string;minutes:number;focus:string;tasks:CoachTask[];note:string};
 export type Practice = {minutes:number;focus:string;days:CoachDay[];
+ workbook?:Record<string,"solved"|"retry">;
  attempts:{kind:string;id:string;score:number;max:number;assisted:boolean;at:number}[];
  play:{id:string;depth:number;assisted:boolean;moves:string[]}|null};

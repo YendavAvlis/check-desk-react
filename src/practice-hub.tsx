@@ -27,9 +27,9 @@ const pages = [
   },
   {
     id: 'EndgameAcademy',
-    name: 'Endgame Academy',
-    title: 'Endgame Academy',
-    label: 'Study & practise',
+    name: 'Endgame Course',
+    title: 'Silman’s Endgame Course',
+    label: 'Jeremy Silman · From beginner to master',
     icon: Flag,
     panel: EndgameAcademy,
   },

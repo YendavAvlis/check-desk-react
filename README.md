@@ -1,3 +1,29 @@
+# Chess Desk v6.11 · Silman’s Endgame Course
+
+## Updating v6.10
+
+Use the update ZIP to overwrite matching paths in the project root, next to `package.json`. For a complete project, extract the React ZIP and use the contents of `chess-desk-react/`, including the hidden `.github` folder. Use one archive. Do not put a personal PDF in the repository or the public directory.
+
+Use Node 22. Run `npm ci`, `npm test`, `npx tsc --noEmit` and `npm run build`. The existing GitHub Pages workflow builds the source on a push to main. The app is intended to stay on the same origin and URL path so browser data remains accessible. Export a JSON backup before updating. After publishing, check for updates online and accept the reload once your current session is saved.
+
+## Using the course
+
+Open **Train → Endgame Course**. This replaces Endgame Academy while preserving its internal navigation key, the 13 earlier lesson IDs, coach history and the resumable Stockfish board. Pick any of nine parts. The level labels follow the book and do not restrict access. Expand **Reading guide** for a study note and topic links.
+
+- **Study** steps through 40 guided examples, including the earlier drills. Some examples illustrate options or practical aims in positions that may be objectively difficult.
+- **Test** scores recall of one line. Other good moves can differ from the line. A clean run requires all decisions without hints or errors. The daily coach can schedule all 40 lessons.
+- **Play** accepts other legal moves against local Stockfish. The existing single-board resume and depth settings are unchanged.
+- **Workbook** covers the 85 numbered tests in Parts 1–7 and the 40 tactical examples in Part 9. Test 12 of Part 4 uses three separate boards, giving 127 positions. Part 8 is taught through guided positions. Explore both sides, reveal the annotated reference line and grade the result. Review again keeps the position in the review list. Solved removes it. These grades are included in backups separately from guided test scores.
+- **Read p.** opens the source page after you select the original 543-page scan of Jeremy Silman’s *Silman’s Complete Endgame Course* (Siles Press, 2007). The book itself is not bundled. The reader matches this specific copy by file digest to prevent wrong page links. It uses PDF.js locally and stores a copy in this browser’s IndexedDB for this profile. The PDF is excluded from backups and sync. Keep your source file for other devices or if browser storage is cleared. Remove PDF deletes only the app’s local copy. The page entry uses PDF page numbers and the adjacent label shows the printed page. The original pages are scanned images. Study notes and move sequences are rendered independently.
+
+Chess Desk is an independent study aid. The exercise positions and selected lines are based on the book, with adapted prompts and explanations. The short lines illustrate the point under study, including instructive mistakes. Automated move replay checks legality and notation, without claiming that every continuation is optimal.
+
+## Browser checks
+
+After building, use Python with Playwright and Chromium. Run `python scripts/check-silman.py` and `python scripts/check-practice.py`. Optionally set `CHROMIUM` to your executable and `CHESS_BOOK` to the original PDF outside this project. The latter enables private reader and offline storage tests in a temporary browser profile. The standard tests do not require the book. The PDF.js license is in `public/pdfjs-LICENSE.txt`.
+
+---
+
 # Chess Desk v6.10 · Board motion and dashboard
 
 ## Install over v6.9
