@@ -1,3 +1,7 @@
+# Chess Desk v7.4 · Training
+
+Open **Train** for Defensive Training, Visualization, Puzzle Rush and Middlegame Strategy. The [v7.4 guide](UPDATE-v7.4.md) covers scoring, personal puzzles, backups, updating and regression checks. If you already have games on this device, use **Home → Personal coach → Analysis → Queue sample** to generate personal training positions.
+
 # Chess Desk v7.0 · Personal coach
 
 Start with [the v7.0 installation and practice guide](UPDATE-v7.0.md). This update is for v6.11.2. Use **Home → Personal coach → Analysis** to queue games already on this device. Newly synchronized games are queued by default. Use **Workspace → Settings & backups** to export a copy before updating. The existing single-account setup remains in place.

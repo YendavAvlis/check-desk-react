@@ -319,14 +319,14 @@ export function trends(data, attempts, mode) {
     .sort((a, b) => b.n - a.n || b.rows.length - a.rows.length);
 }
 export const ladder = [
-  [1200, 'Board vision', 'Scan every undefended piece.', 'Tactics'],
+  [1200, 'Board vision', 'Scan every undefended piece.', 'Vision'],
   [1300, 'Piece safety', 'Check what the opponent is attacking.', 'Tactics'],
   [1400, 'Threat recognition', 'Test the strongest forcing reply.', 'Calculate'],
   [1500, 'Calculation & openings', 'Compare two moves before committing.', 'Openings'],
   [1600, 'Conversion', 'Simplify without giving counterplay.', 'EndgameAcademy'],
-  [1700, 'Planning', 'Improve the least active piece.', 'Repertoire'],
-  [1800, 'Defence', 'Find active resources before retreating.', 'Calculate'],
-  [1900, 'Strategic play', 'Compare pawn breaks and long-term weaknesses.', 'Academy'],
+  [1700, 'Planning', 'Improve the least active piece.', 'Strategy'],
+  [1800, 'Defence', 'Find active resources before retreating.', 'Defense'],
+  [1900, 'Strategic play', 'Compare pawn breaks and long-term weaknesses.', 'Strategy'],
   [2000, 'Deep analysis', 'Annotate a full game before checking it.', 'Coach'],
 ];
 export function road(value, target, priority) {
