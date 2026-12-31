@@ -4,6 +4,7 @@ import { mastery } from './adaptive-book.mjs';
 import { Board } from './board';
 import { Segmented } from './controls';
 import { replay } from './chess';
+import { tigerBook, tigerChapters } from './tiger-book.mjs';
 import { modernBook, modernChapters } from './modern-book.mjs';
 import { jobavaBook, jobavaChapters } from './jobava-book.mjs';
 import { norwegianBook, norwegianChapters } from './norwegian-book.mjs';
@@ -36,6 +37,7 @@ const courses = new Map([
   [pterodactylBook.id, { book: pterodactylBook, chapters: pterodactylChapters }],
   [norwegianBook.id, { book: norwegianBook, chapters: norwegianChapters }],
   [pircBook.id, { book: pircBook, chapters: pircChapters }],
+  [tigerBook.id, { book: tigerBook, chapters: tigerChapters }],
   [modernBook.id, { book: modernBook, chapters: modernChapters }],
   [jobavaBook.id, { book: jobavaBook, chapters: jobavaChapters }],
 ] as const);
@@ -64,6 +66,7 @@ export function OpeningShortcuts({ navigate }: { navigate: Navigate }) {
             </button>
           ))}
         <button onClick={() => navigate('Openings', 'modern')}>Modern Defence</button>
+        <button onClick={() => navigate('Openings', tigerBook.id)}>{tigerBook.name}</button>
         <button onClick={() => navigate('Openings', 'pirc')}>Pirc Defence</button>
         <button onClick={() => navigate('Openings', 'norwegian')}>Norwegian Rat</button>
         <button onClick={() => navigate('Openings', pterodactylBook.id)}>{pterodactylBook.name}</button>
@@ -105,6 +108,8 @@ export function OpeningPractice({ s, save, busy, target, navigate }: Props) {
   });
   const { entry, status } = details[index];
   const missing = lines.filter((_, i) => !details[i].entry);
+  const chapterMissing = lesson ? course.book.lines.filter((l, i) =>
+    l.chapter === lesson.chapter && !details[i].entry) : [];
   const practiced = details.filter((d) => d.entry?.record).length;
   const due = details.filter((d) => d.status === 'Due').length;
 
@@ -296,6 +301,12 @@ export function OpeningPractice({ s, save, busy, target, navigate }: Props) {
             {family.id === 'jobava' && (
               <small>Follow the study line from the White side. Other moves may also be playable.</small>
             )}
+            {family.id === 'tiger' && (
+              <small>
+                Original Black drills based on <cite>The Modern Tiger</cite> by Tiger Hillarp Persson.
+                Game numbers refer to the 2014 book. Saved lines go into Modern Defence.
+              </small>
+            )}
             {family.id === 'modern' && (
               <small>
                 Original drills for readers of <cite>First Steps: The Modern</cite> by Cyrus Lakdawala.
@@ -331,6 +342,21 @@ export function OpeningPractice({ s, save, busy, target, navigate }: Props) {
               {family.id === 'norwegian' && lesson?.chapter === 9 && (
                 <button onClick={() => begin(norwegianBook.lines.findIndex((l) => l.chapter === 4))}>
                   <GitBranch /> Continue the gambit
+                </button>
+              )}
+              {family.id === 'modern' && (
+                <button onClick={() => navigate('Openings', 'tiger')}>
+                  <GitBranch /> Study The Modern Tiger
+                </button>
+              )}
+              {family.id === 'tiger' && (
+                <button onClick={() => navigate('Openings', 'modern')}>
+                  <GitBranch /> First Steps in the Modern
+                </button>
+              )}
+              {family.id === 'tiger' && lesson?.chapter === 2 && (
+                <button onClick={() => navigate('Adaptive', 'pirc-austrian')}>
+                  <Shuffle /> Mix Austrian Pirc replies
                 </button>
               )}
               {family.id === 'modern' && index === 0 && (
@@ -440,6 +466,14 @@ export function OpeningPractice({ s, save, busy, target, navigate }: Props) {
                   ),
               )}
             </div>
+            {family.id === 'tiger' && lesson && (
+              <button
+                disabled={busy || !chapterMissing.length}
+                onClick={() => storeLines(chapterMissing)}
+              >
+                <Plus /> Add chapter {lesson.chapter} to repertoire
+              </button>
+            )}
             <button disabled={!missing.length || busy} onClick={() => storeLines(missing)}>
               {missing.length ? (
                 <>

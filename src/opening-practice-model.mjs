@@ -43,7 +43,9 @@ export function repertoireIndex(repertoire) {
 export function saveBookLines(repertoire, family, branches, uid, attempt = null, now = Date.now()) {
   if (attempt && branches.length !== 1) throw Error('Select one line to score');
   const lookup = repertoireIndex(repertoire);
-  const { name, color, match, against } = family;
+  // Book courses can share one repertoire tree and the same opening statistics.
+  const { color, match, against } = family;
+  const name = family.repertoireName || family.name;
   let next = repertoire;
   let host = next.find((r) => r.color === color && titleKey(r.name) === titleKey(name));
   for (const branch of branches) {

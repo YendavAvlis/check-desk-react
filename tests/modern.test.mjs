@@ -116,7 +116,13 @@ test('position analysis recognizes Modern transpositions without changing Tal or
   for (const r of rows('black-mix')) {
     const game = describe(r.branch.line);
     const transposes = r.family.id === 'norwegian' && r.branch.name === 'Transpose to the Pirc';
-    assert.equal(game.name, transposes ? 'Pirc Defence' : r.family.name, r.branch.name);
+    let expected = transposes ? 'Pirc Defence' : r.family.name;
+    if (r.family.id === 'tiger') {
+      const { chapter, game: example } = r.branch;
+      const pirc = [2, 8, 10].includes(chapter) || [43, 59, 60, 90].includes(example);
+      expected = [91, 92].includes(example) ? 'Sicilian Defence' : pirc ? 'Pirc Defence' : 'Modern Defence';
+    }
+    assert.equal(game.name, expected, r.branch.name);
     assert.equal(game.exit, null);
     assert.equal(game.covered, Math.min(30, r.moves.length)); // Opening metrics cover 15 moves per side.
   }

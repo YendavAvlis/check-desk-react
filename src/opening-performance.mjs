@@ -8,6 +8,7 @@ const minimum = {
   norwegian: 4, // 1.e4 g6 also starts other Modern lines.
   pirc: 4, // Require 1.e4 d6 2.d4 Nf6 or an equivalent position.
   jobava: 5,
+  tiger: 4,
   modern: 4, // Wait for the bishop on g7.
   italian: 5,
   evans: 7,
@@ -49,6 +50,7 @@ export function openingGraph(repertoire = []) {
     }
     const line = replay(pgn);
     let whiteCentre = false;
+    let tigerLabel = label;
     // Bf4 may come first. Wait for both pieces so a regular London start stays unclassified.
     let knightOnC3 = false, bishopOnF4 = false;
     for (const [i, m] of line.entries()) {
@@ -58,6 +60,10 @@ export function openingGraph(repertoire = []) {
       // 1.c4 or 1.Nf3. A flank opening alone does not identify the defence.
       if (m.color === 'w' && m.piece === 'p' && m.to === (family === 'sicilian' ? 'e4' : 'd4'))
         whiteCentre = true;
+      if (family === 'tiger' && m.color === 'b') {
+        if (i === 5 && m.san === 'c5' && !whiteCentre) tigerLabel = 'Sicilian Defence';
+        if (i <= 7 && m.san === 'Nf6' && whiteCentre) tigerLabel = 'Pirc Defence';
+      }
       if (family === 'jobava' && m.color === 'w') {
         if (m.piece === 'n' && m.to === 'c3') knightOnC3 = true;
         if (m.piece === 'b' && m.to === 'f4') bishopOnF4 = true;
@@ -72,14 +78,22 @@ export function openingGraph(repertoire = []) {
         ) {
           // The Norwegian 3.Nc3 d6 sideline transposes to the existing Pirc position.
           const key = positionId(m.after);
-          if (family !== 'norwegian' || !labels.has(key)) labels.set(key, label);
+          if (family === 'tiger') {
+            if (!labels.has(key)) labels.set(key, tigerLabel);
+          } else if (family !== 'norwegian' || !labels.has(key)) labels.set(key, label);
         }
       } else if (i + 1 === line.length && i >= 2 && !after.label) {
         after.label = label;
       }
     }
   }
-  for (const { family, branch } of bookRows()) add(family.color, family.name, branch.line, family.id);
+  // Tiger is a course, not an opening name. Preserve existing Pirc labels at
+  // shared positions and identify the two ...c5 transpositions only after ...c5.
+  for (const { family, branch } of bookRows()) {
+    if (family.id === 'tiger') {
+      add(family.color, 'Modern Defence', branch.line, 'tiger');
+    } else add(family.color, family.name, branch.line, family.id);
+  }
   for (const opening of repertoire) {
     for (const l of [opening, ...(opening.variants || [])]) add(opening.color, opening.name, l.line);
   }
