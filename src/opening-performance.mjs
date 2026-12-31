@@ -5,6 +5,7 @@ import { fingerprint, moveLoss, reportMatches } from './engine-model.mjs';
 export const positionId = (fen) => fen.split(' ').slice(0, 4).join(' ');
 const start = positionId(new Chess().fen());
 const minimum = {
+  norwegian: 4, // 1.e4 g6 also starts other Modern lines.
   pirc: 4, // Require 1.e4 d6 2.d4 Nf6 or an equivalent position.
   jobava: 5,
   modern: 4, // Wait for the bishop on g7.
@@ -66,7 +67,9 @@ export function openingGraph(repertoire = []) {
           (family !== 'jobava' || (whiteCentre && knightOnC3 && bishopOnF4)) &&
           (!['sicilian', 'kings-indian', 'nimzo', 'qgd', 'benoni'].includes(family) || whiteCentre)
         ) {
-          labels.set(positionId(m.after), label);
+          // The Norwegian 3.Nc3 d6 sideline transposes to the existing Pirc position.
+          const key = positionId(m.after);
+          if (family !== 'norwegian' || !labels.has(key)) labels.set(key, label);
         }
       } else if (i + 1 === line.length && i >= 2 && !after.label) {
         after.label = label;

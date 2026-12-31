@@ -1,3 +1,7 @@
+# Chess Desk v7.7 · Norwegian Rat
+
+Open **Train → Opening repertoire → Norwegian Rat** to play 15 lines as Black. The [v7.7 guide](UPDATE-v7.7.md) covers the Norwegian Gambit, the Pirc transposition, three example games and how to save your practice.
+
 # Chess Desk v7.6.1 · Capture animation and touch fix
 
 The [v7.6.1 update guide](UPDATE-v7.6.1.md) explains the Pirc capture correction, touch controls, installation and regression tests.

@@ -12,6 +12,7 @@ type Decision = {
   options: string[];
   answer: number;
   explain: string;
+  hints?: Record<string, string>;
   feedback?: string;
 };
 type Props = {
@@ -98,7 +99,9 @@ export function GuidedStudy({ lesson, color, lastLesson, data, practice, next }:
             : choice !== null && (
                 <>
                   <strong>{correct ? 'Correct. ' : 'Try again. '}</strong>
-                  {correct ? current.feedback || lesson.notes : current.explain}
+                  {correct
+                    ? current.feedback || lesson.notes
+                    : current.hints?.[current.options[choice]] || current.explain}
                 </>
               )}
         </div>

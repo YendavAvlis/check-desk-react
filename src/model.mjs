@@ -18,8 +18,11 @@ export function normalize(g,user){if(g.rules&&g.rules!=='chess'||g.rated===false
 export function matches(r, g) {
   if (g.color !== r.color) return false;
   const text = g.opening.toLowerCase();
+  const norwegian = /\b(?:norwegian[ -](?:rat|defen[cs]e|gambit)|north[ -]sea[ -]defen[cs]e|horseshoe[ -]variation)\b/.test(text);
+  if (r.color === 'Black' && r.name === 'Norwegian Rat' && r.match === 'Norwegian Rat')
+    return norwegian;
   if (r.color === 'Black' && /^modern defen[cs]e$/i.test(r.name) && /^modern defen[cs]e$/i.test(r.match))
-    return /\bmodern[ -]defen[cs]e\b/.test(text);
+    return !norwegian && /\bmodern[ -]defen[cs]e\b/.test(text);
   if (r.color === 'Black' && /^pirc defen[cs]e$/i.test(r.name) && r.match === 'Pirc')
     return /\bpirc\b/.test(text);
   if (r.color === 'White' && r.name === 'Jobava London System' && r.match === 'Jobava')

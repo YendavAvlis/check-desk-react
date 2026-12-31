@@ -70,10 +70,10 @@ function analyzed(g, positions) {
   return measureGame(describeGame(g, graph), positions && report(g, positions), g.pgn);
 }
 
-test('all 135 adaptive paths are legal, selectable and finish on a player move', () => {
+test('all 150 adaptive paths are legal, selectable and finish on a player move', () => {
   assert.equal(white.length, 21);
   assert.equal(vienna.length, 20);
-  assert.equal(black.length, 70);
+  assert.equal(black.length, 85);
   assert.equal(jobava.length,24);
   const unique = new Set();
   for (const pool of [white, vienna, jobava, black]) {

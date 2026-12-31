@@ -6,6 +6,7 @@ import { Segmented } from './controls';
 import { replay } from './chess';
 import { modernBook, modernChapters } from './modern-book.mjs';
 import { jobavaBook, jobavaChapters } from './jobava-book.mjs';
+import { norwegianBook, norwegianChapters } from './norwegian-book.mjs';
 import { pircBook, pircChapters } from './pirc-book.mjs';
 import { GuidedStudy } from './modern-study';
 import { Trainer } from './opening-trainer';
@@ -31,6 +32,7 @@ type Props = {
   navigate: Navigate;
 };
 const courses = new Map([
+  [norwegianBook.id, { book: norwegianBook, chapters: norwegianChapters }],
   [pircBook.id, { book: pircBook, chapters: pircChapters }],
   [modernBook.id, { book: modernBook, chapters: modernChapters }],
   [jobavaBook.id, { book: jobavaBook, chapters: jobavaChapters }],
@@ -61,6 +63,7 @@ export function OpeningShortcuts({ navigate }: { navigate: Navigate }) {
           ))}
         <button onClick={() => navigate('Openings', 'modern')}>Modern Defence</button>
         <button onClick={() => navigate('Openings', 'pirc')}>Pirc Defence</button>
+        <button onClick={() => navigate('Openings', 'norwegian')}>Norwegian Rat</button>
         <button onClick={() => navigate('Openings', 'sicilian')}>Tal as Black</button>
       </div>
     </section>
@@ -267,6 +270,14 @@ export function OpeningPractice({ s, save, busy, target, navigate }: Props) {
             </span>
             <h2>{branch.name}</h2>
             <p>{lesson?.focus || family.plan}</p>
+            {family.id === 'norwegian' && (
+              <small>
+                Play Black in The Norwegian Rat.{' '}
+                {lesson && lesson.chapter >= 6 && lesson.chapter <= 8
+                  ? 'This is a complete game. Replay it to see the finish, or start from a decision below the board.'
+                  : 'Follow the study’s moves. Other choices may be playable.'}
+              </small>
+            )}
             {family.id === 'pirc' && (
               <small>
                 Play Black in SirDillyMoves’ study. Some branches demonstrate risks. The trainer follows the
@@ -288,6 +299,31 @@ export function OpeningPractice({ s, save, busy, target, navigate }: Props) {
                 <Shuffle />
                 Mix replies
               </button>
+              {family.id === 'norwegian' && lesson?.chapter === 1 && (
+                <button onClick={() => navigate('Openings', 'modern')}>
+                  <GitBranch /> Compare the Modern
+                </button>
+              )}
+              {family.id === 'norwegian' && branch.name === 'Transpose to the Pirc' && (
+                <button onClick={() => navigate('Openings', 'pirc')}>
+                  <GitBranch /> Compare the Pirc setup
+                </button>
+              )}
+              {family.id === 'norwegian' && lesson?.chapter === 9 && (
+                <button onClick={() => begin(norwegianBook.lines.findIndex((l) => l.chapter === 4))}>
+                  <GitBranch /> Continue the gambit
+                </button>
+              )}
+              {family.id === 'modern' && index === 0 && (
+                <button onClick={() => navigate('Openings', 'norwegian')}>
+                  <GitBranch /> Try 2…Nf6
+                </button>
+              )}
+              {family.id === 'pirc' && lesson?.chapter === 1 && (
+                <button onClick={() => navigate('Openings', 'norwegian:Transpose to the Pirc')}>
+                  <GitBranch /> Compare the Norwegian Rat
+                </button>
+              )}
               {family.id === 'pirc' && lesson?.chapter === 1 && (
                 <button onClick={() => navigate('Openings', 'modern:Classical · A route into the Pirc')}>
                   <GitBranch /> Compare the Modern move order

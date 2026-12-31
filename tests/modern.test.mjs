@@ -115,7 +115,8 @@ test('position analysis recognizes Modern transpositions without changing Tal or
   const describe = (pgn) => describeGame({ color: 'Black', pgn }, graph);
   for (const r of rows('black-mix')) {
     const game = describe(r.branch.line);
-    assert.equal(game.name, r.family.name, r.branch.name);
+    const transposes = r.family.id === 'norwegian' && r.branch.name === 'Transpose to the Pirc';
+    assert.equal(game.name, transposes ? 'Pirc Defence' : r.family.name, r.branch.name);
     assert.equal(game.exit, null);
     assert.equal(game.covered, Math.min(30, r.moves.length)); // Opening metrics cover 15 moves per side.
   }
