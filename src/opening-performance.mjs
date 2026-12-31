@@ -14,6 +14,7 @@ const minimum = {
   'vienna-system': 3, // 1.e4 e5 2.Nc3
   'vienna-gambit': 5, // 2...Nf6 3.f4
   sicilian: 2,
+  pterodactyl: 6, // 3…Bg7 before exchanging on d4 defines the move order.
   ruy: 5,
   caro: 2,
   'kings-indian': 6,
@@ -64,6 +65,8 @@ export function openingGraph(repertoire = []) {
       if (family) {
         if (
           i + 1 >= minimum[family] &&
+          // Later positions also occur in the Accelerated Dragon. Keep the name earned at move three.
+          (family !== 'pterodactyl' || i + 1 === minimum.pterodactyl) &&
           (family !== 'jobava' || (whiteCentre && knightOnC3 && bishopOnF4)) &&
           (!['sicilian', 'kings-indian', 'nimzo', 'qgd', 'benoni'].includes(family) || whiteCentre)
         ) {

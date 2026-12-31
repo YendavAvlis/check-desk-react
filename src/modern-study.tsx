@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Chess } from 'chess.js';
-import { ArrowRight, Check, ChevronRight, FlipVertical2, Play, RotateCcw } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, FlipVertical2, GitBranch, Play, RotateCcw } from 'lucide-react';
 import { Board } from './board';
 import { BoardSurface } from './board-art';
 import type { replay } from './chess';
@@ -20,6 +20,7 @@ type Props = {
     name: string;
     line: string;
     replayLine?: string;
+    comparison?: { title: string; line: string; notes: string };
     notes: string;
     followUps?: Decision[];
   };
@@ -33,7 +34,9 @@ type Props = {
 export function GuidedStudy({ lesson, color, lastLesson, data, practice, next }: Props) {
   const [choice, setChoice] = useState<number | null>(null);
   const [black, setBlack] = useState(color === 'Black');
-  const [showLine, setShowLine] = useState(false);
+  const [view, setView] = useState<'question' | 'replay' | 'comparison'>('question');
+  const showLine = view !== 'question';
+  const comparison = view === 'comparison' ? lesson.comparison : undefined;
   const [step, setStep] = useState(0);
   const header = useRef<HTMLDivElement>(null);
   const decisions: Decision[] = [lesson, ...(lesson.followUps || [])];
@@ -51,7 +54,18 @@ export function GuidedStudy({ lesson, color, lastLesson, data, practice, next }:
   return (
     <>
       {showLine ? (
-        <Board pgn={lesson.replayLine || lesson.line} black={black} />
+        <>
+          {lesson.comparison && (
+            <div className="six-between">
+              <b aria-live="polite">{comparison ? comparison.title : 'Study line'}</b>
+              <button onClick={() => setView(comparison ? 'replay' : 'comparison')}>
+                <GitBranch aria-hidden="true" />
+                {comparison ? 'Return to study line' : 'Compare ' + lesson.comparison.title}
+              </button>
+            </div>
+          )}
+          <Board pgn={comparison?.line || lesson.replayLine || lesson.line} black={black} />
+        </>
       ) : (
         <>
           <div className="six-between modern-turn" ref={header} tabIndex={-1}>
@@ -95,7 +109,7 @@ export function GuidedStudy({ lesson, color, lastLesson, data, practice, next }:
         )}
         <div role="status" aria-live="polite">
           {showLine
-            ? lesson.notes
+            ? comparison?.notes || lesson.notes
             : choice !== null && (
                 <>
                   <strong>{correct ? 'Correct. ' : 'Try again. '}</strong>
@@ -111,7 +125,7 @@ export function GuidedStudy({ lesson, color, lastLesson, data, practice, next }:
           </button>
         )}
         <div className="six-row">
-          <button onClick={() => setShowLine(!showLine)}>
+          <button onClick={() => setView(showLine ? 'question' : 'replay')}>
             {showLine ? (
               <>
                 <RotateCcw /> Back to question
@@ -122,12 +136,14 @@ export function GuidedStudy({ lesson, color, lastLesson, data, practice, next }:
               </>
             )}
           </button>
-          <button
-            className={correct && !lastStep && !showLine ? undefined : 'primary'}
-            onClick={() => practice(current.turn)}
-          >
-            Practice from move {current.turn} <ArrowRight />
-          </button>
+          {!comparison && (
+            <button
+              className={correct && !lastStep && !showLine ? undefined : 'primary'}
+              onClick={() => practice(current.turn)}
+            >
+              Practice from move {current.turn} <ArrowRight />
+            </button>
+          )}
         </div>
         {!showLine && step > 0 && <button onClick={() => changeStep(step - 1)}>Previous decision</button>}
         {correct && lastStep && (

@@ -18,6 +18,12 @@ export function normalize(g,user){if(g.rules&&g.rules!=='chess'||g.rated===false
 export function matches(r, g) {
   if (g.color !== r.color) return false;
   const text = g.opening.toLowerCase();
+  if (r.color === 'Black') {
+    const pterodactyl = /\b(?:hyper[ -]?accelerated[ -]pterodactyl|pterodactyl(?:[ -]defen[cs]e)?[: -]+western|rhamph?orhynchus)\b/.test(text)
+      || text === 'pterodactyl';
+    if (r.name === 'Hyperaccelerated Pterodactyl' && r.match === 'Pterodactyl') return pterodactyl;
+    if (r.name === 'Sicilian Defence' && r.match === 'Sicilian' && pterodactyl) return false;
+  }
   const norwegian = /\b(?:norwegian[ -](?:rat|defen[cs]e|gambit)|north[ -]sea[ -]defen[cs]e|horseshoe[ -]variation)\b/.test(text);
   if (r.color === 'Black' && r.name === 'Norwegian Rat' && r.match === 'Norwegian Rat')
     return norwegian;

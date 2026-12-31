@@ -29,7 +29,7 @@ function sans(pgn) {
   return c.history();
 }
 
-test('the book covers five White openings and ten Black openings with 149 distinct legal lines', () => {
+test('the book covers five White openings and eleven Black openings with 152 distinct legal lines', () => {
   assert.deepEqual(
     openingBook.map((f) => [f.id, f.lines.length]),
     [
@@ -48,9 +48,10 @@ test('the book covers five White openings and ten Black openings with 149 distin
       ['modern', 24],
       ['pirc', 18],
       ['norwegian', 15],
+      ['pterodactyl', 3],
     ],
   );
-  assert.equal(black.length, 10);
+  assert.equal(black.length, 11);
   const seen = new Set();
   for (const f of openingBook) {
     assert.ok(f.plan && f.match && f.against);
@@ -73,7 +74,7 @@ test('the book covers five White openings and ten Black openings with 149 distin
       assert.equal(new URL(l.url).protocol, 'https:');
     }
   }
-  assert.equal(seen.size, 149);
+  assert.equal(seen.size, 152);
 });
 
 test('Italian covers both bishop and knight defences, Evans covers acceptance and refusal', () => {
@@ -89,7 +90,7 @@ test('Italian covers both bishop and knight defences, Evans covers acceptance an
 });
 
 test('28 distinct Tal game sources, with exact move orders for the two local master games', () => {
-  const games = black.filter((f) => !['modern', 'pirc', 'norwegian'].includes(f.id)).flatMap((f) => f.lines);
+  const games = black.filter((f) => !['modern', 'pirc', 'norwegian', 'pterodactyl'].includes(f.id)).flatMap((f) => f.lines);
   assert.equal(new Set(games.map((l) => l.url)).size, 28);
   for (const l of games) assert.match(l.source, / – Tal · 19\d\d · [A-E]\d\d$/);
   for (const id of ['tal-4', 'tal-8']) {
@@ -107,8 +108,8 @@ test('all lines import once, reuse existing titles and remain compatible with th
   let repertoire = defaults().repertoire;
   const original = structuredClone(repertoire);
   for (const f of openingBook) repertoire = saveBookLines(repertoire, f, f.lines, uid);
-  assert.equal(repertoire.length, 16);
-  assert.equal(repertoireIndex(repertoire).size, 152);
+  assert.equal(repertoire.length, 17);
+  assert.equal(repertoireIndex(repertoire).size, 155);
   for (const f of openingBook) {
     assert.equal(saveBookLines(repertoire, f, f.lines, uid), repertoire);
   }

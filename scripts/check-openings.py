@@ -238,7 +238,7 @@ def check(page, context, url):
     # Play every position through actual board buttons. Click once per browser
     # task so React commits the selected piece before the destination.
     rows = variations()
-    assert len(rows)==149
+    assert len(rows)==152
     for mode in ['Key position','Full line']:
         choose(mode)
         for row in rows:
@@ -327,7 +327,7 @@ def check(page, context, url):
     expect(button('All lines in repertoire')).to_be_disabled()
     button('Mix replies').click()
     expect(pool).to_have_value('modern')
-    for pool_id, count in [('modern',24),('modern-e4',13),('modern-d4',7),('modern-flank',4),('tal-mix',28),('black-mix',85)]:
+    for pool_id, count in [('modern',24),('modern-e4',13),('modern-d4',7),('modern-flank',4),('tal-mix',28),('black-mix',88)]:
         pool.select_option(pool_id)
         expect(page.locator('.at-mastery progress')).to_have_count(count)
     page.reload()

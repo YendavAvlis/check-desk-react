@@ -1,3 +1,7 @@
+# Chess Desk v7.8 · Hyperaccelerated Pterodactyl
+
+Open **Train → Opening repertoire → Hyperaccelerated Pterodactyl** to play the Sicilian as Black. The [v7.8 guide](UPDATE-v7.8.md) covers the three chapters, a comparison with the Accelerated Dragon and mixed practice against 4.c4 and 4.dxc5.
+
 # Chess Desk v7.7 · Norwegian Rat
 
 Open **Train → Opening repertoire → Norwegian Rat** to play 15 lines as Black. The [v7.7 guide](UPDATE-v7.7.md) covers the Norwegian Gambit, the Pirc transposition, three example games and how to save your practice.

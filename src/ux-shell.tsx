@@ -30,8 +30,9 @@ export function Achievements({s}:{s:State}){const rows=achievements(s);return <s
 const practiceRoutes = openingBook.map((f) => ({ label: f.name, tab: 'Openings', section: f.id }));
 const searchRoutes = [...routes, ...practiceRoutes];
 function routeMatches(label:string, term:string) {
-  const normalize=(s:string)=>s.toLowerCase().replace('defense','defence').replace(/[-–—]/g,' ');
+  const normalize=(s:string)=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/defense/g,'defence').replace(/[-–—]/g,' ');
   const text=label==='Jobava London System' ? label + ' Rapport-Jobava System'
+    :label==='Hyperaccelerated Pterodactyl' ? 'Sicilian Defence: Hyperaccelerated Pterodactyl Hyper-Accelerated Pterodactyl Pterodactyl Defence: Western, Rhamphorhynchus Rhamporhynchus Accelerated Dragon, Maróczy Bind'
     :label==='Norwegian Rat' ? label + ' The Norwegian Rat Norwegian Defence Norwegian Gambit North Sea Defence Horseshoe Variation'
     :label;
   return normalize(text).includes(normalize(term));
