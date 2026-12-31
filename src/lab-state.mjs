@@ -1,6 +1,7 @@
 // Account-owned data, kept separate from display preferences.
 import { Chess } from 'chess.js';
-export const labDefaults = () => ({ attempts: [], runs: [], misses: [], records: [] });
+import { newProgress, readProgress } from './rush-progress.mjs';
+export const labDefaults = () => ({ rush: newProgress(), attempts: [], runs: [], misses: [], records: [] });
 export const visionModes = ['squares', 'vanish', 'memory', 'blind', 'calculate'];
 export const rushModes = ['180', '300', 'survival'];
 const counter = (x) => Number.isSafeInteger(x) && x >= 0 && x < 8640000000000000;
@@ -60,7 +61,13 @@ export function readLab(x) {
     !validList(x.misses, 100, validPuzzle)
   )
     throw Error('Invalid training studio backup');
-  return { attempts: x.attempts, runs: x.runs, records: x.records, misses: x.misses };
+  return {
+    rush: readProgress(x.rush),
+    attempts: x.attempts,
+    runs: x.runs,
+    records: x.records,
+    misses: x.misses,
+  };
 }
 export function remember(lab, tab, id, clean, level = 1, at = Date.now()) {
   const attempts = [{ tab, id, clean, level, at }, ...lab.attempts].slice(0, 1500);

@@ -13,21 +13,33 @@ const info = {
   Defense: ['shield', 'Defensive Training', 'Find a resource before you retreat.'],
   Strategy: ['book', 'Middlegame Strategy', 'Choose a plan, then play it on the board.'],
   Vision: ['grid', 'Visualization', 'See the position after the pieces disappear.'],
-  Rush: ['swing', 'Puzzle Rush', 'Build a streak, then revisit the moves you missed.'],
+  Rush: ['swing', 'Puzzle Rush', 'Train on your own games and see which mistakes come up less often.'],
 };
-function usePositions(s: any, active: boolean) {
+function usePositions(s: any, tab: string) {
   const [result, update] = useState<any>({ cards: [], pending: true });
   useEffect(() => {
-    if (!active) return;
+    if (!['Defense', 'Rush'].includes(tab)) return;
     const games = s.games
       .filter((g: any) => g.pgn && reportMatches(s.engineReports?.[g.id], g.pgn))
       .sort((a: any, b: any) => b.end - a.end)
-      .slice(0, 100);
+      .slice(0, tab === 'Defense' ? 100 : undefined);
     if (!games.length) {
       update({ cards: [], n: 0 });
       return;
     }
+    let offset = 0;
+    const cards: any[] = [],
+      samples: any[] = [];
     let worker: Worker | undefined;
+    // Batch PGNs and reports so even large archives don't block input on mobile.
+    function send() {
+      const batch = games.slice(offset, offset + 20);
+      offset += batch.length;
+      worker?.postMessage({
+        games: batch,
+        reports: Object.fromEntries(batch.map((g: any) => [g.id, s.engineReports[g.id]])),
+      });
+    }
     function failure() {
       update({
         cards: [],
@@ -38,19 +50,28 @@ function usePositions(s: any, active: boolean) {
       update({ cards: [], pending: true });
       worker = new Worker(new URL('./lab-worker.mjs', import.meta.url), { type: 'module' });
       worker.onmessage = (e) => {
-        update({ cards: [], n: games.length, ...e.data });
+        if (e.data.error) {
+          failure();
+          worker?.terminate();
+          return;
+        }
+        cards.push(...e.data.cards);
+        samples.push(...e.data.samples);
+        if (offset < games.length) {
+          update({ cards: [], pending: true, processed: offset, n: games.length });
+          send();
+          return;
+        }
+        update({ cards, samples, n: games.length });
         worker?.terminate();
       };
       worker.onerror = failure;
-      worker.postMessage({
-        games,
-        reports: Object.fromEntries(games.map((g: any) => [g.id, s.engineReports[g.id]])),
-      });
+      send();
     } catch {
       failure();
     }
     return () => worker?.terminate();
-  }, [active, s.games, s.engineReports]);
+  }, [tab, s.games, s.engineReports]);
   return result;
 }
 function Course(props: any) {
@@ -64,11 +85,7 @@ function Course(props: any) {
   const [filter, setFilter] = useState('All lessons'),
     [current, open] = useState<any>(null);
   const personal = filter === 'My games';
-  const visible = personal
-    ? own
-    : filter === 'All lessons'
-      ? cards
-      : cards.filter((c) => c.group === filter);
+  const visible = personal ? own : filter === 'All lessons' ? cards : cards.filter((c) => c.group === filter);
   const attempts = lab.attempts.filter((a: any) => a.tab === tab);
   const played = lab.attempts.filter((x: any) => x.tab === 'Hold');
   const passed = new Set(attempts.filter((x: any) => x.clean).map((x: any) => x.id));
@@ -171,7 +188,7 @@ function Course(props: any) {
 }
 export default function TrainingStudio({ s, save, tab, navigate, busy }: any) {
   const [icon, title, intro] = info[tab];
-  const deck = usePositions(s, tab === 'Defense' || tab === 'Rush');
+  const deck = usePositions(s, tab);
   const lab = s.lab || labDefaults();
   const props = {
     tab,

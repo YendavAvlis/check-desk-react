@@ -3,13 +3,20 @@ import { fingerprint } from './engine-model.mjs';
 import { gameEvidence } from './coach-model.mjs';
 import { patterns, explain } from './mentor-insights.mjs';
 
-export function makeDeck(games, reports) {
-  const seen = new Set(),
-    cards = [];
+// Keep per-game evidence separate from deduplicated training positions.
+export function collectDeck(games, reports, seen = new Set()) {
+  const samples = [];
+  const cards = [];
   for (const g of games) {
-    const { rows } = gameEvidence(g, reports[g.id]);
+    const { rows, status } = gameEvidence(g, reports[g.id]);
+    const counts = {};
+    if (status === 'full' && g.end && rows.length)
+      samples.push({ end: g.end * 1000, mode: g.mode, moves: rows.length, counts });
     for (const row of rows) {
-      if (!row.covered || !row.best || row.ref || !patterns(row).length) continue;
+      if (!row.covered || !row.best || row.ref) continue;
+      const tags = patterns(row);
+      if (!tags.length) continue;
+      for (const tag of tags) counts[tag] = (counts[tag] || 0) + 1;
       const key = row.fen.split(' ').slice(0, 4).join(' ');
       if (seen.has(key)) continue;
       const board = new Chess(row.fen),
@@ -21,7 +28,6 @@ export function makeDeck(games, reports) {
       if (moves.length % 2 === 0) moves.pop();
       if (!moves.length) continue;
       seen.add(key);
-      const tags = patterns(row);
       const guard =
         row.mate === 'allowed' ||
         row.checked ||
@@ -32,6 +38,7 @@ export function makeDeck(games, reports) {
         id: 'mine-' + fingerprint(key),
         fen: row.fen,
         line: moves.join(' '),
+        rank: difficulty({ fen: row.fen, line: moves.join(' ') }),
         source: (
           'vs ' +
           (g.opponent || 'Opponent') +
@@ -54,12 +61,18 @@ export function makeDeck(games, reports) {
         gameId: g.id,
         ply: row.ply,
         guard,
+        tags,
+        end: g.end * 1000,
+        played: row.played,
         group: 'My games',
         mode: g.mode,
       });
     }
   }
-  return cards;
+  return { cards, samples };
+}
+export function makeDeck(games, reports) {
+  return collectDeck(games, reports).cards;
 }
 export function shuffle(input, rng = Math.random) {
   const a = input.slice();
@@ -87,12 +100,15 @@ export function startRun(input, mode, pool, now = Date.now(), rng = Math.random)
   const deck = shuffle(input, rng)
     .map((c) => ({ ...c, rank: difficulty(c) }))
     .sort((a, b) => a.rank - b.rank);
+  return runState(deck, mode, pool, now);
+}
+export function runState(deck, mode, pool, now) {
   if (!deck.length) throw Error('No playable puzzles');
   return {
     deck,
     mode,
     pool,
-    until: mode === 'survival' ? null : now + Number(mode) * 1000,
+    until: ['180', '300'].includes(mode) ? now + Number(mode) * 1000 : null,
     index: 0,
     score: 0,
     misses: 0,

@@ -1,3 +1,7 @@
+# Chess Desk v7.5 · Personalized Puzzle Rush
+
+Open **Train → Puzzle Rush** for adaptive rounds, Weakness Hunter, a daily set, scheduled reviews and real-game progress. The [v7.5 guide](UPDATE-v7.5.md) covers installing the patch, move validation, feedback and testing. The descriptions below cover earlier versions.
+
 # Chess Desk v7.4 · Training
 
 Open **Train** for Defensive Training, Visualization, Puzzle Rush and Middlegame Strategy. The [v7.4 guide](UPDATE-v7.4.md) covers scoring, personal puzzles, backups, updating and regression checks. If you already have games on this device, use **Home → Personal coach → Analysis → Queue sample** to generate personal training positions.

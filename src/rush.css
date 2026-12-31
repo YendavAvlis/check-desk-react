@@ -1,0 +1,195 @@
+.lt .pr-rating {
+  font-size: 0.88rem;
+  color: var(--muted);
+  background: none;
+  border: 0;
+}
+.lt .pr-rating strong,
+.pr-today svg,
+.pr-top .pr-rating svg {
+  color: var(--green);
+}
+.lt .pr-today {
+  background: linear-gradient(125deg, var(--lt-glaze), var(--panel) 90%);
+}
+.lt .pr-choice,
+.lt .pr-schedule,
+.lt .pr-metric {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.lt .pr-choice select,
+.lt .pr-metric select {
+  min-width: 0;
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.lt .pr-focus {
+  justify-content: space-between !important;
+  text-align: left;
+  padding: 12px 14px;
+}
+.pr-metric {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+.pr-bars > div {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) 46px;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.pr-bars > div b {
+  text-align: right;
+}
+.lt .pr-bars > div:first-child progress {
+  accent-color: var(--muted);
+}
+.lt .pr-bars > div:first-child progress::-webkit-progress-value {
+  background: var(--muted);
+}
+.lt .good {
+  --tone: var(--green);
+}
+.lt .miss {
+  --tone: var(--red, var(--gold));
+}
+.lt .help {
+  --tone: var(--gold);
+}
+.lt .pr-signal {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: color-mix(in srgb, var(--tone) 10%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--tone) 62%, var(--border));
+  border-radius: 14px;
+  padding: 14px;
+  color: var(--ink);
+}
+.lt .pr-signal :is(b, svg),
+.lt .pr-results button svg {
+  color: var(--tone);
+}
+.lt .pr-signal svg {
+  flex: none;
+}
+.lt .pr-signal p {
+  font-size: 0.95rem;
+  line-height: 1.45;
+  margin-top: 4px;
+}
+.lt .pr-signal.compact {
+  font-size: 0.93rem;
+  padding: 9px 11px;
+}
+.lt .pr-signal.compact :is(div, p) {
+  display: inline;
+  font-size: 0.9rem;
+}
+.lt .pr-signal.compact p {
+  margin-left: 6px;
+}
+.pr-results {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  max-height: 142px;
+  overflow: auto;
+}
+.lt .pr-results button {
+  padding: 8px 12px;
+}
+.pr-review .lt-play {
+  max-width: 460px;
+}
+.lt .pr-schedule {
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.pr-board.checking {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lt .pr-signal {
+    animation: pr-enter 0.22s ease-out;
+  }
+  @keyframes pr-enter {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media (max-width: 580px) {
+  .lt .pr-top {
+    gap: 3px;
+  }
+  .lt .pr-top .lt-filters {
+    width: 100%;
+  }
+  .lt .pr-top button {
+    padding: 7px 8px;
+  }
+  .lt .pr-top .pr-rating {
+    min-height: 30px;
+    padding: 4px 0;
+  }
+  .pr-review .lt-play {
+    gap: 8px;
+  }
+  .lt .pr-signal {
+    padding: 10px;
+  }
+}
+.pr-diagram {
+  position: relative;
+}
+.pr-pin {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  width: clamp(18px, 5.5%, 27px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--panel);
+  background: var(--tone);
+  box-shadow:
+    0 0 0 2px var(--panel),
+    0 2px 6px #0005;
+}
+.pr-pin svg {
+  stroke-width: 3.25;
+}
+
+.lt .pr-continue {
+  display: none !important;
+}
+@media (max-width: 1050px) {
+  .lt .pr-continue {
+    display: inline-flex !important;
+  }
+}
+@media (max-width: 520px) {
+  .lt .pr-overview {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .lt .pr-overview .lt-over {
+    letter-spacing: 0.06em;
+  }
+}
