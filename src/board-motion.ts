@@ -146,9 +146,9 @@ function runMotion(
   return stop;
 }
 
-export function useBoardMotion(fen: string, black: boolean, prefs: Prefs) {
+export function useBoardMotion(fen: string, black: boolean, prefs: Prefs, via = '', last = '') {
   const ref = useRef<HTMLDivElement>(null);
-  const previous = useRef<{ fen: string; black: boolean } | null>(null);
+  const previous = useRef<{ fen: string; black: boolean; via: string; last: string } | null>(null);
   const released = useRef<Drop | null>(null);
   useEffect(() => {
     const unlock = () => {
@@ -167,14 +167,15 @@ export function useBoardMotion(fen: string, black: boolean, prefs: Prefs) {
     const root = ref.current,
       old = previous.current,
       drop = released.current;
-    previous.current = { fen, black };
+    previous.current = { fen, black, via, last };
     released.current = null;
     if (!root || !old || old.fen === fen || old.black !== black) return;
     if (document.hidden) return;
     const media = matchMedia('(prefers-reduced-motion: reduce)');
     const ms = effectiveDuration(prefs, media.matches || document.documentElement.dataset.motion === 'reduced');
     if (!ms && !prefs.sounds) return;
-    const plan = motionPlan(old.fen, fen);
+    // Rewinding uses the history of the position we just left.
+    const plan = motionPlan(old.fen, fen, { forward: { via, last }, backward: old });
     if (!plan.length) return;
     if (!ms || !root.animate) {
       const last = plan.at(-1)!;
@@ -195,6 +196,6 @@ export function useBoardMotion(fen: string, black: boolean, prefs: Prefs) {
       window.removeEventListener('chessdesk-appearance', stop);
       root.removeEventListener('pointerdown', stopOnInput);
     };
-  }, [fen, black, prefs.pieceSet, prefs.animationMs]);
+  }, [fen, black, via, last, prefs.pieceSet, prefs.animationMs]);
   return { ref, released };
 }

@@ -50,6 +50,7 @@ export function Trainer({
   const chess = new Chess(p.fens[at]),
     done = at === p.moves.length,
     expected = p.moves[at],
+    hintedMove = hint && !done ? new Chess(p.fens[at]).move(expected) : null,
     previous = at > 0 ? new Chess(p.fens[at - 1]).move(p.moves[at - 1]) : null,
     answered = p.moves.slice(0, at).filter((_, i) => turnAt(p, i) === side).length - skipped;
   const legal = from && !done ? chess.moves({ square: from as any, verbose: true }) : [],
@@ -128,6 +129,7 @@ export function Trainer({
         selected={from}
         arrowKeys
         lastMove={previous ? [previous.from, previous.to] : undefined}
+        previousFen={previous?.before}
         targets={[...targets]}
         legalMoves={done ? [] : chess.moves({ verbose: true })}
         disabled={busy || done || !!promotion}
@@ -155,8 +157,13 @@ export function Trainer({
         </div>
       )}
       <p className="notice" role="status">
-        {hint && !done ? (
-          <b>Expected move · {expected}</b>
+        {hintedMove ? (
+          <>
+            <b>
+              Expected move · {expected} ({hintedMove.from} → {hintedMove.to})
+            </b>
+            {msg && <span> {msg}</span>}
+          </>
         ) : (
           msg ||
           (previous
@@ -168,6 +175,7 @@ export function Trainer({
         <button
           disabled={done || busy || hint || !!promotion}
           onClick={() => {
+            setMsg('');
             setHint(true);
             setHints((x) => x + 1);
           }}

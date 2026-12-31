@@ -1,3 +1,7 @@
+# Chess Desk v7.6.1 · Capture animation and touch fix
+
+The [v7.6.1 update guide](UPDATE-v7.6.1.md) explains the Pirc capture correction, touch controls, installation and regression tests.
+
 # Chess Desk v7.6 · Pirc Defence
 
 Open **Train → Opening repertoire → Pirc Defence** to practise as Black. The [v7.6 guide](UPDATE-v7.6.md) covers the six chapters, the Modern transposition, how to save your lines, the study source and installation from v7.5.0.

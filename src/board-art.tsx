@@ -63,6 +63,7 @@ export function BoardSurface({
   selected = '',
   targets = [],
   lastMove,
+  previousFen,
   disabled = false,
   onSelect,
   onDrop,
@@ -72,7 +73,13 @@ export function BoardSurface({
   arrowKeys = false,
 }: any) {
   const prefs = useBoardPrefs(),
-    { ref, released } = useBoardMotion(chess.fen(), black, prefs),
+    { ref, released } = useBoardMotion(
+      chess.fen(),
+      black,
+      prefs,
+      previousFen,
+      lastMove?.length === 2 ? lastMove.join('') : '',
+    ),
     gesture = useRef<any>(null),
     suppress = useRef(false),
     [drag, setDrag] = useState<any>(null);
@@ -177,8 +184,14 @@ export function BoardSurface({
       onPointerDown={start}
       onPointerMove={move}
       onPointerUp={end}
-      onPointerCancel={cancel}
-      onLostPointerCapture={cancel}
+      onPointerCancel={(e) => {
+        if (gesture.current?.id === e.pointerId) cancel();
+      }}
+      onLostPointerCapture={(e) => {
+        // A touch starts with implicit capture on its square. When the board
+        // takes over, the square's lost-capture event bubbles up here too.
+        if (e.target === e.currentTarget && gesture.current?.id === e.pointerId) cancel();
+      }}
       onClickCapture={(e) => {
         if (suppress.current && e.detail !== 0) {
           e.stopPropagation();
