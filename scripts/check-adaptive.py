@@ -143,7 +143,7 @@ def check(page, context, url):
     saved()
     pane.get_by_label('Opening pool').select_option('black-mix')
     expect(pane.locator('[data-cell]').first).to_have_attribute('data-cell','h1')
-    expect(pane.locator('.at-mastery progress')).to_have_count(52)
+    expect(pane.locator('.at-mastery progress')).to_have_count(70)
     expect(pane).to_contain_text('Black to move')
     choose('Traps & refutations')
     play('d8g5','g5g2','g2e4','d4f3')

@@ -1,4 +1,5 @@
 import { jobavaBook } from './jobava-book.mjs';
+import { pircBook } from './pirc-book.mjs';
 import { modernBook } from './modern-book.mjs';
 import { viennaBook } from './vienna-book.mjs';
 
@@ -527,4 +528,5 @@ export const openingBook = [
     ],
   },
   modernBook,
+  pircBook,
 ];

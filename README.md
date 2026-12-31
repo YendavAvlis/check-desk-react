@@ -1,3 +1,7 @@
+# Chess Desk v7.6 · Pirc Defence
+
+Open **Train → Opening repertoire → Pirc Defence** to practise as Black. The [v7.6 guide](UPDATE-v7.6.md) covers the six chapters, the Modern transposition, how to save your lines, the study source and installation from v7.5.0.
+
 # Chess Desk v7.5 · Personalized Puzzle Rush
 
 Open **Train → Puzzle Rush** for adaptive rounds, Weakness Hunter, a daily set, scheduled reviews and real-game progress. The [v7.5 guide](UPDATE-v7.5.md) covers installing the patch, move validation, feedback and testing. The descriptions below cover earlier versions.

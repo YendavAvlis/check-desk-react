@@ -6,6 +6,7 @@ import { Segmented } from './controls';
 import { replay } from './chess';
 import { modernBook, modernChapters } from './modern-book.mjs';
 import { jobavaBook, jobavaChapters } from './jobava-book.mjs';
+import { pircBook, pircChapters } from './pirc-book.mjs';
 import { GuidedStudy } from './modern-study';
 import { Trainer } from './opening-trainer';
 import { openingBook } from './opening-book.mjs';
@@ -30,6 +31,7 @@ type Props = {
   navigate: Navigate;
 };
 const courses = new Map([
+  [pircBook.id, { book: pircBook, chapters: pircChapters }],
   [modernBook.id, { book: modernBook, chapters: modernChapters }],
   [jobavaBook.id, { book: jobavaBook, chapters: jobavaChapters }],
 ] as const);
@@ -58,6 +60,7 @@ export function OpeningShortcuts({ navigate }: { navigate: Navigate }) {
             </button>
           ))}
         <button onClick={() => navigate('Openings', 'modern')}>Modern Defence</button>
+        <button onClick={() => navigate('Openings', 'pirc')}>Pirc Defence</button>
         <button onClick={() => navigate('Openings', 'sicilian')}>Tal as Black</button>
       </div>
     </section>
@@ -264,6 +267,12 @@ export function OpeningPractice({ s, save, busy, target, navigate }: Props) {
             </span>
             <h2>{branch.name}</h2>
             <p>{lesson?.focus || family.plan}</p>
+            {family.id === 'pirc' && (
+              <small>
+                Play Black in SirDillyMoves’ study. Some branches demonstrate risks. The trainer follows the
+                study’s moves.
+              </small>
+            )}
             {family.id === 'jobava' && (
               <small>Follow the study line from the White side. Other moves may also be playable.</small>
             )}
@@ -279,6 +288,16 @@ export function OpeningPractice({ s, save, busy, target, navigate }: Props) {
                 <Shuffle />
                 Mix replies
               </button>
+              {family.id === 'pirc' && lesson?.chapter === 1 && (
+                <button onClick={() => navigate('Openings', 'modern:Classical · A route into the Pirc')}>
+                  <GitBranch /> Compare the Modern move order
+                </button>
+              )}
+              {family.id === 'modern' && branch.name === 'Classical · A route into the Pirc' && (
+                <button onClick={() => navigate('Openings', 'pirc')}>
+                  <GitBranch /> Study the Pirc move order
+                </button>
+              )}
               {family.id.startsWith('vienna-') && (
                 <button onClick={() => navigate('Adaptive', 'vienna-mix')}>
                   <GitBranch />

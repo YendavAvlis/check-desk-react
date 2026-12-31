@@ -70,10 +70,10 @@ function analyzed(g, positions) {
   return measureGame(describeGame(g, graph), positions && report(g, positions), g.pgn);
 }
 
-test('all 117 adaptive paths are legal, selectable and finish on a player move', () => {
+test('all 135 adaptive paths are legal, selectable and finish on a player move', () => {
   assert.equal(white.length, 21);
   assert.equal(vienna.length, 20);
-  assert.equal(black.length, 52);
+  assert.equal(black.length, 70);
   assert.equal(jobava.length,24);
   const unique = new Set();
   for (const pool of [white, vienna, jobava, black]) {
@@ -139,8 +139,8 @@ test('mastery uses five clean decisions from full attempts and shares the existi
   assert.equal(ref.status, 'Due');
   assert.equal(r.length, 1);
 });
-test('both sides of all nine traps replay and two refutations end in mate', () => {
-  assert.equal(traps.length, 9);
+test('both sides of all ten traps replay and two refutations end in mate', () => {
+  assert.equal(traps.length, 10);
   let mates = 0;
   for (const t of traps)
     for (const avoid of [true, false]) {

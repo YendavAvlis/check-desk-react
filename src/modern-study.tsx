@@ -15,7 +15,13 @@ type Decision = {
   feedback?: string;
 };
 type Props = {
-  lesson: Decision & { name: string; line: string; notes: string; followUps?: Decision[] };
+  lesson: Decision & {
+    name: string;
+    line: string;
+    replayLine?: string;
+    notes: string;
+    followUps?: Decision[];
+  };
   color: string;
   lastLesson: boolean;
   data: NonNullable<ReturnType<typeof replay>>;
@@ -44,7 +50,7 @@ export function GuidedStudy({ lesson, color, lastLesson, data, practice, next }:
   return (
     <>
       {showLine ? (
-        <Board pgn={lesson.line} black={black} />
+        <Board pgn={lesson.replayLine || lesson.line} black={black} />
       ) : (
         <>
           <div className="six-between modern-turn" ref={header} tabIndex={-1}>

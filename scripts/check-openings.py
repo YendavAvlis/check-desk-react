@@ -238,7 +238,7 @@ def check(page, context, url):
     # Play every position through actual board buttons. Click once per browser
     # task so React commits the selected piece before the destination.
     rows = variations()
-    assert len(rows)==116
+    assert len(rows)==134
     for mode in ['Key position','Full line']:
         choose(mode)
         for row in rows:
@@ -252,8 +252,9 @@ def check(page, context, url):
             moves=row['moves'][row['turn']-1:] if mode=='Key position' else row['moves']
             expect(op).to_contain_text(f"{row['color']} to move · 0/{len(moves)}")
             page.evaluate("""async moves => {
-                for(const move of moves) for(const sq of [move.slice(0,2),move.slice(2)]) {
-                  document.querySelector('.op-board [data-cell="'+sq+'"]').click();
+                for(const move of moves) for(const sq of [move.slice(0,2),move.slice(2,4),...(move.length===5?[null]:[])]) {
+                  if (sq) document.querySelector('.op-board [data-cell="'+sq+'"]').click();
+                  else Array.from(document.querySelectorAll('.op-board button')).find(b=>b.textContent.trim()==='Promote '+move[4].toUpperCase()).click();
                   await new Promise(r=>setTimeout(r,0));
                 }
             }""",moves)
@@ -326,7 +327,7 @@ def check(page, context, url):
     expect(button('All lines in repertoire')).to_be_disabled()
     button('Mix replies').click()
     expect(pool).to_have_value('modern')
-    for pool_id, count in [('modern',24),('modern-e4',13),('modern-d4',7),('modern-flank',4),('tal-mix',28),('black-mix',52)]:
+    for pool_id, count in [('modern',24),('modern-e4',13),('modern-d4',7),('modern-flank',4),('tal-mix',28),('black-mix',70)]:
         pool.select_option(pool_id)
         expect(page.locator('.at-mastery progress')).to_have_count(count)
     page.reload()

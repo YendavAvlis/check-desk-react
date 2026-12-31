@@ -20,6 +20,8 @@ export function matches(r, g) {
   const text = g.opening.toLowerCase();
   if (r.color === 'Black' && /^modern defen[cs]e$/i.test(r.name) && /^modern defen[cs]e$/i.test(r.match))
     return /\bmodern[ -]defen[cs]e\b/.test(text);
+  if (r.color === 'Black' && /^pirc defen[cs]e$/i.test(r.name) && r.match === 'Pirc')
+    return /\bpirc\b/.test(text);
   if (r.color === 'White' && r.name === 'Jobava London System' && r.match === 'Jobava')
     return /\bjobava\b/.test(text);
   const terms = r.match.toLowerCase().split('|').map((x) => x.trim()).filter(Boolean);

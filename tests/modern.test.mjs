@@ -117,7 +117,7 @@ test('position analysis recognizes Modern transpositions without changing Tal or
     const game = describe(r.branch.line);
     assert.equal(game.name, r.family.name, r.branch.name);
     assert.equal(game.exit, null);
-    assert.equal(game.covered, r.moves.length);
+    assert.equal(game.covered, Math.min(30, r.moves.length)); // Opening metrics cover 15 moves per side.
   }
   assert.equal(describe('1. d4 g6').fromBook, false);
   assert.equal(describe('1. d4 g6 2. e4 Bg7 3. Nc3 d6 4. Be3 a6').name, modernBook.name);
