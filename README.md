@@ -1,3 +1,7 @@
+# Chess Desk v7.10 · Board animations
+
+Open **Workspace → Settings & backups → Board animations** and play the six-move demo. The [v7.10 guide](UPDATE-v7.10.md) covers Dash + Impact, Glide, Dash, Impact, timing, reduced motion and installation over v7.9.0. This release includes the Modern Tiger course from v7.9.0.
+
 # Chess Desk v7.8 · Hyperaccelerated Pterodactyl
 
 Open **Train → Opening repertoire → Hyperaccelerated Pterodactyl** to play the Sicilian as Black. The [v7.8 guide](UPDATE-v7.8.md) covers the three chapters, a comparison with the Accelerated Dragon and mixed practice against 4.c4 and 4.dxc5.

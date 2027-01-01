@@ -1,0 +1,206 @@
+.board-effects {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: clamp(10px, 2vw, 18px);
+  border-radius: 16px;
+  min-width: 0;
+  container-type: inline-size;
+}
+.board-effects h3 {
+  margin: 0;
+}
+.motion-presets {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.motion-presets button {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 7px;
+  border-radius: 13px;
+  padding: 14px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+.motion-presets button[aria-pressed='true'] {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 12%, var(--panel));
+}
+.motion-presets button span {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-weight: 650;
+}
+.motion-presets svg {
+  flex: none;
+  color: var(--green);
+}
+.motion-presets svg + svg {
+  margin-left: auto;
+}
+.motion-presets small {
+  font-weight: 400;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.motion-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 14px;
+  align-items: end;
+}
+.motion-options .uc-option {
+  flex: 1;
+}
+.board-effects .motion-preview {
+  background: var(--panel);
+}
+@container (max-width: 760px) {
+  .motion-presets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .motion-presets button {
+    padding: 11px;
+  }
+}
+@container (max-width: 580px) {
+  .motion-options,
+  .board-effects .motion-preview > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .motion-options .uc-option .uc-face {
+    padding-inline: 6px;
+  }
+  .motion-presets button span {
+    font-size: 0.86rem;
+  }
+}
+@container (max-width: 360px) {
+  .motion-options .uc-option:nth-child(2) {
+    flex: 1.35;
+  }
+  .motion-options .uc-title {
+    font-size: 0.8rem;
+  }
+  .motion-options .uc-option .uc-face {
+    padding-inline: 2px;
+  }
+  .motion-presets button span {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .motion-presets button {
+    position: relative;
+    padding: 9px;
+  }
+  .motion-presets svg + svg {
+    position: absolute;
+    top: -6px;
+    right: -4px;
+    border-radius: 50%;
+    background: var(--green);
+    color: var(--panel);
+    padding: 1px;
+  }
+}
+.board-effects .effect-reduced {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .board-effects .effect-reduced {
+    display: inline;
+  }
+}
+.motion-plane {
+  --beam: color-mix(in srgb, var(--green) 65%, #28caff);
+  --impact: color-mix(in srgb, var(--gold) 70%, #ff8200);
+}
+.motion-plane[data-style='impact'] {
+  --beam: var(--impact);
+}
+.motion-plane[data-style='dash'] {
+  --impact: var(--beam);
+}
+.motion-plane .motion-flight img {
+  position: relative;
+}
+.motion-tail,
+.motion-burst span,
+.motion-burst i {
+  position: absolute;
+  inset: 0;
+}
+.motion-tail i {
+  position: absolute;
+  height: 14%;
+  right: 54%;
+  width: var(--span);
+  top: 43%;
+  background: linear-gradient(90deg, transparent 1%, var(--beam) 55%, #fff);
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}
+.motion-tail i:first-child {
+  top: 24%;
+  height: 9%;
+  width: calc(0.7 * var(--span));
+}
+.motion-tail i:last-child {
+  top: 65%;
+  height: 8%;
+  width: calc(0.55 * var(--span));
+}
+.motion-echo {
+  z-index: 1;
+}
+.motion-taken {
+  z-index: 2;
+}
+.motion-plane .motion-arrival,
+.motion-plane .motion-ripple {
+  border-radius: 50%;
+  border: 2px solid var(--beam);
+  box-sizing: border-box;
+  box-shadow: inset 0 0 0 1px #fff9;
+  z-index: 3;
+}
+.motion-plane .motion-ripple {
+  border: 3px solid var(--impact);
+}
+.motion-burst {
+  z-index: 7;
+}
+.motion-burst i::before {
+  content: '';
+  position: absolute;
+  left: 46%;
+  top: 0;
+  width: max(2.4px, 6%);
+  height: 20%;
+  background: var(--impact);
+  border-radius: 60% 60% 4px 4px;
+  box-shadow: 0 0 2px #763500c9;
+}
+.motion-burst span:nth-child(3n) i::before {
+  background: #fff;
+  height: 10%;
+}
+.motion-burst span:nth-child(4n) i::before {
+  height: 9%;
+  width: 9%;
+  border-radius: 1px;
+  box-shadow: none;
+  background: var(--green);
+}
+.motion-check {
+  border-radius: 20%;
+  border: 2px solid #d5313f;
+  box-shadow: inset 0 0 18px 5px #ef35358c;
+  z-index: 3;
+}

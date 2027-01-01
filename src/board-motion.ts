@@ -4,37 +4,33 @@ import { PREF_KEY } from './ux-model.mjs';
 import { normalizeBoardPrefs, effectiveDuration, piecePath } from './board-prefs.mjs';
 import { unlockAudio, playBoardSound } from './board-sound';
 import { motionPlan, cell } from './motion-plan.mjs';
+import { motionStyle, trailGeometry } from './motion-style.mjs';
+import './move-effects.css';
 
 type Drop = { from: string; to: string; x: number; y: number; at: number };
 type Prefs = ReturnType<typeof normalizeBoardPrefs>;
 type Plan = ReturnType<typeof motionPlan>;
-const ease = 'cubic-bezier(.24,.1,.17,1)';
-function runMotion(
-  root: HTMLElement,
-  steps: Plan,
-  black: boolean,
-  prefs: Prefs,
-  ms: number,
-  drop: Drop | null,
-) {
+
+function runMotion(root: HTMLElement, steps: Plan, black: boolean, prefs: Prefs, drop: Drop | null) {
   const squares = new Set<string>(steps.flatMap((s) => [...s.paths.flat(), s.taken].filter(Boolean)));
   const hidden = Array.from(root.querySelectorAll<HTMLElement>('[data-square]')).filter((el) =>
     squares.has(el.dataset.square!),
   );
-  const overlay = document.createElement('div');
-  overlay.className = 'motion-plane';
-  overlay.setAttribute('aria-hidden', 'true');
-  let ended = false,
-    timer: number | undefined;
-  let animations: Animation[] = [];
+  const plane = document.createElement('div');
+  plane.className = 'motion-plane';
+  plane.setAttribute('aria-hidden', 'true');
+  const animations: Animation[] = [];
+  const timers: number[] = [];
+  let ended = false;
   function stop() {
     if (ended) return;
     ended = true;
-    clearTimeout(timer);
+    timers.forEach((id) => clearTimeout(id));
     animations.forEach((a) => a.cancel());
-    overlay.remove();
+    plane.remove();
     hidden.forEach((el) => el.removeAttribute('data-masked'));
   }
+
   function place(square: string, cls: string, board?: Chess, source = square) {
     const [x, y] = cell(square, black);
     const actor = document.createElement('div');
@@ -48,15 +44,20 @@ function runMotion(
       img.alt = '';
       actor.append(img);
     }
-    overlay.append(actor);
+    plane.append(actor);
     return actor;
   }
+
+  function animate(el: Element, frames: Keyframe[], duration: number, delay = 0, easing = 'linear') {
+    const animation = el.animate(frames, { duration, delay, easing, fill: 'both' });
+    animations.push(animation);
+    return animation;
+  }
+
   async function play() {
-    root.append(overlay);
+    root.append(plane);
     hidden.forEach((el) => el.setAttribute('data-masked', ''));
     for (const [index, step] of steps.entries()) {
-      overlay.replaceChildren();
-      animations = [];
       const before = new Chess(step.before),
         after = new Chess(step.after);
       const released =
@@ -68,75 +69,210 @@ function runMotion(
         performance.now() - drop.at < 600
           ? drop
           : null;
-      const duration = released ? Math.min(ms, 135) : ms;
-      const animate = (el: HTMLElement, frames: Keyframe[]) =>
-        animations.push(el.animate(frames, { duration, fill: 'both', easing: 'linear' }));
+      const { style, glide, echo, travel, hit, curve, factor, power, sparks } = motionStyle(prefs, step.back);
+      const contact = released ? 0 : hit;
+      const opacity = Math.min(1, power * 0.8);
+      const target = step.paths[0][1];
+      const impact = step.taken || target;
+      plane.dataset.style = style;
+      const pieces: HTMLElement[] = [];
+      const flights: Animation[] = [];
+
+      // Hold the intermediate pieces during paired moves (including immediate recaptures).
       for (const sq of squares) {
         if (sq !== step.taken && !step.paths.some(([a]) => sq === a) && before.get(sq as Square))
-          place(sq, 'motion-still', before);
+          pieces.push(place(sq, 'motion-still', before));
       }
       if (step.taken) {
         const victim = place(step.taken, 'motion-taken', step.back ? after : before);
-        const frames = [
-          { opacity: 1, transform: 'scale(1)' },
-          { opacity: 1, transform: 'scale(1)', offset: released ? 0.12 : 0.42 },
-          { opacity: 0, transform: 'scale(.55) translateY(12%)' },
-        ];
-        animate(
-          victim,
-          step.back
-            ? [
-                { opacity: 0, transform: 'scale(.74)' },
-                { opacity: 1, transform: 'scale(1)' },
-              ]
-            : frames,
-        );
-        if (!step.back)
-          animate(place(step.taken, 'motion-ripple'), [
-            { opacity: 0, transform: 'scale(.3)' },
-            { opacity: 0.82, transform: 'scale(.66)', offset: released ? 0.28 : 0.55 },
-            { opacity: 0, transform: 'scale(1.18)' },
-          ]);
+        if (step.back) {
+          pieces.push(victim);
+          animate(
+            victim,
+            [
+              { opacity: 0, transform: 'scale(.74)' },
+              { opacity: 1, transform: 'scale(1)' },
+            ],
+            travel,
+            0,
+            'ease',
+          );
+        } else {
+          animate(
+            victim,
+            [
+              { opacity: released ? 0.7 : 1, transform: 'none' },
+              {
+                opacity: 0,
+                transform: released
+                  ? 'translate(24%,-29%) scale(.42)'
+                  : glide
+                    ? 'translateY(-13%) scale(.74)'
+                    : 'translate(18%,-18%) scale(.38) rotate(16deg)',
+              },
+            ],
+            124 * factor,
+            contact,
+            'ease-in',
+          );
+        }
       }
+
+      if (!step.back && !glide) {
+        const ring = place(impact, step.taken ? 'motion-ripple' : 'motion-arrival');
+        animate(
+          ring,
+          [
+            { opacity: 0, transform: step.taken ? 'scale(.45)' : 'scale(.65)' },
+            { opacity, offset: step.taken ? 0.19 : 0.3 },
+            { opacity: 0, transform: 'scale(' + (step.taken ? 1 + 0.52 * power : 1.08) + ')' },
+          ],
+          (step.taken ? 285 : 155) * factor,
+          contact,
+          'ease-out',
+        );
+
+        if (sparks && (step.taken || step.mate)) {
+          const burst = place(impact, 'motion-burst');
+          for (let i = 0; i < sparks; i++) {
+            const ray = document.createElement('span');
+            ray.style.transform = 'rotate(' + ((i * 360) / sparks + 13) + 'deg)';
+            const spark = document.createElement('i');
+            ray.append(spark);
+            burst.append(ray);
+            animate(
+              spark,
+              [
+                { opacity: 0, transform: 'scale(.65)' },
+                { opacity, offset: 0.15 },
+                { opacity: 0, transform: 'translateY(-' + (55 + ((i * 17) % 35)) * power + '%) scale(.52)' },
+              ],
+              292 * factor,
+              contact,
+              'cubic-bezier(.12,.6,.28,1)',
+            );
+          }
+        }
+      }
+      if (!step.back && step.check) {
+        const king = after
+          .board()
+          .flat()
+          .find((p) => p?.color === after.turn() && p.type === 'k');
+        if (king) {
+          const pulse = place(king.square, 'motion-check');
+          const frames = [
+            { opacity: 0, transform: 'scale(.84)' },
+            { opacity, offset: 0.35 },
+            { opacity: 0, transform: 'scale(1.12)' },
+          ];
+          const alert = animate(pulse, frames, (step.mate ? 250 : 345) * factor, contact, 'ease-out');
+          if (step.mate) alert.effect?.updateTiming({ iterations: 2 });
+        }
+      }
+
       step.paths.forEach(([from, to], i) => {
         const [x, y] = cell(from, black),
           [u, v] = cell(to, black);
         const dragged = released && i === 0;
+        const duration = dragged ? Math.min(135, travel) : travel;
         const dx = dragged ? released.x - u - 0.5 : x - u,
           dy = dragged ? released.y - v - 0.5 : y - v;
+        const path = [
+          { transform: 'translate3d(' + dx * 100 + '%,' + dy * 100 + '%,0)' },
+          { transform: 'translate3d(0,0,0)' },
+        ];
         const fly = place(to, 'motion-flight', before, from);
+        pieces.push(fly);
         fly.style.zIndex = String(5 - i);
-        const jump = !dragged && before.get(from as Square)?.type === 'n';
-        const pose = (p: number, lift: number, scale: number) =>
-          `translate3d(${dx * p * 100}%,${dy * p * 100 - lift}%,0) scale(${scale})`;
-        animate(fly, [
-          { transform: pose(1, 0, dragged ? 1.08 : 1), easing: 'cubic-bezier(.34,0,.55,1)' },
-          {
-            transform: pose(0.39, jump ? 19 : dragged ? 0 : 6, jump ? 1.14 : 1.07),
-            offset: 0.43,
-            easing: ease,
-          },
-          { transform: pose(0, 0, 0.975), offset: 0.85, easing: ease },
-          { transform: pose(0, 0, 1) },
-        ]);
+        flights.push(animate(fly, path, duration, 0, curve));
+        const knight = before.get(from as Square)?.type === 'n';
+        const lift = knight ? 31 : 2;
+        animate(
+          fly.querySelector('img')!,
+          dragged
+            ? [{ transform: 'scale(1.08)' }, { transform: 'none' }]
+            : [
+                { transform: 'none' },
+                {
+                  transform:
+                    'translateY(-' + lift * power + '%) scale(' + (1 + (knight ? 0.11 : 0.06) * power) + ')',
+                },
+                { transform: 'none' },
+              ],
+          duration,
+          0,
+          'ease-in-out',
+        );
+
+        // A drag already followed the pointer. Settle from release without replaying a dash.
+        if (!dragged && !glide) {
+          const { angle, span } = trailGeometry(-dx, -dy);
+          const tail = document.createElement('span');
+          tail.className = 'motion-tail';
+          tail.style.transform = 'rotate(' + angle + ')';
+          tail.style.setProperty('--span', span);
+          tail.append(...Array.from({ length: 3 }, () => document.createElement('i')));
+          fly.prepend(tail);
+          animate(
+            tail,
+            [{ opacity: 0 }, { opacity, offset: 0.24 }, { opacity, offset: 0.67 }, { opacity: 0 }],
+            duration,
+            0,
+            'ease',
+          );
+          if (echo)
+            for (const lag of [0.24, 0.12]) {
+              const ghost = place(to, 'motion-echo', before, from);
+              animate(ghost, path, duration, lag * duration, curve);
+              animate(
+                ghost,
+                [
+                  { opacity: 0 },
+                  { opacity: 0.23 * power, offset: 0.2 },
+                  { opacity: 0.23 * power, offset: 0.52 },
+                  { opacity: 0, offset: 0.94 },
+                  { opacity: 0 },
+                ],
+                duration,
+                lag * duration,
+                curve,
+              );
+            }
+        }
         if (step.promotion && i === 0) {
-          animate(fly, [{ opacity: 1 }, { opacity: 1, offset: 0.68 }, { opacity: 0 }]);
-          animate(place(to, 'motion-promote', after), [
-            { opacity: 0 },
-            { opacity: 0, transform: 'scale(.78)', offset: 0.65 },
-            { opacity: 1, transform: 'scale(1)' },
-          ]);
+          const promoted = place(to, 'motion-promote', after);
+          pieces.push(promoted);
+          animate(fly, [{ opacity: 1 }, { opacity: 1, offset: 0.68 }, { opacity: 0 }], duration);
+          animate(
+            promoted,
+            [
+              { opacity: 0 },
+              { opacity: 0, transform: 'scale(.78)', offset: 0.65 },
+              { opacity: 1, transform: 'scale(1)' },
+            ],
+            duration,
+          );
         }
       });
       if (prefs.sounds)
-        timer = window.setTimeout(
-          () =>
-            playBoardSound(step.check && !step.back ? 'check' : step.taken ? 'capture' : 'move', prefs.volume),
-          duration * 0.72,
+        timers.push(
+          window.setTimeout(
+            () =>
+              playBoardSound(
+                step.check && !step.back ? 'check' : step.taken ? 'capture' : 'move',
+                prefs.volume,
+              ),
+            contact,
+          ),
         );
-      await Promise.all(animations.map((a) => a.finished));
+      // Let sparks fade across an automatic reply without delaying the second move.
+      await Promise.all(flights.map((a) => a.finished));
       if (ended) return;
+      pieces.forEach((el) => el.remove());
     }
+    hidden.forEach((el) => el.removeAttribute('data-masked'));
+    await Promise.allSettled(animations.map((a) => a.finished));
   }
   play()
     .catch((error) => {
@@ -172,7 +308,10 @@ export function useBoardMotion(fen: string, black: boolean, prefs: Prefs, via = 
     if (!root || !old || old.fen === fen || old.black !== black) return;
     if (document.hidden) return;
     const media = matchMedia('(prefers-reduced-motion: reduce)');
-    const ms = effectiveDuration(prefs, media.matches || document.documentElement.dataset.motion === 'reduced');
+    const ms = effectiveDuration(
+      prefs,
+      media.matches || document.documentElement.dataset.motion === 'reduced',
+    );
     if (!ms && !prefs.sounds) return;
     // Rewinding uses the history of the position we just left.
     const plan = motionPlan(old.fen, fen, { forward: { via, last }, backward: old });
@@ -183,7 +322,7 @@ export function useBoardMotion(fen: string, black: boolean, prefs: Prefs, via = 
         playBoardSound(last.check && !last.back ? 'check' : last.taken ? 'capture' : 'move', prefs.volume);
       return;
     }
-    const stop = runMotion(root, plan, black, prefs, ms, drop);
+    const stop = runMotion(root, plan, black, prefs, drop);
     const stopOnInput = () => stop();
     document.addEventListener('visibilitychange', stop);
     media.addEventListener('change', stop);
@@ -196,6 +335,6 @@ export function useBoardMotion(fen: string, black: boolean, prefs: Prefs, via = 
       window.removeEventListener('chessdesk-appearance', stop);
       root.removeEventListener('pointerdown', stopOnInput);
     };
-  }, [fen, black, via, last, prefs.pieceSet, prefs.animationMs]);
+  }, [fen, black, via, last, prefs.pieceSet, prefs.animationMs, prefs.moveStyle, prefs.moveStrength]);
   return { ref, released };
 }

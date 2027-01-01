@@ -59,6 +59,7 @@ export function motionPlan(from, to, { forward = {}, backward = {} } = {}) {
       taken: m.isEnPassant() ? m.to[0] + m.from[1] : m.captured ? m.to : '',
       promotion: !!m.promotion,
       check: /[+#]$/.test(m.san),
+      mate: m.san.endsWith('#'),
     };
   });
 }

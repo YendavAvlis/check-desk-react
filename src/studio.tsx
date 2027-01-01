@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Chess } from 'chess.js';
 import {
   ArrowUpRight,
@@ -13,7 +13,15 @@ import {
   Swords,
   Play,
   CalendarDays,
+  Zap,
+  Waves,
+  Sparkles,
+  Orbit,
+  Check,
+  Pause,
 } from 'lucide-react';
+import { Segmented } from './controls';
+import { motionStyles, motionStrengths, motionSpeeds, motionStyle } from './motion-style.mjs';
 import { BoardSurface } from './board-art';
 
 // Faceted knight and perspective board. All colors come from the active palette.
@@ -171,16 +179,94 @@ export function FirstGames({ open }: { open: () => void }) {
   );
 }
 const example = ['e4', 'd5', 'exd5', 'Qxd5', 'Nc3', 'Qa5'];
-export function MotionPreview() {
+export function MotionSettings({ prefs, set }: { prefs: any; set: (key: string, value: any) => void }) {
+  const instant = prefs.motion === 'reduced' || !prefs.animationMs;
+  return (
+    <section className="stack board-effects" aria-label="Board animations">
+      <h3>Board animations</h3>
+      <div className="motion-presets" role="group" aria-label="Move style">
+        {motionStyles.map((style, index) => {
+          const Icon = [Zap, Waves, Orbit, Sparkles][index];
+          const active = style.value === prefs.moveStyle;
+          return (
+            <button
+              key={style.value}
+              type="button"
+              aria-label={style.label}
+              aria-pressed={active}
+              onClick={() => set('moveStyle', style.value)}
+            >
+              <span>
+                <Icon aria-hidden="true" size={17} />
+                {style.label}
+                {active && <Check size={16} aria-hidden="true" />}
+              </span>
+              <small>{style.description}</small>
+            </button>
+          );
+        })}
+      </div>
+      <div className="motion-options">
+        <label>
+          Piece animation
+          <select value={prefs.animationMs} onChange={(e) => set('animationMs', Number(e.target.value))}>
+            {motionSpeeds.map(({ value, label }) => (
+              <option key={value} value={value}>
+                {label}
+                {value > 0 && ' · ' + motionStyle({ ...prefs, animationMs: value }).travel + ' ms'}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Segmented
+          label="Effect intensity"
+          options={motionStrengths}
+          value={prefs.moveStrength}
+          onChange={(v) => set('moveStrength', v)}
+        />
+      </div>
+      {instant ? (
+        <small>Moves appear instantly with your current settings.</small>
+      ) : (
+        <small className="effect-reduced">
+          Your device’s reduced motion setting turns off board animations.
+        </small>
+      )}
+      <MotionPreview />
+    </section>
+  );
+}
+function MotionPreview() {
   const [step, setStep] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [run, setRun] = useState(0);
+  useEffect(() => {
+    if (!playing) return;
+    if (step === example.length) {
+      setPlaying(false);
+      return;
+    }
+    const id = window.setTimeout(() => setStep(step + 1), step ? 890 : 250);
+    return () => clearTimeout(id);
+  }, [step, playing]);
   const board = new Chess();
   let last;
   for (const san of example.slice(0, step)) last = board.move(san);
   return (
-    <details className="motion-preview">
+    <details
+      className="motion-preview"
+      onToggle={(e) => {
+        if (!e.currentTarget.open) setPlaying(false);
+      }}
+    >
       <summary>Preview moves and captures</summary>
       <div>
-        <BoardSurface chess={board} label="Motion preview board" lastMove={last ? [last.from, last.to] : []} />
+        <BoardSurface
+          chess={board}
+          key={run}
+          label="Motion preview board"
+          lastMove={last ? [last.from, last.to] : []}
+        />
         <div className="stack">
           <div className="eyebrow">Scandinavian Defence</div>
           <b aria-live="polite">{step ? example.slice(0, step).join('  ·  ') : 'Starting position'}</b>
@@ -188,11 +274,36 @@ export function MotionPreview() {
             Step through a pawn capture, a queen recapture and a knight move with your current settings.
           </small>
           <div className="actions wrap">
-            <button className="primary" disabled={step === example.length} onClick={() => setStep(step + 1)}>
+            <button
+              className="primary"
+              onClick={() => {
+                if (step === example.length) {
+                  setRun(run + 1);
+                  setStep(0);
+                }
+                setPlaying(!playing);
+              }}
+            >
+              {playing ? <Pause size={16} /> : <Play size={16} />}
+              {playing ? 'Pause demo' : step === example.length ? 'Replay demo' : 'Play demo'}
+            </button>
+            <button
+              disabled={step === example.length}
+              onClick={() => {
+                setPlaying(false);
+                setStep(step + 1);
+              }}
+            >
               <Play size={16} />
               Play {example[step] || 'move'}
             </button>
-            <button onClick={() => setStep(0)}>
+            <button
+              onClick={() => {
+                setPlaying(false);
+                setRun(run + 1);
+                setStep(0);
+              }}
+            >
               <RotateCcw size={16} />
               Reset preview
             </button>
