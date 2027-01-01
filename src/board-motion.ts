@@ -1,8 +1,8 @@
 import { useLayoutEffect, useEffect, useRef } from 'react';
 import { Chess, type Square } from 'chess.js';
-import { PREF_KEY } from './ux-model.mjs';
 import { normalizeBoardPrefs, effectiveDuration, piecePath } from './board-prefs.mjs';
 import { unlockAudio, playBoardSound } from './board-sound';
+import { soundForStep } from './board-audio.mjs';
 import { motionPlan, cell } from './motion-plan.mjs';
 import { motionStyle, trailGeometry } from './motion-style.mjs';
 import './move-effects.css';
@@ -255,17 +255,12 @@ function runMotion(root: HTMLElement, steps: Plan, black: boolean, prefs: Prefs,
           );
         }
       });
-      if (prefs.sounds)
-        timers.push(
-          window.setTimeout(
-            () =>
-              playBoardSound(
-                step.check && !step.back ? 'check' : step.taken ? 'capture' : 'move',
-                prefs.volume,
-              ),
-            contact,
-          ),
-        );
+      const sound = soundForStep(step, prefs);
+      if (sound) {
+        const playSound = () => void playBoardSound(sound, prefs.volume);
+        if (contact === 0) playSound();
+        else timers.push(window.setTimeout(playSound, contact));
+      }
       // Let sparks fade across an automatic reply without delaying the second move.
       await Promise.all(flights.map((a) => a.finished));
       if (ended) return;
@@ -287,18 +282,15 @@ export function useBoardMotion(fen: string, black: boolean, prefs: Prefs, via = 
   const previous = useRef<{ fen: string; black: boolean; via: string; last: string } | null>(null);
   const released = useRef<Drop | null>(null);
   useEffect(() => {
-    const unlock = () => {
-      try {
-        if (normalizeBoardPrefs(JSON.parse(localStorage.getItem(PREF_KEY) || 'null')).sounds) unlockAudio();
-      } catch {}
-    };
-    window.addEventListener('pointerdown', unlock);
-    window.addEventListener('keydown', unlock);
+    if (!prefs.sounds || !prefs.volume || !(prefs.moveSound || prefs.captureSound)) return;
+    // Each mounted board must remove only its own gesture listeners.
+    const unlock = () => unlockAudio();
+    const events = ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click'];
+    for (const event of events) window.addEventListener(event, unlock, true);
     return () => {
-      window.removeEventListener('pointerdown', unlock);
-      window.removeEventListener('keydown', unlock);
+      for (const event of events) window.removeEventListener(event, unlock, true);
     };
-  }, []);
+  }, [prefs.sounds, prefs.volume, prefs.moveSound, prefs.captureSound]);
   useLayoutEffect(() => {
     const root = ref.current,
       old = previous.current,
@@ -317,10 +309,13 @@ export function useBoardMotion(fen: string, black: boolean, prefs: Prefs, via = 
     const plan = motionPlan(old.fen, fen, { forward: { via, last }, backward: old });
     if (!plan.length) return;
     if (!ms || !root.animate) {
-      const last = plan.at(-1)!;
-      if (prefs.sounds)
-        playBoardSound(last.check && !last.back ? 'check' : last.taken ? 'capture' : 'move', prefs.volume);
-      return;
+      // A trainer can commit the player's move and reply together even with
+      // animations off. Preserve both sounds without delaying the board.
+      const sounds = plan.map((step) => soundForStep(step, prefs)).filter(Boolean);
+      if (sounds[0]) void playBoardSound(sounds[0], prefs.volume);
+      if (!sounds[1]) return;
+      const reply = window.setTimeout(() => void playBoardSound(sounds[1], prefs.volume), 155);
+      return () => window.clearTimeout(reply);
     }
     const stop = runMotion(root, plan, black, prefs, drop);
     const stopOnInput = () => stop();
@@ -335,6 +330,19 @@ export function useBoardMotion(fen: string, black: boolean, prefs: Prefs, via = 
       window.removeEventListener('chessdesk-appearance', stop);
       root.removeEventListener('pointerdown', stopOnInput);
     };
-  }, [fen, black, via, last, prefs.pieceSet, prefs.animationMs, prefs.moveStyle, prefs.moveStrength]);
+  }, [
+    fen,
+    black,
+    via,
+    last,
+    prefs.pieceSet,
+    prefs.animationMs,
+    prefs.moveStyle,
+    prefs.moveStrength,
+    prefs.sounds,
+    prefs.volume,
+    prefs.moveSound,
+    prefs.captureSound,
+  ]);
   return { ref, released };
 }

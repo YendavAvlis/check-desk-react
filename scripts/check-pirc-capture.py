@@ -14,6 +14,13 @@ def check(page, context, url):
     page.set_default_timeout(8000)
     page.add_init_script("""{
         window.flights = [];
+        window.contacts = [];
+        const start = AudioBufferSourceNode.prototype.start;
+        AudioBufferSourceNode.prototype.start = function(...args) {
+            const result = start.apply(this, args);
+            window.contacts.push(Math.round(1000 * this.buffer.duration));
+            return result;
+        };
         const animate = Element.prototype.animate;
         Element.prototype.animate = function(frames, options) {
             if (this.classList.contains('motion-flight')) {
@@ -86,7 +93,7 @@ def check(page, context, url):
         }""")
         expect(pane).to_contain_text('11/13 recalled')
         flights()
-        page.evaluate('window.flights=[]')
+        page.evaluate('window.flights=[]; window.contacts=[]')
         if i % 2:
             button('Reveal hint').tap()
             expect(status).to_contain_text('Nxe4 (f6 → e4)')
@@ -95,6 +102,7 @@ def check(page, context, url):
         expect(pane).to_contain_text('11/13 recalled')
         expect(pane).to_contain_text('1 wrong')
         assert flights() == []
+        assert page.evaluate('window.contacts') == []
         print('PASS', move.__name__, 'g4 rejected without advancing')
         if i == 0:
             button('Reveal hint').tap()
@@ -104,6 +112,7 @@ def check(page, context, url):
         expect(status).to_contain_text('Correct · Nxe4 · opponent plays fxe4')
         actual = flights()
         print(move.__name__, status.inner_text(), actual)
+        assert page.evaluate('window.contacts') == [185,185], 'Expected two capture sounds on e4'
         assert actual == [['bN.svg','e4'],['wP.svg','e4']], actual
         for sq, code in [('f6',''),('f3',''),('e4','wp'),('g4','wp')]:
             expect(square(sq).locator('[data-piece]')).to_have_attribute('data-piece', code)
@@ -112,8 +121,9 @@ def check(page, context, url):
         expect(status).to_contain_text('Correct · Bxd4')
         expect(pane).to_contain_text('1 wrong')
         assert flights()[-1] == ['bB.svg', 'd4']
+        assert page.evaluate('window.contacts') == [185,185,185]
     assert not errors, errors
-    print('PASS  Mobile touch, reversed board, hint, recapture, final bishop capture and score offline')
+    print('PASS  Mobile touch, reversed board, hint, recapture, capture sounds and score offline')
 
 
 if __name__ == '__main__':

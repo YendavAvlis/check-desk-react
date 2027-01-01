@@ -1,3 +1,7 @@
+# Chess Desk v7.11 · Board sounds
+
+Open **Workspace → Settings & backups → Board sounds** to test move and capture sounds separately. See the [v7.11 guide](UPDATE-v7.11.md) for installation, sound controls and offline checks.
+
 # Chess Desk v7.10 · Board animations
 
 Open **Workspace → Settings & backups → Board animations** and play the six-move demo. The [v7.10 guide](UPDATE-v7.10.md) covers Dash + Impact, Glide, Dash, Impact, timing, reduced motion and installation over v7.9.0. This release includes the Modern Tiger course from v7.9.0.
