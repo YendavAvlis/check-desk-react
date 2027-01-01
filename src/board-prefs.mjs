@@ -1,5 +1,6 @@
 import { PIECE_SETS } from './piece-catalog.mjs';
 import { motionStyles, motionStrengths, motionSpeeds, motionStyle } from './motion-style.mjs';
+import { soundSetFor } from './board-audio.mjs';
 export { PIECE_SETS };
 export const BOARD_THEMES = [
   ['sage', 'Grandmaster'],
@@ -17,6 +18,7 @@ export const BOARD_DEFAULTS = {
   moveStyle: 'hybrid',
   moveStrength: 'balanced',
   sounds: true,
+  soundSet: 'wood',
   moveSound: true,
   captureSound: true,
   volume: 75,
@@ -32,6 +34,7 @@ export function normalizeBoardPrefs(x) {
     animationMs: motionSpeeds.some((s) => s.value === x?.animationMs) ? x.animationMs : d.animationMs,
     moveStyle: motionStyles.some((s) => s.value === x?.moveStyle) ? x.moveStyle : d.moveStyle,
     moveStrength: motionStrengths.some((s) => s.value === x?.moveStrength) ? x.moveStrength : d.moveStrength,
+    soundSet: soundSetFor(x?.soundSet).value,
     sounds: typeof x?.sounds === 'boolean' ? x.sounds : d.sounds,
     moveSound: typeof x?.moveSound === 'boolean' ? x.moveSound : d.moveSound,
     captureSound: typeof x?.captureSound === 'boolean' ? x.captureSound : d.captureSound,

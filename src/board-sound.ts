@@ -2,7 +2,7 @@ import { renderBoardSound } from './board-audio.mjs';
 
 export type BoardSound = 'move' | 'capture' | 'check' | 'captureCheck';
 let context: AudioContext | undefined;
-const clips = new Map<BoardSound, AudioBuffer>();
+const clips = new Map<string, AudioBuffer>();
 
 // Only called from user gestures. Touch activation can arrive on release.
 export function unlockAudio() {
@@ -17,7 +17,7 @@ export function unlockAudio() {
   }
 }
 
-export async function playBoardSound(kind: BoardSound, volume: number) {
+export async function playBoardSound(kind: BoardSound, volume: number, soundSet: string) {
   const ctx = context;
   if (!ctx || !Number.isFinite(volume) || volume <= 0 || document.hidden) return false;
   try {
@@ -34,12 +34,13 @@ export async function playBoardSound(kind: BoardSound, volume: number) {
       });
     }
     if (ctx.state !== 'running' || document.hidden) return false;
-    let clip = clips.get(kind);
+    const key = soundSet + '/' + kind;
+    let clip = clips.get(key);
     if (!clip) {
-      const samples = renderBoardSound(kind, ctx.sampleRate);
+      const samples = renderBoardSound(kind, ctx.sampleRate, soundSet);
       clip = ctx.createBuffer(1, samples.length, ctx.sampleRate);
       clip.getChannelData(0).set(samples);
-      clips.set(kind, clip);
+      clips.set(key, clip);
     }
     const source = ctx.createBufferSource();
     const gain = ctx.createGain();

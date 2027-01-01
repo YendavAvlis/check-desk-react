@@ -35,7 +35,7 @@ PROBE = """{
     const result = start.apply(this, args);
     window.clips.push({ms:Math.round(this.buffer.duration*1000),
         gain:this.probeGain.gain.value, time:performance.now(),
-        state:this.context.state});
+        signature:[...this.buffer.getChannelData(0).slice(0,128)].join(), state:this.context.state});
     return result;
   };
 }"""
@@ -104,13 +104,25 @@ def check(page, ctx, url):
     expect(button('Test capture sound')).to_be_disabled()
     vol.press('End')
     vol.press('ArrowLeft')
-    button('Test move sound').tap()
-    button('Test capture sound').tap()
-    assert all(abs(s['gain']-.95)<.001 for s in clips([124,185]))
+    signatures = {}
+    expect(panel.get_by_role('radio',name='Wood')).to_be_checked()
+    panel.get_by_role('radio',name='Wood').press('ArrowRight')
+    expect(panel.get_by_role('radio',name='Felt')).to_be_checked()
+    for name in ('Felt', 'Glass', 'Wood', 'Arcade'):
+        panel.get_by_text(name, exact=True).tap()
+        expect(panel.get_by_role('radio',name=name)).to_be_checked()
+        button('Test move sound').tap()
+        button('Test capture sound').tap()
+        events = clips([124,185])
+        assert all(abs(s['gain']-.95)<.001 for s in events)
+        signatures[name] = [s['signature'] for s in events]
+    assert len({sig for pair in signatures.values() for sig in pair}) == 8
+    print('PASS  Four selectable sets, keyboard navigation and eight distinct previews')
     preview = page.locator('.motion-preview')
     preview.locator('summary').tap()
     button('Play demo').tap()
-    clips([124,124,185,185,124,124])
+    demo = clips([124,124,185,185,124,124])
+    assert [s['signature'] for s in demo] == [signatures['Arcade'][i] for i in [0,0,1,1,0,0]]
     print('PASS  Mobile previews, volume and all six demo moves')
 
     def toggle(label):
@@ -125,7 +137,7 @@ def check(page, ctx, url):
     button('Play d5').tap()
     clips([])
     button('Play exd5').tap()
-    clips([185])
+    assert clips([185])[0]['signature'] == signatures['Arcade'][1]
     toggle('Move sound')
     toggle('Capture sound')
     button('Play Qxd5').tap()
@@ -142,6 +154,9 @@ def check(page, ctx, url):
     toggle('Move and capture sounds')
     expect(panel.get_by_role('switch', name='Capture sound',exact=True)).not_to_be_checked()
     expect(vol).to_have_value('95')
+    expect(panel.get_by_role('radio',name='Arcade')).to_be_checked()
+    button('Test move sound').tap()
+    assert clips([124])[0]['signature'] == signatures['Arcade'][0]
     expect(button('Test move sound')).to_be_enabled()
     assert not errors, errors
     print('PASS  Per-event switches, instant moves, mute and preferences after offline reload')

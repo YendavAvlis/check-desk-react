@@ -1,25 +1,27 @@
 import React, { useState } from 'react';
 import { Play, Volume2, VolumeX } from 'lucide-react';
-import { Choice, Range } from './controls';
+import { Choice, Range, Segmented } from './controls';
 import { playBoardSound, unlockAudio } from './board-sound';
+import { soundSets, soundSetFor } from './board-audio.mjs';
 import type { normalizeBoardPrefs } from './board-prefs.mjs';
 import './board-audio.css';
 
 type Props = {
   prefs: ReturnType<typeof normalizeBoardPrefs>;
-  set: (key: string, value: boolean | number) => void;
+  set: (key: string, value: boolean | number | string) => void;
 };
 
 const sounds = [
-  { kind: 'move', label: 'Move sound', pref: 'moveSound', description: 'A short wooden tap' },
-  { kind: 'capture', label: 'Capture sound', pref: 'captureSound', description: 'A heavier double clack' },
+  { kind: 'move', label: 'Move sound', pref: 'moveSound' },
+  { kind: 'capture', label: 'Capture sound', pref: 'captureSound' },
 ] as const;
 
 export function BoardAudioSettings({ prefs, set }: Props) {
+  const selected = soundSetFor(prefs.soundSet);
   const [blocked, setBlocked] = useState(false);
   async function preview(kind: 'move' | 'capture') {
     unlockAudio();
-    setBlocked(!(await playBoardSound(kind, prefs.volume)));
+    setBlocked(!(await playBoardSound(kind, prefs.volume, selected.value)));
   }
   const Icon = prefs.sounds && prefs.volume && (prefs.moveSound || prefs.captureSound) ? Volume2 : VolumeX;
   return (
@@ -39,13 +41,22 @@ export function BoardAudioSettings({ prefs, set }: Props) {
       />
       {prefs.sounds && (
         <>
+          <Segmented
+            label="Sound set"
+            value={selected.value}
+            options={soundSets}
+            onChange={(value) => {
+              setBlocked(false);
+              set('soundSet', value);
+            }}
+          />
           <div className="sound-clips">
-            {sounds.map(({ kind, label, pref, description }) => (
+            {sounds.map(({ kind, label, pref }) => (
               <div key={kind} className="sound-clip">
                 <Choice
                   variant="switch"
                   label={label}
-                  description={description}
+                  description={selected[kind]}
                   checked={prefs[pref]}
                   onChange={(checked) => set(pref, checked)}
                 />

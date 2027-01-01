@@ -1,3 +1,7 @@
+# Chess Desk v7.12 · Sound sets
+
+Open **Workspace → Settings & backups → Board sounds**. Turn on sound and select **Wood**, **Felt**, **Glass** or **Arcade**. Use the two **Test** buttons to compare moves and captures at your chosen volume. Wood remains the default. Your selection stays on this device, works offline and applies to automatic replies and checks too.
+
 # Chess Desk v7.11 · Board sounds
 
 Open **Workspace → Settings & backups → Board sounds** to test move and capture sounds separately. See the [v7.11 guide](UPDATE-v7.11.md) for installation, sound controls and offline checks.

@@ -74,3 +74,37 @@ test('short clips at phone and desktop sample rates have clean edges, audible tr
     }
   }
 });
+
+test('legacy and invalid sound sets fall back to Wood, valid choices survive backup round trips', () => {
+  for (const soundSet of [undefined, '', 7, '__proto__', 'unknown', null]) {
+    assert.equal(normalizePrefs({ soundSet }).soundSet, 'wood');
+  }
+  for (const soundSet of ['wood', 'felt', 'glass', 'arcade']) {
+    const saved = normalizePrefs({ soundSet, sounds: false, volume: 35, captureSound: false });
+    assert.equal(saved.soundSet, soundSet);
+    assert.deepEqual(normalizePrefs(JSON.parse(JSON.stringify(saved))), saved);
+  }
+});
+
+test('all four sound sets have distinct moves, captures and checks without clipping', () => {
+  for (const rate of [44100, 48000, 96000]) {
+    const seen = new Set();
+    for (const set of ['wood', 'felt', 'glass', 'arcade']) {
+      for (const kind of ['move', 'capture', 'check', 'captureCheck']) {
+        const clip = renderBoardSound(kind, rate, set);
+        assert.equal(Math.abs(clip[0]) + Math.abs(clip.at(-1)), 0);
+        const peak = clip.reduce((a, x) => Math.max(a, Math.abs(x)), 0);
+        assert.ok(peak > 0.45 && peak < 0.9);
+        const signature = clip.filter((_, i) => i % 41 === 0).join(',');
+        assert.ok(!seen.has(signature), set + ' ' + kind);
+        seen.add(signature);
+        if (kind.startsWith('capture')) {
+          for (const [start, end] of [[0, 0.02], [0.035, 0.082]]) {
+            const hit = clip.subarray(start * rate, end * rate);
+            assert.ok(hit.some((x) => Math.abs(x) > 0.12), set);
+          }
+        }
+      }
+    }
+  }
+});

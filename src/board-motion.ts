@@ -257,7 +257,7 @@ function runMotion(root: HTMLElement, steps: Plan, black: boolean, prefs: Prefs,
       });
       const sound = soundForStep(step, prefs);
       if (sound) {
-        const playSound = () => void playBoardSound(sound, prefs.volume);
+        const playSound = () => void playBoardSound(sound, prefs.volume, prefs.soundSet);
         if (contact === 0) playSound();
         else timers.push(window.setTimeout(playSound, contact));
       }
@@ -312,9 +312,9 @@ export function useBoardMotion(fen: string, black: boolean, prefs: Prefs, via = 
       // A trainer can commit the player's move and reply together even with
       // animations off. Preserve both sounds without delaying the board.
       const sounds = plan.map((step) => soundForStep(step, prefs)).filter(Boolean);
-      if (sounds[0]) void playBoardSound(sounds[0], prefs.volume);
+      if (sounds[0]) void playBoardSound(sounds[0], prefs.volume, prefs.soundSet);
       if (!sounds[1]) return;
-      const reply = window.setTimeout(() => void playBoardSound(sounds[1], prefs.volume), 155);
+      const reply = window.setTimeout(() => void playBoardSound(sounds[1], prefs.volume, prefs.soundSet), 155);
       return () => window.clearTimeout(reply);
     }
     const stop = runMotion(root, plan, black, prefs, drop);
@@ -341,6 +341,7 @@ export function useBoardMotion(fen: string, black: boolean, prefs: Prefs, via = 
     prefs.moveStrength,
     prefs.sounds,
     prefs.volume,
+    prefs.soundSet,
     prefs.moveSound,
     prefs.captureSound,
   ]);
