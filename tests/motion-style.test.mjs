@@ -7,7 +7,7 @@ import { cell, motionPlan } from '../src/motion-plan.mjs';
 import { motionStyle, trailGeometry, vaultFrames, riftFrames } from '../src/motion-style.mjs';
 
 test('legacy board settings pick Dash + Impact while preserving speed, sound, pieces and accessibility', () => {
-  const old = { animationMs: 100, pieceSet: 'maestro', board: 'royal', sounds: false, drag: false };
+  const old = { animationMs: 100, pieceSet: 'cburnett', board: 'royal', sounds: false, drag: false };
   const prefs = normalizePrefs(old);
   for (const [key, value] of Object.entries(old)) assert.equal(prefs[key], value);
   assert.equal(prefs.moveStyle, 'hybrid');

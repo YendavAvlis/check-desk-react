@@ -1,4 +1,8 @@
-# Chess Desk v7.21.1 · Barbarian pieces
+# Chess Desk v7.21.2 · Piece gallery
+
+The nine styles are Cburnett, Merida, RhosGFX, Fresca, Monarchy, Pixel, Ninja, Medieval and Barbarian. Existing selections remain active if available. Other selections fall back to Cburnett. The app filters unavailable favourites and keeps all 17 theme combinations.
+
+## Chess Desk v7.21.1 · Barbarian pieces
 
 Choose **Workspace → Settings & backups → Piece set → Barbarian**. You can also search for **Barbarian** in the Chess Piece Studio gallery, flip the preview and try any of the six board colours before applying it.
 
@@ -360,7 +364,7 @@ See [UPDATE-v4.4.md](UPDATE-v4.4.md) for navigation, customization, visual behav
 
 ## v4.5 Chessboard Experience
 
-The build prepares all 300 SVGs and the associated license texts locally. For credits and the original source revisions, see [the artwork notice](public/piece-licenses/NOTICE.txt).
+The build prepares all 108 SVGs and the associated license texts locally. For credits and the original source revisions, see [the artwork notice](public/piece-licenses/NOTICE.txt).
 
 ## v5.1 Theme Studio
 

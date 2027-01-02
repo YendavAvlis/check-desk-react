@@ -50,20 +50,10 @@ export function validSvg(text) {
     !/\son[a-z]+\s*=/i.test(text)
   );
 }
-// The pinned Minimal Warmth files contain this exact empty Illustrator fallback.
-// Remove only that marker, only in this set; all other foreign content is rejected.
-const ILLUSTRATOR_MARKER =
-  '<foreignObject width="1" height="1" x="0" y="0" requiredExtensions="http://ns.adobe.com/AdobeIllustrator/10.0/"/>';
-export function normalizeArtwork(text, setId) {
-  return setId === 'minimal-warmth'
-    ? text.replaceAll(ILLUSTRATOR_MARKER, '')
-    : text;
-}
-
 // Keep the source archive out of public/ so only the individual files ship in the PWA.
 const DEFAULT_BUNDLE = new URL('./piece-assets.json.gz', import.meta.url);
 const BUNDLE_SHA256 =
-  'de8895eca966fae759441d69cfe1e91a199a101643a81cdd9c71332fced85520';
+  '7b0b3ae861822a48fe2c2873370bf851f772582906792934a9047268bd079e5c';
 
 async function readAssets(bundle) {
   const packed = await readFile(bundle).catch((cause) => {
@@ -86,7 +76,7 @@ async function readAssets(bundle) {
     for (const code of PIECE_CODES) {
       const path = `pieces/${id}/${code}.svg`;
       const draw = localDrawings.get(id);
-      const svg = draw ? draw(code) : normalizeArtwork(data.files[path] ?? '', id);
+      const svg = draw ? draw(code) : (data.files[path] ?? '');
       if (!validSvg(svg))
         throw new Error('Missing or invalid artwork: ' + path);
       assets.set(path, svg);
