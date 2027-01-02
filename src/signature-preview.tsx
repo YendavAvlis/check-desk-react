@@ -1,0 +1,65 @@
+import React, { useEffect, useState } from 'react';
+import { Chess } from 'chess.js';
+import { Play, Swords } from 'lucide-react';
+import { BoardSurface, PieceArt } from './board-art';
+import { signatures, samplePosition } from './signature.mjs';
+
+export function SignaturePreview({ pieceSet }: { pieceSet: string }) {
+  const [sample, select] = useState(signatures[0]);
+  const [request, setRequest] = useState<{ action: 'move' | 'take'; id: number } | null>(null);
+  const [played, setPlayed] = useState(false);
+  useEffect(() => {
+    if (!request) return;
+    const timer = window.setTimeout(() => setPlayed(true), 150);
+    return () => clearTimeout(timer);
+  }, [request]);
+  const game = samplePosition(Chess, sample);
+  const last = played && request ? game.move({ from: 'd4', to: sample[request.action] }) : null;
+  function play(action: 'move' | 'take') {
+    setPlayed(false);
+    setRequest((prev) => ({ action, id: (prev?.id ?? 0) + 1 }));
+  }
+  return (
+    <section className="signature-preview" aria-label="Signature preview">
+      <BoardSurface
+        chess={game}
+        key={sample.type + (request?.id ?? 0)}
+        label="Signature preview board"
+        lastMove={last ? [last.from, last.to] : []}
+      />
+      <div className="stack">
+        <div className="eyebrow">Preview by piece</div>
+        <div role="group" aria-label="Preview piece" className="signature-pieces">
+          {signatures.map((piece) => (
+            <button
+              key={piece.type}
+              type="button"
+              aria-pressed={piece === sample}
+              onClick={() => {
+                select(piece);
+                setRequest(null);
+                setPlayed(false);
+              }}
+            >
+              <PieceArt code={'w' + piece.type} set={pieceSet} />
+              {piece.name}
+            </button>
+          ))}
+        </div>
+        <small aria-live="polite">
+          {sample.detail} {last?.san}
+        </small>
+        <div className="signature-actions">
+          <button type="button" onClick={() => play('move')}>
+            <Play size={15} aria-hidden="true" />
+            Move
+          </button>
+          <button type="button" className="primary" onClick={() => play('take')}>
+            <Swords size={15} aria-hidden="true" />
+            Capture
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}

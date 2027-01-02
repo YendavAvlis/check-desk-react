@@ -19,12 +19,14 @@ import {
   Orbit,
   Rabbit,
   Eclipse,
+  Fingerprint,
   Check,
   Pause,
 } from 'lucide-react';
 import { Segmented } from './controls';
 import { motionStyles, motionStrengths, motionSpeeds, motionStyle } from './motion-style.mjs';
 import { BoardSurface } from './board-art';
+import { SignaturePreview } from './signature-preview';
 
 // Faceted knight and perspective board. All colors come from the active palette.
 export function KnightArt() {
@@ -188,11 +190,12 @@ export function MotionSettings({ prefs, set }: { prefs: any; set: (key: string, 
       <h3>Board animations</h3>
       <div className="motion-presets" role="group" aria-label="Move style">
         {motionStyles.map((style, index) => {
-          const Icon = [Zap, Waves, Orbit, Sparkles, Rabbit, Eclipse][index];
+          const Icon = [Zap, Waves, Orbit, Sparkles, Rabbit, Eclipse, Fingerprint][index];
           const active = style.value === prefs.moveStyle;
           return (
             <button
               key={style.value}
+              className={style.value === 'signature' ? 'signature-choice' : undefined}
               type="button"
               aria-label={style.label}
               aria-pressed={active}
@@ -234,7 +237,7 @@ export function MotionSettings({ prefs, set }: { prefs: any; set: (key: string, 
           Your device’s reduced motion setting turns off board animations.
         </small>
       )}
-      <MotionPreview />
+      {prefs.moveStyle === 'signature' ? <SignaturePreview pieceSet={prefs.pieceSet} /> : <MotionPreview />}
     </section>
   );
 }

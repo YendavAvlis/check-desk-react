@@ -1,3 +1,7 @@
+# Chess Desk v7.15 · Signature
+
+In **Workspace → Settings & backups → Board animations**, choose **Signature**. Select a piece in the preview, then use **Move** or **Capture**. The preview uses isolated positions and leaves your training history alone. All six pieces have individual movement and capture effects in both colors. Castling uses both the king and rook effects. Promotion starts with the pawn. Dragged pieces settle directly at release. Speed, intensity, sound and reduced motion follow existing preferences. Dash + Impact remains the default.
+
 # Chess Desk v7.14 · Vault and Rift
 
 Go to **Workspace → Settings & backups → Board animations** and select **Vault** for an arcing leap and a landing shockwave, or **Rift** for paired portals and a collapsing capture. Open **Preview moves and captures** and tap **Play demo**. Smooth speed makes the details easiest to see. Existing selections, sounds and speed carry over. Instant and reduced motion skip the effects.

@@ -5,6 +5,8 @@ import { unlockAudio, playBoardSound } from './board-sound';
 import { soundForStep } from './board-audio.mjs';
 import { motionPlan, cell } from './motion-plan.mjs';
 import { motionStyle, trailGeometry, vaultFrames, riftFrames } from './motion-style.mjs';
+import { signatureFlight, signatureLanding } from './signature-effects';
+import { captureFrames } from './signature.mjs';
 import './move-effects.css';
 
 type Drop = { from: string; to: string; x: number; y: number; at: number };
@@ -72,6 +74,7 @@ function runMotion(root: HTMLElement, steps: Plan, black: boolean, prefs: Prefs,
       const { style, glide, echo, travel, hit, curve, factor, power, sparks } = motionStyle(prefs, step.back);
       const vault = style === 'vault',
         rift = style === 'rift';
+      const signature = style === 'signature' ? { place, animate, travel, hit, power, factor } : null;
       const contact = released ? 0 : hit;
       const opacity = Math.min(1, power * 0.8);
       const target = step.paths[0][1];
@@ -99,6 +102,12 @@ function runMotion(root: HTMLElement, steps: Plan, black: boolean, prefs: Prefs,
             0,
             'ease',
           );
+        } else if (signature) {
+          const from = step.paths[0][0];
+          const [a, b] = cell(from, black),
+            [u, v] = cell(target, black);
+          const type = before.get(from as Square)!.type;
+          animate(victim, captureFrames(type, a - u, b - v, power), 148 * factor, contact, 'ease-out');
         } else if (rift || vault) {
           const [sx, sy] = cell(step.paths[0][0], black);
           const [tx, ty] = cell(target, black);
@@ -203,7 +212,7 @@ function runMotion(root: HTMLElement, steps: Plan, black: boolean, prefs: Prefs,
           Math.max(0, contact - 60 * factor),
           'ease-in',
         );
-      } else if (!rift && !step.back && !glide) {
+      } else if (!signature && !rift && !step.back && !glide) {
         const ring = place(impact, step.taken ? 'motion-ripple' : 'motion-arrival');
         animate(
           ring,
@@ -270,8 +279,24 @@ function runMotion(root: HTMLElement, steps: Plan, black: boolean, prefs: Prefs,
         const fly = place(to, 'motion-flight', before, from);
         pieces.push(fly);
         fly.style.zIndex = String(5 - i);
-        const knight = before.get(from as Square)?.type === 'n';
-        if (vault && !dragged) {
+        const type = before.get(from as Square)!.type;
+        const knight = type === 'n';
+        if (signature) {
+          // En passant lands on a different square from the captured pawn.
+          signatureLanding(
+            signature,
+            type,
+            step.taken || to,
+            dragged ? 0 : hit,
+            !!step.taken,
+            Math.atan2(v - y, u - x),
+          );
+          if (step.taken && step.taken !== to)
+            signatureLanding(signature, type, to, contact, false, Math.atan2(v - y, u - x));
+        }
+        if (signature && !dragged) {
+          flights.push(signatureFlight(signature, fly, type, from, to, dx, dy, u, v));
+        } else if (vault && !dragged) {
           const { ground, lift } = vaultFrames(dx, dy, v, knight, power, hit / travel);
           flights.push(animate(fly, ground, duration));
           animate(fly.querySelector('img')!, lift, duration);
@@ -353,7 +378,7 @@ function runMotion(root: HTMLElement, steps: Plan, black: boolean, prefs: Prefs,
         }
 
         // A drag already followed the pointer. Settle from release without replaying a dash.
-        if (!dragged && !glide && !vault && !rift) {
+        if (!dragged && !glide && !vault && !rift && !signature) {
           const { angle, span } = trailGeometry(-dx, -dy);
           const tail = document.createElement('span');
           tail.className = 'motion-tail';
@@ -391,7 +416,7 @@ function runMotion(root: HTMLElement, steps: Plan, black: boolean, prefs: Prefs,
           const promoted = place(to, 'motion-promote', after);
           pieces.push(promoted);
           // Fade the image independently of the Rift traveler's opacity.
-          const morph = (vault || rift) && !dragged ? 0.82 : 0.68;
+          const morph = (vault || rift || signature) && !dragged ? 0.82 : 0.68;
           animate(
             fly.querySelector('img')!,
             [{ opacity: 1 }, { opacity: 1, offset: morph }, { opacity: 0 }],

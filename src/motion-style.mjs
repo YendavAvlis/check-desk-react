@@ -6,6 +6,11 @@ export const motionStyles = [
   { value: 'impact', label: 'Impact', description: 'Two afterimages and a burst on capture.' },
   { value: 'vault', label: 'Vault', description: 'Leap above the board and land with a shockwave.' },
   { value: 'rift', label: 'Rift', description: 'Cross through portals that pull captures inward.' },
+  {
+    value: 'signature',
+    label: 'Signature',
+    description: 'Each piece has its own movement and capture effect.',
+  },
 ];
 export const motionStrengths = [
   { value: 'subtle', label: 'Subtle', power: 0.58, sparks: 7 },
@@ -26,9 +31,9 @@ export function motionStyle(prefs, back = false) {
   const { factor } = motionSpeeds.find((s) => s.value === prefs.animationMs) ?? motionSpeeds[2];
   const glide = style === 'glide',
     echo = style === 'impact';
-  const base = { glide: 310, impact: 265, vault: 340, rift: 300 };
+  const base = { glide: 310, impact: 265, vault: 340, rift: 300, signature: 360 };
   const travel = Math.round((back ? 215 : (base[style] ?? 215)) * factor);
-  const contact = { glide: 0.82, impact: 0.82, vault: 0.76, rift: 0.62 };
+  const contact = { glide: 0.82, impact: 0.82, vault: 0.76, rift: 0.62, signature: 0.76 };
   const hit = Math.round(travel * (contact[style] ?? 0.72));
   const curve = glide ? 'ease-in-out' : echo ? 'cubic-bezier(.55,-.09,.2,1.04)' : 'cubic-bezier(.38,0,.16,1)';
   return {

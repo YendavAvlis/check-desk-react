@@ -22,7 +22,7 @@ test('legacy board settings pick Dash + Impact while preserving speed, sound, pi
   );
 });
 
-test('all six motion presets retain travel and contact timing', () => {
+test('all seven motion presets retain travel and contact timing', () => {
   for (const [moveStyle, ms, hit, particles, echo] of [
     ['hybrid', 215, 155, true, false],
     ['dash', 215, 155, false, false],
@@ -30,6 +30,7 @@ test('all six motion presets retain travel and contact timing', () => {
     ['impact', 265, 217, true, true],
     ['vault', 340, 258, false, false],
     ['rift', 300, 186, false, false],
+    ['signature', 360, 274, false, false],
   ])
     for (const [moveStrength, power, sparks] of [
       ['subtle', 0.58, 7],
