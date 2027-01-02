@@ -1,13 +1,12 @@
-// Each preset shares Classic's sound clock. One sample drives both the piece
-// transform and the stroke drawn behind it, even on a flipped board.
+// A single path drives the piece and its trail in displayed board coordinates.
 export const variantDetails = {
-  tempest: {
-    p: 'A charged launch and a fork of lightning.',
-    n: 'A sharp turn traces an electric L.',
-    b: 'A diagonal bolt pierces the target.',
-    r: 'A double surge ends in a wall of sparks.',
-    q: 'A cyclone ends in an electric starburst.',
-    k: 'A thunderous drop raises a hexagonal shield.',
+  ninja: {
+    p: 'A low, quick step with a soft stop.',
+    n: 'A curved dash that hooks into the landing.',
+    b: 'A single, precise diagonal draw cut.',
+    r: 'A straight dash with a clean stop.',
+    q: 'A flowing sidestep into a sweeping cut.',
+    k: 'A short, poised step with a subtle lift.',
   },
   ink: {
     p: 'Two quick hops leave a trail of ink drops.',
@@ -41,48 +40,44 @@ export function variantPath(variant, type, dx, dy, col, row, power, capture = fa
       angle = 0,
       sx = 1,
       sy = 1;
-    if (variant === 'tempest') {
+    if (variant === 'ninja') {
+      // Transfer weight first, then cover most of the distance in the middle
+      // of the move. Ease the last few pixels into the contact cue.
+      const dash = ease(t, 0.14, 0.94);
+      u = 0.92 * dash + 0.08 * ease(t);
+      const sweep = wave(u) * force;
       switch (type) {
         case 'p':
-          u = ease(t, 0.29, 0.95) * 0.93 + 0.07 * t - (0.12 * wind) / length;
-          sy += 0.25 * mid - 0.46 * wind;
-          sx += 0.19 * wind - 0.12 * mid;
-          angle = dir * (12 * mid - 20 * wind);
+          u = 0.88 * ease(t, 0.1, 0.86) + 0.12 * t;
+          lift = 0.055 * sweep;
+          sy -= 0.055 * wind;
+          angle = dir * 5 * sweep;
           break;
-        case 'n': {
-          // Race along the long leg before snapping onto the short leg.
-          const long = ease(t, 0.06, 0.62),
-            short = ease(t, 0.52, 1);
-          const x = dx * (Math.abs(dx) > 1 ? long : short),
-            y = dy * (Math.abs(dy) > 1 ? long : short);
-          u = (dx * x + dy * y) / (length * length);
-          bend = (dy * x - dx * y) / length;
-          lift = 0.21 * mid;
-          angle = dir * (long - short) * 21 * force;
-          sx = sy = 1 + 0.15 * mid;
+        case 'n':
+          bend = Math.sign(dx * dy) * (Math.abs(dx) > 1 ? 1 : -1) * 0.45 * sweep;
+          lift = 0.17 * sweep;
+          angle = dir * 11 * wave(2 * u) * force;
+          sx = sy = 1 + 0.055 * sweep;
           break;
-        }
         case 'b':
-          u = ease(t, 0.28, 0.84) * 0.8 + 0.2 * t * t - (0.16 * wind) / length;
-          angle = dir * (26 * mid - 28 * wind);
-          sx -= 0.24 * mid;
-          sy += 0.21 * mid;
+          u = 0.9 * ease(t, 0.21, 0.9) + 0.1 * t - (0.045 * wind) / length;
+          angle = dir * (10 * sweep - 3 * wind);
+          sx -= 0.06 * sweep;
           break;
         case 'r':
-          u = 0.37 * ease(t, 0.09, 0.42) + 0.63 * ease(t, 0.52, 1);
-          sx += 0.12 * mid;
-          sy -= 0.15 * force * wave(2 * t) ** 2;
+          u = 0.8 * ease(t, 0.11, 0.96) + 0.2 * t;
+          sx += 0.045 * sweep;
+          sy -= 0.04 * sweep;
           break;
         case 'q':
-          bend = 0.42 * mid * Math.sin(4 * Math.PI * t);
-          lift = 0.32 * mid * Math.cos(4 * Math.PI * t);
-          angle = 19 * mid * Math.sin(4 * Math.PI * t);
-          sx = sy = 1 + 0.15 * mid;
+          bend = 0.18 * wave(2 * u) * sweep;
+          angle = -dir * 7 * wave(2 * u) * force;
+          lift = 0.07 * sweep;
           break;
         case 'k':
-          u = ease(t, 0.2, 0.93);
-          lift = 0.54 * force * wave(t * t) * (0.65 + 0.35 * t);
-          sx = sy = 1 + 0.23 * mid - 0.18 * wind;
+          u = ease(t, 0.04, 1);
+          lift = 0.11 * mid;
+          sx = sy = 1 + 0.035 * mid;
           break;
       }
     } else {
@@ -139,9 +134,8 @@ export function variantPath(variant, type, dx, dy, col, row, power, capture = fa
   return points;
 }
 
-// Tempest fractures the original art into three strips. Ink sweeps the
-// silhouette into the brush mark. Neither touches the real board image.
-export function victimFrames(variant, type, dx, dy, power, strip = 0) {
+// Captures act only on the temporary copy of the opponent's piece.
+export function victimFrames(variant, type, dx, dy, power) {
   const length = Math.hypot(dx, dy);
   const move = (forward, across) =>
     'translate3d(' +
@@ -149,15 +143,13 @@ export function victimFrames(variant, type, dx, dy, power, strip = 0) {
     '%,' +
     (100 * power * (-dy * forward - dx * across)) / length +
     '%,0)';
-  if (variant === 'tempest') {
-    const distance = { p: 0.58, n: 0.78, b: 0.92, r: 1.12, q: 0.73, k: 0.49 }[type];
-    const spin = { p: 24, n: 64, b: 18, r: 39, q: 123, k: 12 }[type];
-    const side = strip * (type === 'q' ? 0.87 : 0.67);
-    const end = move(distance * (1 - 0.52 * Math.abs(strip)), side);
+  if (variant === 'ninja') {
+    const slip = { p: 0.16, n: 0.26, b: 0.22, r: 0.32, q: 0.24, k: 0.12 }[type];
+    const side = { p: 0.05, n: -0.17, b: 0.15, r: 0, q: -0.12, k: 0.09 }[type];
     return [
-      { opacity: 1, transform: 'none', easing: 'cubic-bezier(.16,.6,.4,1)' },
-      { offset: 0.23, opacity: 0.94 },
-      { opacity: 0, transform: end + ' rotate(' + (strip || 1) * spin + 'deg) scale(.48)' },
+      { opacity: 1, transform: 'none', easing: 'ease-out' },
+      { opacity: 0.55, offset: 0.36, transform: move(slip, side) + ' scale(.91)' },
+      { opacity: 0, transform: move(slip * 1.35, side * 1.32) + ' scale(.72)' },
     ];
   }
   const turn = { p: 18, n: -70, b: 33, r: 0, q: 140, k: -18 }[type];
@@ -177,4 +169,24 @@ export function victimFrames(variant, type, dx, dy, power, strip = 0) {
       filter: 'brightness(.18)',
     },
   ];
+}
+
+// Follow the most recent segment of the dash. Keep the shadow close on long
+// slides and unwrap the angle to avoid a full spin when crossing ±π.
+export function ninjaTrail(path, dx, dy, power, taking) {
+  let angle = Math.atan2(-dy, -dx);
+  return path.map(({ x, y, t }, i) => {
+    const past = path[Math.max(0, i - 7)];
+    const vx = x - past.x,
+      vy = y - past.y;
+    const span = Math.hypot(vx, vy);
+    if (span > 0.04 && vx * dx + vy * dy < 0) {
+      const delta = Math.atan2(vy, vx) - angle;
+      angle += Math.atan2(Math.sin(delta), Math.cos(delta));
+    }
+    const lag = span ? Math.min(0.86, 0.62 / span) : 0;
+    const length = Math.min(1.4, 0.23 + span * 1.45);
+    const opacity = Math.min(0.92, (taking ? 0.88 : 0.72) * power) * Math.min(1, span * 3.6) * wave(t);
+    return { t, x: x - vx * lag, y: y - vy * lag, angle, length, opacity: t === 1 ? 0 : opacity };
+  });
 }

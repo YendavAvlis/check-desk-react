@@ -42,63 +42,29 @@
   stroke-linecap: round;
   filter: drop-shadow(0 1px 1px #050622a3);
 }
-.sig-variant-tempest {
-  --bolt: color-mix(in srgb, #1e78ff 74%, var(--beam));
-  --spark: #8cfeff;
+.sig-shadow.sig-variant-ninja {
+  z-index: 1;
 }
-.sig-variant-tempest.sig-p {
-  --bolt: #036abb;
-  --spark: #bdff57;
+.piece-shadows .sig-shadow.sig-variant-ninja img {
+  filter: brightness(0.3) saturate(0.4);
 }
-.sig-variant-tempest.sig-b {
-  --bolt: #3f42fc;
-  --spark: #82ffff;
+.sig-seal.sig-variant-ninja {
+  z-index: 6;
 }
-.sig-variant-tempest.sig-r {
-  --bolt: #cb3324;
-  --spark: #ffeb65;
+.sig-variant-ninja svg {
+  filter: drop-shadow(0 1px 1px #080d2455);
 }
-.sig-variant-tempest.sig-q {
-  --bolt: #6819e4;
-  --spark: #fba1ff;
+.sig-variant-ninja .silk {
+  fill: color-mix(in srgb, #121c30 88%, var(--beam));
 }
-.sig-variant-tempest.sig-k {
-  --bolt: #c86000;
-  --spark: #fffb8c;
+.sig-variant-ninja .selvedge,
+.sig-variant-ninja .edge {
+  fill: color-mix(in srgb, #faffff 85%, var(--beam));
 }
-.sig-variant-tempest .charge {
-  stroke: var(--bolt);
-  opacity: 0.46;
-}
-.sig-variant-tempest .electric {
-  stroke: var(--bolt);
-}
-.sig-variant-tempest .branch {
-  stroke: var(--spark);
-}
-.sig-variant-tempest .core {
-  stroke: white;
-}
-.sig-variant-tempest .crest,
-.sig-variant-tempest .emblem {
-  fill: var(--spark);
-  stroke: var(--bolt);
-  stroke-width: 7;
-  paint-order: stroke fill;
-  fill-rule: evenodd;
-  stroke-linejoin: miter;
-}
-.sig-variant-tempest .emblem {
-  stroke-width: 5;
-}
-.sig-variant-tempest.sig-q .emblem {
-  fill-opacity: 0.58;
-  stroke-width: 8;
-}
-.sig-variant-tempest.sig-k .emblem {
-  stroke: white;
-  stroke-width: 2;
-  filter: drop-shadow(0 1px 2px #ce6b09);
+.sig-variant-ninja .blade {
+  fill: #253049;
+  stroke: #dce9ef;
+  stroke-width: 1;
 }
 .sig-variant-ink {
   --red: #e12c21;
@@ -141,10 +107,6 @@
   content: '';
   position: absolute;
   inset: 43% 31%;
-}
-.sig-spray.sig-variant-tempest::before {
-  background: linear-gradient(90deg, var(--bolt), white 50%, var(--spark));
-  clip-path: polygon(0 24%, 58% 0, 43% 39%, 100% 27%, 33% 100%, 40% 66%);
 }
 .sig-spray.sig-variant-ink::before {
   inset: 40% 37%;

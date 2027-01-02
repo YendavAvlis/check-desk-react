@@ -91,7 +91,16 @@ function runMotion(
         rift = style === 'rift';
       const signature =
         style === 'signature'
-          ? { place, animate, travel, hit, power, factor, variant: prefs.signatureVariant }
+          ? {
+              place,
+              animate,
+              travel,
+              hit,
+              power,
+              factor,
+              variant: prefs.signatureVariant,
+              shadows: prefs.shadows,
+            }
           : null;
       const contact = released ? 0 : hit;
       const opacity = Math.min(1, power * 0.8);

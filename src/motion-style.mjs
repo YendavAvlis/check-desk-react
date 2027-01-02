@@ -9,12 +9,12 @@ export const motionStyles = [
   {
     value: 'signature',
     label: 'Signature',
-    description: 'Six distinct moves and captures in Classic, Tempest or Ink.',
+    description: 'Six distinct moves and captures in Classic, Ninja or Ink.',
   },
 ];
 export const signatureVariants = [
   { value: 'classic', label: 'Classic', icon: 'fingerprint' },
-  { value: 'tempest', label: 'Tempest', icon: 'swing' },
+  { value: 'ninja', label: 'Ninja', icon: 'sword' },
   { value: 'ink', label: 'Ink', icon: 'brush' },
 ];
 export const motionStrengths = [
@@ -36,9 +36,10 @@ export function motionStyle(prefs, back = false) {
   const { factor } = motionSpeeds.find((s) => s.value === prefs.animationMs) ?? motionSpeeds[2];
   const glide = style === 'glide',
     echo = style === 'impact';
-  const base = { glide: 310, impact: 265, vault: 340, rift: 300, signature: 360 };
+  const ninja = prefs.signatureVariant === 'ninja';
+  const base = { glide: 310, impact: 265, vault: 340, rift: 300, signature: ninja ? 280 : 360 };
   const travel = Math.round((back ? 215 : (base[style] ?? 215)) * factor);
-  const contact = { glide: 0.82, impact: 0.82, vault: 0.76, rift: 0.62, signature: 0.76 };
+  const contact = { glide: 0.82, impact: 0.82, vault: 0.76, rift: 0.62, signature: ninja ? 0.8 : 0.76 };
   const hit = Math.round(travel * (contact[style] ?? 0.72));
   const curve = glide ? 'ease-in-out' : echo ? 'cubic-bezier(.55,-.09,.2,1.04)' : 'cubic-bezier(.38,0,.16,1)';
   return {

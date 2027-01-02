@@ -2,6 +2,7 @@ import { signaturePath, signatureFrames, captureFrames } from './signature.mjs';
 
 export type Stage = {
   variant: string;
+  shadows: boolean;
   place: (square: string, cls: string) => HTMLElement;
   animate: (el: Element, frames: Keyframe[], duration: number, delay?: number, easing?: string) => Animation;
   travel: number;

@@ -109,7 +109,10 @@ def check(page, context, url):
         return panel.get_by_role('radio', name=name, exact=True)
 
     expect(option('Classic')).to_be_checked()
-    for variant in ('Tempest', 'Ink'):
+    expect(option('Tempest')).to_have_count(0)
+    for variant in ('Ninja', 'Ink'):
+        ninja = variant == 'Ninja'
+        travel, hit = (280, 224) if ninja else (360, 274)
         panel.get_by_text(variant, exact=True).tap()
         expect(option(variant)).to_be_checked()
         suffix = ' sig-variant-'+variant.lower()
@@ -120,27 +123,35 @@ def check(page, context, url):
                 expect(panel.locator('[data-square="'+target+'"]')).to_have_attribute('data-piece','w'+role)
                 events = finished()
                 taking = action == 'Capture'
-                assert ['motion-actor motion-flight',0,360] in events, events
-                assert ['motion-actor sig-crest sig-'+role+suffix,0,274] in events
-                assert ['motion-actor sig-seal sig-'+role+suffix,274,288 if taking else 206] in events
-                assert any(e[0] == ('electric' if variant=='Tempest' else 'carbon') for e in events)
-                assert any('sig-spray' in e[0] for e in events) == taking
-                assert sum('sig-fragment' in e[0] and e[1]==274 for e in events)==(2 if taking and variant=='Tempest' else 0)
-                assert any('motion-taken' in e[0] and e[1]==274 for e in events) == taking
+                assert ['motion-actor motion-flight',0,travel] in events, events
+                assert any('motion-taken' in e[0] and e[1]==hit for e in events) == taking
+                if ninja:
+                    assert ['motion-actor sig-trace sig-'+role+suffix,0,hit] in events
+                    assert ['motion-actor sig-shadow sig-'+role+suffix,0,hit] in events
+                    assert not any('sig-spray' in e[0] or 'sig-fragment' in e[0] for e in events)
+                    assert any('sig-seal' in e[0] for e in events) == taking
+                    if taking:
+                        assert ['motion-actor sig-seal sig-'+role+suffix,hit,158] in events
+                        assert ['motion-actor motion-taken',hit,138] in events
+                else:
+                    assert ['motion-actor sig-crest sig-'+role+suffix,0,hit] in events
+                    assert ['motion-actor sig-seal sig-'+role+suffix,hit,288 if taking else 206] in events
+                    assert any(e[0]=='carbon' for e in events)
+                    assert any('sig-spray' in e[0] for e in events) == taking
             print('PASS',variant,name,'move and capture')
         button('Half speed').tap()
         button('Capture').tap()
         page.wait_for_selector('.sig-seal'+'.sig-variant-'+variant.lower(),state='attached')
         events=finished()
-        assert ['motion-actor sig-seal sig-k'+suffix,548,576] in events
+        assert ['motion-actor sig-seal sig-k'+suffix,2*hit,316 if ninja else 576] in events
         page.reload()
         settings()
         expect(option(variant)).to_be_checked()
         expect(button('Half speed')).to_have_attribute('aria-pressed','false')
     option('Ink').press('ArrowLeft')
-    expect(option('Tempest')).to_be_checked()
+    expect(option('Ninja')).to_be_checked()
     button('Capture').tap()
-    page.wait_for_selector('.sig-fragment',state='attached')
+    page.wait_for_selector('.sig-trace.sig-variant-ninja',state='attached')
     panel.get_by_text('Ink',exact=True).tap()
     assert not panel.locator('.motion-plane,[data-masked]').count()
     expect(panel.locator('[data-square="d4"]')).to_have_attribute('data-piece','wp')

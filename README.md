@@ -1,3 +1,11 @@
+# Chess Desk v7.18 · Ninja
+
+Open **Workspace → Settings & backups → Board animations → Signature** and select **Ninja**. Choose a piece and compare **Move** with **Capture**. Half speed only slows the preview.
+
+Ninja gives each piece a short dash with a tapered silver trail. A capture adds a single curved cut. Select **Subtle** intensity or switch off piece shadows to hide the afterimage. At Balanced speed the dash lasts 280 ms and contact falls at 224 ms.
+
+Ninja replaces Tempest. Existing Tempest selections switch to Ninja, while Ink, Classic and other saved choices stay as they were.
+
 # Chess Desk v7.17 · Tempest and Ink
 
 In **Workspace → Settings & backups → Board animations**, choose **Signature**. Select a variant, choose any piece and try **Move** or **Capture**. **Half speed** slows only the preview. Use the arrow keys to switch variants when the selector has focus.

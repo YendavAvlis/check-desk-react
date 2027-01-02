@@ -29,14 +29,13 @@ export const BOARD_DEFAULTS = {
 };
 export function normalizeBoardPrefs(x) {
   const d = BOARD_DEFAULTS;
+  const variant = x?.signatureVariant === 'tempest' ? 'ninja' : x?.signatureVariant;
   return {
     pieceSet: PIECE_SETS.includes(x?.pieceSet) ? x.pieceSet : d.pieceSet,
     board: x?.board === 'classic' ? 'walnut' : BOARD_THEMES.some(([k]) => k === x?.board) ? x.board : d.board,
     animationMs: motionSpeeds.some((s) => s.value === x?.animationMs) ? x.animationMs : d.animationMs,
     moveStyle: motionStyles.some((s) => s.value === x?.moveStyle) ? x.moveStyle : d.moveStyle,
-    signatureVariant: signatureVariants.some((s) => s.value === x?.signatureVariant)
-      ? x.signatureVariant
-      : d.signatureVariant,
+    signatureVariant: signatureVariants.some((s) => s.value === variant) ? variant : d.signatureVariant,
     moveStrength: motionStrengths.some((s) => s.value === x?.moveStrength) ? x.moveStrength : d.moveStrength,
     soundSet: soundSetFor(x?.soundSet).value,
     sounds: typeof x?.sounds === 'boolean' ? x.sounds : d.sounds,
