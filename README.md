@@ -1,3 +1,15 @@
+# Chess Desk v7.17 · Tempest and Ink
+
+In **Workspace → Settings & backups → Board animations**, choose **Signature**. Select a variant, choose any piece and try **Move** or **Capture**. **Half speed** slows only the preview. Use the arrow keys to switch variants when the selector has focus.
+
+- **Classic** keeps the original v7.16 animations and is selected for existing Signature users.
+- **Tempest** traces lightning along each piece’s path. The knight turns sharply, the rook charges twice and captured pieces fly apart.
+- **Ink** draws a brushstroke behind each piece. Look for the knight’s crescent, the rook’s stamp and the queen’s five petals.
+
+Chess Desk remembers your variant when you change styles or reopen the app. Your current style, speed, intensity and sound stay in place. All three variants run offline. Instant and reduced motion skip the effects.
+
+Run `npm test`, `npx tsc --noEmit` and `npm run build`. With Playwright and Chromium installed, `python3 scripts/check-signature.py` exercises all 36 previews and offline behavior.
+
 # Chess Desk v7.16 · Signature moves and captures
 
 Under **Workspace → Settings & backups → Board animations**, select **Signature**. Pick a piece, then try **Move** and **Capture**. Turn on **Half speed** to inspect the next preview. This switch only affects the preview and resets when you leave it.

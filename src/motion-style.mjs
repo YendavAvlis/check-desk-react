@@ -9,8 +9,13 @@ export const motionStyles = [
   {
     value: 'signature',
     label: 'Signature',
-    description: 'Each piece has its own movement and capture effect.',
+    description: 'Six distinct moves and captures in Classic, Tempest or Ink.',
   },
+];
+export const signatureVariants = [
+  { value: 'classic', label: 'Classic', icon: 'fingerprint' },
+  { value: 'tempest', label: 'Tempest', icon: 'swing' },
+  { value: 'ink', label: 'Ink', icon: 'brush' },
 ];
 export const motionStrengths = [
   { value: 'subtle', label: 'Subtle', power: 0.58, sparks: 7 },

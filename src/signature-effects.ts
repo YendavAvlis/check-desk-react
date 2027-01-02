@@ -1,6 +1,7 @@
 import { signaturePath, signatureFrames, captureFrames } from './signature.mjs';
 
-type Stage = {
+export type Stage = {
+  variant: string;
   place: (square: string, cls: string) => HTMLElement;
   animate: (el: Element, frames: Keyframe[], duration: number, delay?: number, easing?: string) => Animation;
   travel: number;
@@ -13,7 +14,7 @@ type Path = ReturnType<typeof signaturePath>;
 const ns = 'http://www.w3.org/2000/svg';
 
 // The canvas is centered on the actor. 100 units = one displayed square.
-function canvas(actor: HTMLElement) {
+export function canvas(actor: HTMLElement) {
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '-50 -50 100 100');
   actor.append(svg);
@@ -28,6 +29,29 @@ function canvas(actor: HTMLElement) {
 
 // Stroke progress follows actual distance along the sampled path. A knight can
 // change direction mid-flight and a rook can wind up without the trail leading it.
+export function drawStroke(
+  stage: Stage,
+  draw: ReturnType<typeof canvas>,
+  path: { x: number; y: number; t: number }[],
+  layers: [string, number][],
+) {
+  let distance = 0;
+  const points = path.map(({ x, y, t }, i) => {
+    if (i) distance += Math.hypot(x - path[i - 1].x, y - path[i - 1].y);
+    return { t, distance, coords: (x * 100).toFixed(2) + ' ' + (y * 100).toFixed(2) };
+  });
+  if (!distance) return;
+  const d = 'M' + points.map((p) => p.coords).join('L');
+  const frames = points.map((p) => ({ offset: p.t, strokeDashoffset: String(1 - p.distance / distance) }));
+  for (const [cls, size] of layers) {
+    const line = draw(d, cls);
+    line.setAttribute('stroke-width', String(size));
+    line.setAttribute('pathLength', '1');
+    line.setAttribute('stroke-dasharray', '1 1');
+    stage.animate(line, frames, stage.hit);
+  }
+}
+
 function trail(stage: Stage, to: string, type: string, path: Path, angle: number, capture: boolean) {
   const { place, animate, power, hit, factor } = stage;
   const ink = place(to, 'sig-ink sig-' + type);
@@ -35,32 +59,16 @@ function trail(stage: Stage, to: string, type: string, path: Path, angle: number
   const weight = (0.62 + 0.38 * power) * (capture ? 1.16 : 0.9);
   const tracks = type === 'q' || type === 'r' ? [-1, 1] : [0];
   for (const side of tracks) {
-    let x0 = 0,
-      y0 = 0,
-      distance = 0;
-    const points = path.map(({ x, y, t }, i) => {
-      const offset = side * (type === 'r' ? 26 : 42 * Math.sin(3 * Math.PI * t) * Math.sin(Math.PI * t));
-      const px = 100 * x - Math.sin(angle) * offset,
-        py = 100 * y + Math.cos(angle) * offset;
-      if (i) distance += Math.hypot(px - x0, py - y0);
-      x0 = px;
-      y0 = py;
-      return { t, distance, coords: px.toFixed(2) + ' ' + py.toFixed(2) };
+    const points = path.map(({ x, y, t }) => {
+      const offset = side * (type === 'r' ? 0.26 : 0.42 * Math.sin(3 * Math.PI * t) * Math.sin(Math.PI * t));
+      return { t, x: x - Math.sin(angle) * offset, y: y + Math.cos(angle) * offset };
     });
-    const d = 'M' + points.map((p) => p.coords).join('L');
     const width = (type === 'n' ? 16 : type === 'p' ? 19 : type === 'b' ? 10 : 9) * weight;
-    const frames = points.map((p) => ({ offset: p.t, strokeDashoffset: String(1 - p.distance / distance) }));
-    for (const [cls, size] of [
+    drawStroke(stage, draw, points, [
       ['aura', width * 2.2],
       ['edge', width],
       ['light', width * 0.38],
-    ] as const) {
-      const line = draw(d, cls);
-      line.setAttribute('stroke-width', String(size));
-      line.setAttribute('pathLength', '1');
-      line.setAttribute('stroke-dasharray', '1 1');
-      animate(line, frames, hit);
-    }
+    ]);
   }
   const alpha = Math.min(1, power * (capture ? 1 : 0.83));
   const duration = hit + 132 * factor;
@@ -271,3 +279,9 @@ export function signatureLanding(
     );
   }
 }
+
+export const classicEffects = {
+  flight: signatureFlight,
+  landing: signatureLanding,
+  capture: signatureCapture,
+};

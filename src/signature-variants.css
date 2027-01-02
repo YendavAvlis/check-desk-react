@@ -1,0 +1,158 @@
+.signature-preview .uc-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.signature-preview .uc-face {
+  padding-inline: 4px;
+  font-size: 0.85rem;
+}
+@container (max-width:750px) {
+  .signature-preview .uc-face {
+    flex-direction: column;
+    gap: 3px;
+    padding: 6px 0;
+    font-size: 0.8rem;
+  }
+}
+@container (min-width:390px) and (max-width:620px) {
+  .signature-preview .uc-face {
+    flex-direction: row;
+    gap: 6px;
+  }
+}
+
+.sig-trace,
+.sig-crest {
+  z-index: 1;
+}
+.sig-seal,
+.sig-spray {
+  z-index: 3;
+}
+.sig-trace svg,
+.sig-crest svg,
+.sig-seal svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 1px #050622a3);
+}
+.sig-variant-tempest {
+  --bolt: color-mix(in srgb, #1e78ff 74%, var(--beam));
+  --spark: #8cfeff;
+}
+.sig-variant-tempest.sig-p {
+  --bolt: #036abb;
+  --spark: #bdff57;
+}
+.sig-variant-tempest.sig-b {
+  --bolt: #3f42fc;
+  --spark: #82ffff;
+}
+.sig-variant-tempest.sig-r {
+  --bolt: #cb3324;
+  --spark: #ffeb65;
+}
+.sig-variant-tempest.sig-q {
+  --bolt: #6819e4;
+  --spark: #fba1ff;
+}
+.sig-variant-tempest.sig-k {
+  --bolt: #c86000;
+  --spark: #fffb8c;
+}
+.sig-variant-tempest .charge {
+  stroke: var(--bolt);
+  opacity: 0.46;
+}
+.sig-variant-tempest .electric {
+  stroke: var(--bolt);
+}
+.sig-variant-tempest .branch {
+  stroke: var(--spark);
+}
+.sig-variant-tempest .core {
+  stroke: white;
+}
+.sig-variant-tempest .crest,
+.sig-variant-tempest .emblem {
+  fill: var(--spark);
+  stroke: var(--bolt);
+  stroke-width: 7;
+  paint-order: stroke fill;
+  fill-rule: evenodd;
+  stroke-linejoin: miter;
+}
+.sig-variant-tempest .emblem {
+  stroke-width: 5;
+}
+.sig-variant-tempest.sig-q .emblem {
+  fill-opacity: 0.58;
+  stroke-width: 8;
+}
+.sig-variant-tempest.sig-k .emblem {
+  stroke: white;
+  stroke-width: 2;
+  filter: drop-shadow(0 1px 2px #ce6b09);
+}
+.sig-variant-ink {
+  --red: #e12c21;
+  --carbon: #151021;
+  --paper: #fff1d2;
+}
+.sig-variant-ink .paper {
+  stroke: var(--paper);
+}
+.sig-variant-ink .carbon,
+.sig-variant-ink .bristle {
+  stroke: var(--carbon);
+}
+.sig-variant-ink .bristle {
+  stroke-linecap: butt;
+}
+.sig-variant-ink .vermilion {
+  stroke: var(--red);
+}
+.sig-variant-ink .crest,
+.sig-variant-ink .emblem {
+  fill: var(--carbon);
+  stroke: var(--paper);
+  stroke-width: 3;
+  paint-order: stroke fill;
+  fill-rule: evenodd;
+}
+.sig-variant-ink .emblem {
+  stroke-width: 4;
+}
+.sig-variant-ink.sig-p .emblem,
+.sig-variant-ink.sig-r .emblem,
+.sig-variant-ink.sig-q .emblem {
+  fill: var(--red);
+}
+.sig-variant-ink.sig-q .emblem {
+  stroke-width: 3;
+}
+.sig-spray::before {
+  content: '';
+  position: absolute;
+  inset: 43% 31%;
+}
+.sig-spray.sig-variant-tempest::before {
+  background: linear-gradient(90deg, var(--bolt), white 50%, var(--spark));
+  clip-path: polygon(0 24%, 58% 0, 43% 39%, 100% 27%, 33% 100%, 40% 66%);
+}
+.sig-spray.sig-variant-ink::before {
+  inset: 40% 37%;
+  background: var(--red);
+  border-radius: 82% 46% 56% 52%;
+  box-shadow: 0.25em -0.22em 0 -0.085em var(--carbon);
+}
+.sig-spray.sig-variant-ink:nth-child(even)::before {
+  background: var(--carbon);
+  box-shadow: 0.2em 0.29em 0 -0.07em var(--red);
+}

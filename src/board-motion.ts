@@ -5,7 +5,8 @@ import { unlockAudio, playBoardSound } from './board-sound';
 import { soundForStep } from './board-audio.mjs';
 import { motionPlan, cell } from './motion-plan.mjs';
 import { motionStyle, trailGeometry, vaultFrames, riftFrames } from './motion-style.mjs';
-import { signatureFlight, signatureLanding, signatureCapture } from './signature-effects';
+import { classicEffects } from './signature-effects';
+import { variantEffects } from './signature-variant-effects';
 import './move-effects.css';
 
 type Drop = { from: string; to: string; x: number; y: number; at: number };
@@ -20,6 +21,7 @@ function runMotion(
   drop: Drop | null,
   slowPreview: boolean,
 ) {
+  const effects = prefs.signatureVariant === 'classic' ? classicEffects : variantEffects;
   const squares = new Set<string>(steps.flatMap((s) => [...s.paths.flat(), s.taken].filter(Boolean)));
   const hidden = Array.from(root.querySelectorAll<HTMLElement>('[data-square]')).filter((el) =>
     squares.has(el.dataset.square!),
@@ -87,7 +89,10 @@ function runMotion(
         factor = timing.factor * scale;
       const vault = style === 'vault',
         rift = style === 'rift';
-      const signature = style === 'signature' ? { place, animate, travel, hit, power, factor } : null;
+      const signature =
+        style === 'signature'
+          ? { place, animate, travel, hit, power, factor, variant: prefs.signatureVariant }
+          : null;
       const contact = released ? 0 : hit;
       const opacity = Math.min(1, power * 0.8);
       const target = step.paths[0][1];
@@ -120,7 +125,7 @@ function runMotion(
           const [a, b] = cell(from, black),
             [u, v] = cell(target, black);
           const type = before.get(from as Square)!.type;
-          signatureCapture(signature, victim, type, a - u, b - v, contact);
+          effects.capture(signature, victim, type, a - u, b - v, contact);
         } else if (rift || vault) {
           const [sx, sy] = cell(step.paths[0][0], black);
           const [tx, ty] = cell(target, black);
@@ -296,7 +301,7 @@ function runMotion(
         const knight = type === 'n';
         if (signature) {
           // En passant lands on a different square from the captured pawn.
-          signatureLanding(
+          effects.landing(
             signature,
             type,
             step.taken || to,
@@ -305,10 +310,10 @@ function runMotion(
             Math.atan2(v - y, u - x),
           );
           if (step.taken && step.taken !== to)
-            signatureLanding(signature, type, to, contact, false, Math.atan2(v - y, u - x));
+            effects.landing(signature, type, to, contact, false, Math.atan2(v - y, u - x));
         }
         if (signature && !dragged) {
-          flights.push(signatureFlight(signature, fly, type, to, dx, dy, u, v, !!step.taken));
+          flights.push(effects.flight(signature, fly, type, to, dx, dy, u, v, !!step.taken));
         } else if (vault && !dragged) {
           const { ground, lift } = vaultFrames(dx, dy, v, knight, power, hit / travel);
           flights.push(animate(fly, ground, duration));
@@ -543,6 +548,7 @@ export function useBoardMotion(
     prefs.pieceSet,
     prefs.animationMs,
     prefs.moveStyle,
+    prefs.signatureVariant,
     prefs.moveStrength,
     prefs.sounds,
     prefs.volume,

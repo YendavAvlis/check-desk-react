@@ -237,7 +237,15 @@ export function MotionSettings({ prefs, set }: { prefs: any; set: (key: string, 
           Your device’s reduced motion setting turns off board animations.
         </small>
       )}
-      {prefs.moveStyle === 'signature' ? <SignaturePreview pieceSet={prefs.pieceSet} /> : <MotionPreview />}
+      {prefs.moveStyle === 'signature' ? (
+        <SignaturePreview
+          pieceSet={prefs.pieceSet}
+          variant={prefs.signatureVariant}
+          onVariant={(value) => set('signatureVariant', value)}
+        />
+      ) : (
+        <MotionPreview />
+      )}
     </section>
   );
 }

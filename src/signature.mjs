@@ -143,6 +143,7 @@ export function signaturePath(type, dx, dy, col, row, power, capture = false) {
 }
 
 // Contact stays locked to the sound, including both actors during castling.
+/** @param {{t:number, x:number, y:number, angle:number, sx:number, sy:number}[]} [points] */
 export function signatureFrames(
   type,
   dx,
