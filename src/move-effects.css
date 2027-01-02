@@ -12,7 +12,7 @@
 .motion-presets {
   display: grid;
   gap: 8px;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .motion-presets button {
   display: flex;
@@ -203,4 +203,81 @@
   border: 2px solid #d5313f;
   box-shadow: inset 0 0 18px 5px #ef35358c;
   z-index: 3;
+}
+
+/* Vault keeps the ground cue separate from the lifted artwork. */
+.motion-plane[data-style='vault'] .motion-flight img {
+  filter: none;
+}
+.vault-shadow::before {
+  content: '';
+  position: absolute;
+  inset: 70% 10% 1%;
+  background: radial-gradient(ellipse, #10121ce6, transparent 71%);
+}
+.vault-wave {
+  z-index: 3;
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 4px solid var(--impact);
+  box-shadow:
+    0 0 0 2px #fff9,
+    inset 0 0 10px var(--impact);
+}
+.vault-debris {
+  z-index: 6;
+}
+.vault-debris i {
+  position: absolute;
+  inset: 0;
+}
+.vault-debris i::before {
+  content: '';
+  position: absolute;
+  inset: 43% 46%;
+  background: var(--impact);
+  box-shadow: 0 0 2px #61390c;
+  transform: rotate(30deg);
+}
+.vault-debris i:nth-child(2n)::before {
+  background: #fff6d9;
+}
+.rift-entry,
+.rift-exit,
+.rift-vortex {
+  --edge: color-mix(in srgb, var(--beam), #8555ff);
+  z-index: 3;
+  border-radius: 50%;
+  background: radial-gradient(circle, #100f2da8 20%, var(--edge) 60%, #fff 64%, transparent 68%);
+  box-shadow: 0 0 6px var(--edge);
+}
+.rift-exit {
+  --edge: var(--beam);
+}
+.rift-entry::before,
+.rift-exit::before,
+.rift-vortex::before {
+  position: absolute;
+  content: '';
+  inset: -5%;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-block-color: #fff;
+  transform: rotate(24deg);
+}
+.rift-vortex {
+  z-index: 6;
+  box-shadow: none;
+  background: repeating-conic-gradient(var(--impact) 0 10deg, transparent 11deg 45deg);
+  mask-image: radial-gradient(transparent 40%, #000 44% 63%, transparent 70%);
+}
+.rift-link i {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  height: 6%;
+  border-radius: 50%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #9262ff, white, var(--beam));
+  box-shadow: 0 0 5px var(--beam);
 }

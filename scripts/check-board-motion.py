@@ -16,9 +16,12 @@ def check(page, context, url):
        const original=Element.prototype.animate;
        Element.prototype.animate=function(frames,opts){
          const anim=original.call(this,frames,opts);
+         if (window.freezeMotion && this.closest('.motion-plane')) anim.pause();
+         const part = this.closest('.vault-debris,.rift-link');
          if (this.classList.contains('motion-actor') || this.classList.contains('motion-tail') ||
-             this.closest('.motion-burst') || this.closest('.motion-flight')) {
-           window.tracks.push([this.closest('.motion-burst') ? 'spark' : this.className,this.style.left,this.style.top,
+             this.closest('.motion-burst') || this.closest('.motion-flight') || part) {
+           const name = this.closest('.motion-burst') ? 'spark' : (part || this).className;
+           window.tracks.push([name,this.style.left,this.style.top,
              this.querySelector('img')?.getAttribute('src'),opts.duration,frames[0].transform,opts.delay,frames[1]?.transform]);
          }
          return anim;
@@ -140,7 +143,51 @@ def check(page, context, url):
         assert len(actors(events,'spark'))==sparks
         assert len(actors(events,'motion-echo'))==ghosts*2
         assert not page.locator('.motion-plane,[data-masked]').count()
-    print('PASS  All four presets, strength, capture timing and board cleanup',flush=True)
+    print('PASS  Original four presets, strength, capture timing and board cleanup',flush=True)
+    for style, duration, contact, effects in [
+        ('Vault',340,258,['vault-wave','vault-debris','vault-shadow']),
+        ('Rift',300,186,['rift-entry','rift-link','rift-exit','rift-vortex'])]:
+        button('Reset preview').click()
+        button(style).click()
+        expect(button(style)).to_have_attribute('aria-pressed','true')
+        reset()
+        play('e4')
+        events=tracks()
+        assert not actors(events,'motion-tail')
+        assert not actors(events,'rift-vortex') and not actors(events,'vault-debris')
+        play('d5')
+        tracks()
+        for san in ('exd5','Qxd5'):
+            reset()
+            play(san)
+            events=tracks()
+            assert actors(events,'motion-flight')[0][4]==duration
+            assert actors(events,'motion-taken')[0][6]==contact
+            # Debris is a container for six animated chips, not an animation itself.
+            for effect in effects:
+                assert actors(events,effect), (style,effect,events)
+            if style=='Vault':
+                assert len(actors(events,'vault-debris'))==6
+                assert actors(events,'vault-wave')[0][6]==contact
+        reset()
+        page.emulate_media(reduced_motion='reduce')
+        play('Nc3')
+        assert not tracks()
+        page.emulate_media(reduced_motion='no-preference')
+        speed.select_option('0')
+        play('Qa5')
+        assert not tracks()
+        speed.select_option('150')
+        button('Reset preview').click()
+        page.evaluate('window.freezeMotion=true')
+        play('e4')
+        page.wait_for_selector('.motion-flight')
+        button('Glide').click()
+        page.evaluate('window.freezeMotion=false')
+        tracks()
+        expect(preview.locator('[data-square="e4"]')).to_have_attribute('data-piece','wp')
+        print('PASS ',style,'capture, recapture, instant, reduced motion and interruption',flush=True)
+    button('Reset preview').click()
     button('Impact').click()
     page.reload()
     button('Search workspace').click()

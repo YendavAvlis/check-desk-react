@@ -17,6 +17,8 @@ import {
   Waves,
   Sparkles,
   Orbit,
+  Rabbit,
+  Eclipse,
   Check,
   Pause,
 } from 'lucide-react';
@@ -186,7 +188,7 @@ export function MotionSettings({ prefs, set }: { prefs: any; set: (key: string, 
       <h3>Board animations</h3>
       <div className="motion-presets" role="group" aria-label="Move style">
         {motionStyles.map((style, index) => {
-          const Icon = [Zap, Waves, Orbit, Sparkles][index];
+          const Icon = [Zap, Waves, Orbit, Sparkles, Rabbit, Eclipse][index];
           const active = style.value === prefs.moveStyle;
           return (
             <button

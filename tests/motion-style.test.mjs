@@ -4,7 +4,7 @@ import { Chess } from 'chess.js';
 import { normalizeBoardPrefs, effectiveDuration } from '../src/board-prefs.mjs';
 import { normalizePrefs } from '../src/ux-model.mjs';
 import { cell, motionPlan } from '../src/motion-plan.mjs';
-import { motionStyle, trailGeometry } from '../src/motion-style.mjs';
+import { motionStyle, trailGeometry, vaultFrames, riftFrames } from '../src/motion-style.mjs';
 
 test('legacy board settings pick Dash + Impact while preserving speed, sound, pieces and accessibility', () => {
   const old = { animationMs: 100, pieceSet: 'maestro', board: 'royal', sounds: false, drag: false };
@@ -22,12 +22,14 @@ test('legacy board settings pick Dash + Impact while preserving speed, sound, pi
   );
 });
 
-test('all motion presets match Jobava Studio travel and contact timing', () => {
+test('all six motion presets retain travel and contact timing', () => {
   for (const [moveStyle, ms, hit, particles, echo] of [
     ['hybrid', 215, 155, true, false],
     ['dash', 215, 155, false, false],
     ['glide', 310, 254, false, false],
     ['impact', 265, 217, true, true],
+    ['vault', 340, 258, false, false],
+    ['rift', 300, 186, false, false],
   ])
     for (const [moveStrength, power, sparks] of [
       ['subtle', 0.58, 7],
@@ -83,4 +85,39 @@ test('check and mate use separate pulses and undo remains a quiet glide', () => 
   const check = c.move('Qa5+');
   const [s] = motionPlan(check.before, check.after);
   assert.ok(s.check && !s.mate);
+});
+
+test('Vault arcs follow the ground path, stop at contact and settle exactly on the destination', () => {
+  for (const black of [false, true]) {
+    for (const [from, to] of [
+      ['a1', 'h8'],
+      ['g1', 'f3'],
+      ['h8', 'a8'],
+      ['e4', 'd5'],
+    ]) {
+      const [x, y] = cell(from, black),
+        [u, v] = cell(to, black);
+      const contact = 258 / 340;
+      const { ground, lift } = vaultFrames(x - u, y - v, v, true, 1.32, contact);
+      assert.equal(ground[0].transform, 'translate3d(' + (x - u) * 100 + '%,' + (y - v) * 100 + '%,0)');
+      assert.equal(ground.at(-2).offset, contact);
+      assert.equal(ground.at(-2).transform, 'translate3d(0%,0%,0)');
+      assert.equal(lift.at(-1).transform, 'none');
+      assert.ok(lift[6].transform.startsWith('translateY(-'));
+      assert.ok(lift.every((frame, i) => !i || frame.offset > lift[i - 1].offset));
+    }
+  }
+});
+
+test('Rift switches squares only while invisible and reappears at the sound cue', () => {
+  for (const animationMs of [100, 150, 250]) {
+    const { travel, hit } = motionStyle({ moveStyle: 'rift', animationMs });
+    const frames = riftFrames(7, -7, hit / travel, 1.32);
+    assert.ok(frames[0].transform.startsWith('translate3d(700%,-700%,0)'));
+    assert.equal(frames[2].opacity, 0);
+    assert.equal(frames[3].opacity, 0);
+    assert.equal(frames[3].offset, hit / travel);
+    assert.ok(frames[3].transform.startsWith('translate3d(0%,0%,0)'));
+    assert.equal(frames.at(-1).opacity, 1);
+  }
 });

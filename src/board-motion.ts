@@ -4,7 +4,7 @@ import { normalizeBoardPrefs, effectiveDuration, piecePath } from './board-prefs
 import { unlockAudio, playBoardSound } from './board-sound';
 import { soundForStep } from './board-audio.mjs';
 import { motionPlan, cell } from './motion-plan.mjs';
-import { motionStyle, trailGeometry } from './motion-style.mjs';
+import { motionStyle, trailGeometry, vaultFrames, riftFrames } from './motion-style.mjs';
 import './move-effects.css';
 
 type Drop = { from: string; to: string; x: number; y: number; at: number };
@@ -70,6 +70,8 @@ function runMotion(root: HTMLElement, steps: Plan, black: boolean, prefs: Prefs,
           ? drop
           : null;
       const { style, glide, echo, travel, hit, curve, factor, power, sparks } = motionStyle(prefs, step.back);
+      const vault = style === 'vault',
+        rift = style === 'rift';
       const contact = released ? 0 : hit;
       const opacity = Math.min(1, power * 0.8);
       const target = step.paths[0][1];
@@ -97,6 +99,36 @@ function runMotion(root: HTMLElement, steps: Plan, black: boolean, prefs: Prefs,
             0,
             'ease',
           );
+        } else if (rift || vault) {
+          const [sx, sy] = cell(step.paths[0][0], black);
+          const [tx, ty] = cell(target, black);
+          const side = Math.sign(tx - sx) || (tx > 3 ? -1 : 1);
+          const vanish = rift
+            ? [
+                { opacity: 1, transform: 'scale(1) rotate(0deg)' },
+                { opacity: 0.85, transform: 'scale(.72) rotate(-35deg)', offset: 0.35 },
+                { opacity: 0, transform: 'scale(.03) rotate(-145deg)' },
+              ]
+            : [
+                { opacity: 1, transform: 'none' },
+                {
+                  opacity: 0.85,
+                  offset: 0.38,
+                  transform: 'translate(' + side * 32 * power + '%,-24%) rotate(' + side * 23 + 'deg)',
+                },
+                {
+                  opacity: 0,
+                  transform:
+                    'translate(' +
+                    side * 60 * power +
+                    '%,' +
+                    (ty < sy ? -40 : 26) +
+                    '%) scale(.38) rotate(' +
+                    side * 58 +
+                    'deg)',
+                },
+              ];
+          animate(victim, vanish, (rift ? 115 : 165) * factor, contact, 'ease-out');
         } else {
           animate(
             victim,
@@ -118,7 +150,60 @@ function runMotion(root: HTMLElement, steps: Plan, black: boolean, prefs: Prefs,
         }
       }
 
-      if (!step.back && !glide) {
+      if (vault) {
+        const shock = place(target, 'vault-wave');
+        const extent = (step.taken ? 1.95 : 1.2) * (0.67 + power * 0.33);
+        animate(
+          shock,
+          [
+            { opacity: 0, transform: 'translateY(34%) scale(.28,.09)' },
+            { opacity, offset: 0.15 },
+            { opacity: 0, transform: 'translateY(34%) scale(' + extent + ',' + extent * 0.37 + ')' },
+          ],
+          230 * factor,
+          contact,
+          'ease-out',
+        );
+        if (step.taken) {
+          const debris = place(impact, 'vault-debris');
+          for (const side of [-1, 1])
+            for (let j = 0; j < 3; j++) {
+              const chip = document.createElement('i');
+              debris.append(chip);
+              const x = side * (42 + 12 * j) * power,
+                y = 20 + j * 15;
+              animate(
+                chip,
+                [
+                  { opacity: 0, transform: 'translate(0,26%)' },
+                  { opacity, offset: 0.25 },
+                  {
+                    opacity,
+                    offset: 0.45,
+                    transform: 'translate(' + x * 0.72 + '%,' + -y + '%) rotate(' + side * 50 + 'deg)',
+                  },
+                  { opacity: 0, transform: 'translate(' + x + '%,35%) rotate(' + side * 150 + 'deg)' },
+                ],
+                (195 + 24 * j) * factor,
+                contact,
+                'ease-out',
+              );
+            }
+        }
+      } else if (rift && step.taken) {
+        const vortex = place(impact, 'rift-vortex');
+        animate(
+          vortex,
+          [
+            { opacity: 0, transform: 'rotate(0deg) scale(' + (1 + 0.6 * power) + ')' },
+            { opacity, offset: 0.23 },
+            { opacity: 0, transform: 'rotate(125deg) scale(.08)' },
+          ],
+          210 * factor,
+          Math.max(0, contact - 60 * factor),
+          'ease-in',
+        );
+      } else if (!rift && !step.back && !glide) {
         const ring = place(impact, step.taken ? 'motion-ripple' : 'motion-arrival');
         animate(
           ring,
@@ -185,28 +270,90 @@ function runMotion(root: HTMLElement, steps: Plan, black: boolean, prefs: Prefs,
         const fly = place(to, 'motion-flight', before, from);
         pieces.push(fly);
         fly.style.zIndex = String(5 - i);
-        flights.push(animate(fly, path, duration, 0, curve));
         const knight = before.get(from as Square)?.type === 'n';
-        const lift = knight ? 31 : 2;
-        animate(
-          fly.querySelector('img')!,
-          dragged
-            ? [{ transform: 'scale(1.08)' }, { transform: 'none' }]
-            : [
-                { transform: 'none' },
-                {
-                  transform:
-                    'translateY(-' + lift * power + '%) scale(' + (1 + (knight ? 0.11 : 0.06) * power) + ')',
-                },
-                { transform: 'none' },
+        if (vault && !dragged) {
+          const { ground, lift } = vaultFrames(dx, dy, v, knight, power, hit / travel);
+          flights.push(animate(fly, ground, duration));
+          animate(fly.querySelector('img')!, lift, duration);
+          if (prefs.shadows) {
+            const shadow = place(to, 'vault-shadow');
+            animate(shadow, ground, duration);
+            animate(
+              shadow,
+              [
+                { opacity: 0 },
+                { opacity: 0.53, offset: 0.12 },
+                { opacity: 0.25, offset: 0.4 },
+                { opacity: 0.64, offset: hit / travel },
+                { opacity: 0 },
               ],
-          duration,
-          0,
-          'ease-in-out',
-        );
+              duration,
+            );
+          }
+        } else if (rift && !dragged) {
+          flights.push(animate(fly, riftFrames(dx, dy, hit / travel, power), duration));
+          const link = place(from, 'rift-link');
+          const line = document.createElement('i');
+          link.append(line);
+          link.style.transform = 'rotate(' + Math.atan2(-dy, -dx) + 'rad)';
+          line.style.width = Math.hypot(dx, dy) * 100 + '%';
+          animate(
+            line,
+            [
+              { opacity: 0, transform: 'scaleX(0)' },
+              { opacity, transform: 'scaleX(1)', offset: 0.62 },
+              { opacity: 0, transform: 'translateX(100%) scaleX(0)' },
+            ],
+            duration * 0.63,
+            duration * 0.19,
+            'ease-in-out',
+          );
+        } else {
+          flights.push(animate(fly, path, duration, 0, curve));
+          const lift = knight ? 31 : 2;
+          animate(
+            fly.querySelector('img')!,
+            dragged
+              ? [{ transform: 'scale(1.08)' }, { transform: 'none' }]
+              : [
+                  { transform: 'none' },
+                  {
+                    transform:
+                      'translateY(-' +
+                      lift * power +
+                      '%) scale(' +
+                      (1 + (knight ? 0.11 : 0.06) * power) +
+                      ')',
+                  },
+                  { transform: 'none' },
+                ],
+            duration,
+            0,
+            'ease-in-out',
+          );
+        }
+        if (rift) {
+          const portal = (square: string, exit: boolean) => {
+            const gate = place(square, exit ? 'rift-exit' : 'rift-entry');
+            const size = 0.86 + power * 0.22;
+            animate(
+              gate,
+              [
+                { opacity: 0, transform: 'rotate(0deg) scale(.1)' },
+                { opacity, transform: 'rotate(65deg) scale(' + size + ')', offset: 0.4 },
+                { opacity: 0, transform: 'rotate(170deg) scale(.2)' },
+              ],
+              travel * 0.64,
+              exit ? Math.max(0, (dragged ? 0 : hit) - travel * 0.16) : 0,
+              'ease-out',
+            );
+          };
+          if (!dragged) portal(from, false);
+          portal(to, true);
+        }
 
         // A drag already followed the pointer. Settle from release without replaying a dash.
-        if (!dragged && !glide) {
+        if (!dragged && !glide && !vault && !rift) {
           const { angle, span } = trailGeometry(-dx, -dy);
           const tail = document.createElement('span');
           tail.className = 'motion-tail';
@@ -243,12 +390,18 @@ function runMotion(root: HTMLElement, steps: Plan, black: boolean, prefs: Prefs,
         if (step.promotion && i === 0) {
           const promoted = place(to, 'motion-promote', after);
           pieces.push(promoted);
-          animate(fly, [{ opacity: 1 }, { opacity: 1, offset: 0.68 }, { opacity: 0 }], duration);
+          // Fade the image independently of the Rift traveler's opacity.
+          const morph = (vault || rift) && !dragged ? 0.82 : 0.68;
+          animate(
+            fly.querySelector('img')!,
+            [{ opacity: 1 }, { opacity: 1, offset: morph }, { opacity: 0 }],
+            duration,
+          );
           animate(
             promoted,
             [
               { opacity: 0 },
-              { opacity: 0, transform: 'scale(.78)', offset: 0.65 },
+              { opacity: 0, transform: 'scale(.78)', offset: morph - 0.03 },
               { opacity: 1, transform: 'scale(1)' },
             ],
             duration,
@@ -314,7 +467,10 @@ export function useBoardMotion(fen: string, black: boolean, prefs: Prefs, via = 
       const sounds = plan.map((step) => soundForStep(step, prefs)).filter(Boolean);
       if (sounds[0]) void playBoardSound(sounds[0], prefs.volume, prefs.soundSet);
       if (!sounds[1]) return;
-      const reply = window.setTimeout(() => void playBoardSound(sounds[1], prefs.volume, prefs.soundSet), 155);
+      const reply = window.setTimeout(
+        () => void playBoardSound(sounds[1], prefs.volume, prefs.soundSet),
+        155,
+      );
       return () => window.clearTimeout(reply);
     }
     const stop = runMotion(root, plan, black, prefs, drop);

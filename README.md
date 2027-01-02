@@ -1,3 +1,7 @@
+# Chess Desk v7.14 · Vault and Rift
+
+Go to **Workspace → Settings & backups → Board animations** and select **Vault** for an arcing leap and a landing shockwave, or **Rift** for paired portals and a collapsing capture. Open **Preview moves and captures** and tap **Play demo**. Smooth speed makes the details easiest to see. Existing selections, sounds and speed carry over. Instant and reduced motion skip the effects.
+
 # Chess Desk v7.13 · Three new board sounds
 
 Open **Workspace → Settings & backups → Board sounds**. Choose **Blitz** for fast snaps, **Forge** for metallic strikes or **Thunder** for a bass drop. Compare moves and captures with **Test** or play the six-move demo under **Board animations**. All seven sets work offline. Existing choices carry over and new users start with Wood.
