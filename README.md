@@ -1,4 +1,10 @@
-# Chess Desk v7.21 · Medieval pieces
+# Chess Desk v7.21.1 · Barbarian pieces
+
+Choose **Workspace → Settings & backups → Piece set → Barbarian**. You can also search for **Barbarian** in the Chess Piece Studio gallery, flip the preview and try any of the six board colours before applying it.
+
+The twelve drawings use bone and dark iron with bronze accents. They are generated locally by `scripts/barbarian-pieces.mjs` and cached for offline use. Your current piece set, animation and sound settings stay in place until you change them.
+
+## Chess Desk v7.21 · Medieval pieces
 
 Choose **Workspace → Settings & backups → Piece set → Medieval**. To try the artwork on a different board first, use **Chess Piece Studio → Open gallery**. Search for **Medieval** and select its card, then choose **Apply selection** when you're ready.
 
@@ -354,7 +360,7 @@ See [UPDATE-v4.4.md](UPDATE-v4.4.md) for navigation, customization, visual behav
 
 ## v4.5 Chessboard Experience
 
-The build prepares all 288 SVGs and the associated license texts locally. For credits and the original source revisions, see [the artwork notice](public/piece-licenses/NOTICE.txt).
+The build prepares all 300 SVGs and the associated license texts locally. For credits and the original source revisions, see [the artwork notice](public/piece-licenses/NOTICE.txt).
 
 ## v5.1 Theme Studio
 

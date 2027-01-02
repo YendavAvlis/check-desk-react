@@ -8,7 +8,9 @@ import { CATALOG, REV, GIF_REV } from '../src/piece-catalog.mjs';
 import { ninjaSvg } from './ninja-pieces.mjs';
 import { medievalSvg } from './medieval-pieces.mjs';
 
-const localDrawings = new Map([['ninja', ninjaSvg], ['medieval', medievalSvg]]);
+import { barbarianSvg } from './barbarian-pieces.mjs';
+
+const localDrawings = new Map([['barbarian', barbarianSvg], ['ninja', ninjaSvg], ['medieval', medievalSvg]]);
 export { REV, GIF_REV };
 export const LICENSE_DOWNLOADS = [
   [
