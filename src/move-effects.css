@@ -348,125 +348,138 @@
   }
 }
 
-/* Signature landing marks use the board's colors and scale with a square. */
-.sig-mark,
-.sig-chip,
-.sig-mote {
-  z-index: 6;
-  color: var(--impact);
+.signature-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
 }
-.sig-mark::before,
-.sig-mark::after,
-.sig-chip::before,
-.sig-mote::before {
-  content: '';
+.signature-controls button {
+  padding-inline: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+}
+.signature-controls button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--green) 18%, var(--surface));
+  border-color: var(--green);
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+.signature-controls .eyebrow {
+  font-size: 0.72rem;
+}
+
+/* Each role has a distinct silhouette and an accent mixed with board colors. */
+.sig-p {
+  --sig: color-mix(in srgb, #ff7630 80%, var(--impact));
+}
+.sig-n {
+  --sig: color-mix(in srgb, #20c4ff 80%, var(--beam));
+}
+.sig-b {
+  --sig: color-mix(in srgb, #00e6ae 80%, var(--beam));
+}
+.sig-r {
+  --sig: color-mix(in srgb, #ff3f22 85%, var(--impact));
+}
+.sig-q {
+  --sig: color-mix(in srgb, #ae4bff 85%, var(--beam));
+}
+.sig-k {
+  --sig: color-mix(in srgb, #ffcf21 85%, var(--impact));
+}
+.sig-fragment {
+  z-index: 2;
+}
+.sig-ink,
+.sig-wake {
+  z-index: 1;
+}
+.sig-mark,
+.sig-chip {
+  z-index: 3;
+}
+.sig-ink svg,
+.sig-wake svg,
+.sig-mark svg {
   position: absolute;
   inset: 0;
-  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 1px #1012308c);
 }
-.sig-mark.sig-p::before,
-.sig-mark.sig-p::after {
-  background: currentColor;
-  clip-path: polygon(57% 20%, 80% 50%, 57% 80%, 57% 65%, 67% 50%, 57% 35%);
-  transform: rotate(var(--bearing)) translateX(18%);
+.sig-ink .aura {
+  stroke: var(--sig);
+  opacity: 0.32;
 }
-.sig-mark.sig-p::after {
-  background: white;
-  transform: rotate(var(--bearing)) translateX(29%) scale(0.82);
+.sig-ink .edge {
+  stroke: var(--sig);
 }
-.sig-mark.sig-n::before {
-  border-radius: 47% 47% 50% 50%;
-  border: 4px solid currentColor;
-  border-top-color: transparent;
-  transform: rotate(-15deg);
-  box-shadow: inset 0 -2px white;
+.sig-ink .light {
+  stroke: white;
 }
-.sig-mark.sig-r::before {
-  --rail: linear-gradient(var(--beam), var(--beam));
-  background:
-    var(--rail) left top,
-    var(--rail) right top,
-    var(--rail) left bottom,
-    var(--rail) right bottom,
-    var(--rail) left top,
-    var(--rail) right top,
-    var(--rail) left bottom,
-    var(--rail) right bottom;
-  background-size:
-    29% 7%,
-    29% 7%,
-    29% 7%,
-    29% 7%,
-    7% 29%,
-    7% 29%,
-    7% 29%,
-    7% 29%;
-  background-repeat: no-repeat;
-  filter: drop-shadow(0 1px 1px #0005);
-}
-.sig-mark.sig-b::before,
-.sig-mark.sig-b::after {
-  inset: 46% -18%;
-  transform: rotate(var(--bearing));
-  background: white;
-  box-shadow: 0 0 6px var(--beam);
-  clip-path: polygon(0 45%, 54% 0, 100% 52%, 46% 100%);
-}
-.sig-mark.sig-b::after {
-  background: var(--beam);
-  transform: rotate(var(--bearing)) translateY(118%) scale(0.7);
-}
-.sig-mark.sig-q::before,
-.sig-mark.sig-q::after {
-  inset: 11%;
-  border: 2px solid currentColor;
-  transform: rotate(45deg);
-}
-.sig-mark.sig-q::after {
-  inset: 15%;
-  border-color: white;
-}
-.sig-mark.sig-k::before {
-  inset: -3% 17% 68%;
-  background: linear-gradient(white, currentColor);
-  clip-path: polygon(0 14%, 28% 51%, 50% 0, 72% 51%, 100% 14%, 84% 100%, 16% 100%);
-}
-.sig-mark.sig-k::after {
-  border: 2px solid currentColor;
-  border-top: 0;
-  border-radius: 10% 10% 52% 52%;
-  inset: 35% 3% 0;
-}
-.sig-chip::before,
-.sig-mote::before {
-  inset: 44%;
-  background: currentColor;
-  box-shadow: 0 0 3px #fff;
-}
-.sig-chip.sig-r {
-  color: var(--beam);
-}
-.sig-chip.sig-n::before {
-  border-radius: 50%;
-}
-.sig-chip.sig-q::before,
-.sig-mote::before {
-  transform: rotate(45deg);
-  inset: 43%;
-  background: white;
-  box-shadow: 0 0 5px currentColor;
-}
-.sig-track i {
+.piece-shadows .sig-wake.sig-n::before {
+  content: '';
   position: absolute;
-  left: 50%;
-  top: 48%;
-  height: 4%;
-  transform-origin: left center;
-  background: linear-gradient(90deg, transparent, var(--beam), white);
+  inset: 35% 1%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #161329a8, transparent 70%);
 }
-.sig-track.sig-r i {
-  height: 53%;
-  top: 23.5%;
-  border-block: 2px solid var(--beam);
-  background: none;
+.sig-wake .shield {
+  stroke: #fff5bc;
+  stroke-width: 4;
+  fill: var(--sig);
+  fill-opacity: 0.58;
+}
+.sig-mark .solid,
+.sig-wake .solid {
+  fill: white;
+  stroke: var(--sig);
+  stroke-width: 6;
+  paint-order: stroke fill;
+}
+.sig-mark .edge-fill {
+  fill: var(--sig);
+  stroke: white;
+  stroke-width: 1.75;
+}
+.sig-mark .outline {
+  stroke: var(--sig);
+  stroke-width: 6;
+  fill: var(--sig);
+  fill-opacity: 0.24;
+}
+.sig-mark .inlay {
+  stroke: white;
+  stroke-width: 3;
+}
+.sig-chip::before {
+  content: '';
+  position: absolute;
+  inset: 45% 34%;
+  background: linear-gradient(90deg, var(--sig), white 60%, var(--sig));
+  clip-path: polygon(0 50%, 66% 0, 100% 50%, 66% 100%);
+  filter: drop-shadow(0 1px 1px #10123088);
+}
+.sig-chip.sig-b::before {
+  inset: 48% 27%;
+}
+.sig-chip.sig-r::before {
+  inset: 42%;
+  background: var(--sig);
+  clip-path: polygon(0 24%, 84% 0, 100% 85%, 20% 100%);
+  box-shadow: inset 1px 2px white;
+}
+.sig-chip.sig-q::before {
+  inset: 40% 34%;
+  clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%);
+}
+.sig-chip.sig-k::before {
+  inset: 46% 29%;
+  background: linear-gradient(90deg, transparent, white, var(--sig));
 }

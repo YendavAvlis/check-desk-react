@@ -18,7 +18,7 @@ def check(page, context, url):
       Element.prototype.animate = function(frames, options) {
         const animation = animate.call(this, frames, options);
         if (this.closest('.motion-plane')) {
-          effects.push([this.className, options.delay, options.duration]);
+          effects.push([this.getAttribute('class'), options.delay, options.duration]);
         }
         return animation;
       };
@@ -52,7 +52,7 @@ def check(page, context, url):
         assert panel.evaluate("el=>el.scrollWidth<=el.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth+1"),width
     for role, name, move, capture in [
         ('p','Pawn','d5','e5'), ('n','Knight','b5','f5'), ('b','Bishop','b6','g7'),
-        ('r','Rook','d7','g4'), ('q','Queen','f6','a7'), ('k','King','d5','e5')
+        ('r','Rook','d7','g4'), ('q','Queen','f6','d7'), ('k','King','d5','e5')
     ]:
         button(name).tap()
         expect(button(name)).to_have_attribute('aria-pressed', 'true')
@@ -63,9 +63,39 @@ def check(page, context, url):
             assert ['motion-actor motion-flight', 0, 360] in events, events
             assert ['motion-actor sig-mark sig-'+role, 274, 264 if action=='Capture' else 184] in events, events
             assert any('motion-taken' in event[0] for event in events) == (action=='Capture')
+            assert ['motion-actor sig-wake sig-'+role, 0, 274] in events
+            assert sum(e[0]=='edge' for e in events)==(0 if role=='k' else 2 if role in 'rq' else 1)
+            taking = action=='Capture'
+            assert sum('sig-chip' in e[0] for e in events)==((10 if role=='q' else 8) if taking else 0)
+            assert (['motion-actor sig-fragment',274,196] in events)==(taking and role=='b')
+            assert (['motion-actor motion-taken',274,196] in events)==taking
         print('PASS',name,'move and capture')
+    button('Half speed').tap()
+    expect(button('Half speed')).to_have_attribute('aria-pressed','true')
+    button('Bishop').tap()
+    button('Capture').tap()
+    expect(panel.locator('[data-square="g7"]')).to_have_attribute('data-piece','wb')
+    # Once flight has settled, keep the actual artwork over the fading cut.
+    page.wait_for_function("""() => {
+        const flyer = document.querySelector('.motion-flight');
+        const mark = document.querySelector('.sig-mark.sig-b');
+        return flyer && mark && flyer.getAnimations()[0]?.playState === 'finished'
+            && +getComputedStyle(flyer).zIndex > +getComputedStyle(mark).zIndex;
+    }""")
+    events=finished()
+    assert ['motion-actor motion-flight',0,720] in events
+    assert ['motion-actor sig-fragment',548,392] in events
+    assert ['motion-actor sig-mark sig-b',548,528] in events
+    button('Capture').tap()
+    page.wait_for_selector('.motion-plane .sig-fragment',state='attached')
+    button('Rook').tap()
+    assert panel.locator('.motion-plane,[data-masked]').count()==0
+    expect(panel.locator('[data-square="d4"]')).to_have_attribute('data-piece','wr')
+    finished()
+    print('PASS Half-speed contact, capture split and interruption')
     page.reload()
     settings()
+    expect(button('Half speed')).to_have_attribute('aria-pressed','false')
     expect(style).to_have_attribute('aria-pressed', 'true')
     page.emulate_media(reduced_motion='reduce')
     button('Capture').tap()
@@ -81,6 +111,7 @@ def check(page, context, url):
     page.wait_for_function("effects.filter(e=>e[0].includes('sig-mark')).length===2")
     events=finished()
     assert len([e for e in events if 'motion-flight' in e[0]]) == 2
+    assert all(e[2]==360 for e in events if 'motion-flight' in e[0])
     assert not errors, errors
     print('PASS Offline reload, reduced motion and two-color reply on a flipped board')
 

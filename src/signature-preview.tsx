@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Chess } from 'chess.js';
-import { Play, Swords } from 'lucide-react';
+import { Play, Swords, Timer } from 'lucide-react';
 import { BoardSurface, PieceArt } from './board-art';
 import { signatures, samplePosition } from './signature.mjs';
 
 export function SignaturePreview({ pieceSet }: { pieceSet: string }) {
   const [sample, select] = useState(signatures[0]);
   const [request, setRequest] = useState<{ action: 'move' | 'take'; id: number } | null>(null);
+  const [slow, setSlow] = useState(false);
   const [played, setPlayed] = useState(false);
   useEffect(() => {
     if (!request) return;
@@ -23,12 +24,18 @@ export function SignaturePreview({ pieceSet }: { pieceSet: string }) {
     <section className="signature-preview" aria-label="Signature preview">
       <BoardSurface
         chess={game}
+        slowPreview={slow}
         key={sample.type + (request?.id ?? 0)}
         label="Signature preview board"
         lastMove={last ? [last.from, last.to] : []}
       />
       <div className="stack">
-        <div className="eyebrow">Preview by piece</div>
+        <div className="signature-controls">
+          <div className="eyebrow">Preview by piece</div>
+          <button type="button" aria-pressed={slow} onClick={() => setSlow(!slow)}>
+            <Timer size={15} aria-hidden="true" /> Half speed
+          </button>
+        </div>
         <div role="group" aria-label="Preview piece" className="signature-pieces">
           {signatures.map((piece) => (
             <button

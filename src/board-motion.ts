@@ -5,15 +5,21 @@ import { unlockAudio, playBoardSound } from './board-sound';
 import { soundForStep } from './board-audio.mjs';
 import { motionPlan, cell } from './motion-plan.mjs';
 import { motionStyle, trailGeometry, vaultFrames, riftFrames } from './motion-style.mjs';
-import { signatureFlight, signatureLanding } from './signature-effects';
-import { captureFrames } from './signature.mjs';
+import { signatureFlight, signatureLanding, signatureCapture } from './signature-effects';
 import './move-effects.css';
 
 type Drop = { from: string; to: string; x: number; y: number; at: number };
 type Prefs = ReturnType<typeof normalizeBoardPrefs>;
 type Plan = ReturnType<typeof motionPlan>;
 
-function runMotion(root: HTMLElement, steps: Plan, black: boolean, prefs: Prefs, drop: Drop | null) {
+function runMotion(
+  root: HTMLElement,
+  steps: Plan,
+  black: boolean,
+  prefs: Prefs,
+  drop: Drop | null,
+  slowPreview: boolean,
+) {
   const squares = new Set<string>(steps.flatMap((s) => [...s.paths.flat(), s.taken].filter(Boolean)));
   const hidden = Array.from(root.querySelectorAll<HTMLElement>('[data-square]')).filter((el) =>
     squares.has(el.dataset.square!),
@@ -56,6 +62,8 @@ function runMotion(root: HTMLElement, steps: Plan, black: boolean, prefs: Prefs,
     return animation;
   }
 
+  const finishEffects = () => Promise.allSettled(animations.map((a) => a.finished));
+
   async function play() {
     root.append(plane);
     hidden.forEach((el) => el.setAttribute('data-masked', ''));
@@ -71,7 +79,12 @@ function runMotion(root: HTMLElement, steps: Plan, black: boolean, prefs: Prefs,
         performance.now() - drop.at < 600
           ? drop
           : null;
-      const { style, glide, echo, travel, hit, curve, factor, power, sparks } = motionStyle(prefs, step.back);
+      const timing = motionStyle(prefs, step.back);
+      const { style, glide, echo, curve, power, sparks } = timing;
+      const scale = slowPreview && style === 'signature' ? 2 : 1;
+      const travel = timing.travel * scale,
+        hit = timing.hit * scale,
+        factor = timing.factor * scale;
       const vault = style === 'vault',
         rift = style === 'rift';
       const signature = style === 'signature' ? { place, animate, travel, hit, power, factor } : null;
@@ -107,7 +120,7 @@ function runMotion(root: HTMLElement, steps: Plan, black: boolean, prefs: Prefs,
           const [a, b] = cell(from, black),
             [u, v] = cell(target, black);
           const type = before.get(from as Square)!.type;
-          animate(victim, captureFrames(type, a - u, b - v, power), 148 * factor, contact, 'ease-out');
+          signatureCapture(signature, victim, type, a - u, b - v, contact);
         } else if (rift || vault) {
           const [sx, sy] = cell(step.paths[0][0], black);
           const [tx, ty] = cell(target, black);
@@ -295,7 +308,7 @@ function runMotion(root: HTMLElement, steps: Plan, black: boolean, prefs: Prefs,
             signatureLanding(signature, type, to, contact, false, Math.atan2(v - y, u - x));
         }
         if (signature && !dragged) {
-          flights.push(signatureFlight(signature, fly, type, from, to, dx, dy, u, v));
+          flights.push(signatureFlight(signature, fly, type, to, dx, dy, u, v, !!step.taken));
         } else if (vault && !dragged) {
           const { ground, lift } = vaultFrames(dx, dy, v, knight, power, hit / travel);
           flights.push(animate(fly, ground, duration));
@@ -439,13 +452,16 @@ function runMotion(root: HTMLElement, steps: Plan, black: boolean, prefs: Prefs,
         if (contact === 0) playSound();
         else timers.push(window.setTimeout(playSound, contact));
       }
+      // On the last Signature step keep the actor above the landing art through
+      // its fade. The shared stop handler reveals the real piece on completion or input.
+      if (signature && index === steps.length - 1) return finishEffects();
       // Let sparks fade across an automatic reply without delaying the second move.
       await Promise.all(flights.map((a) => a.finished));
       if (ended) return;
       pieces.forEach((el) => el.remove());
     }
     hidden.forEach((el) => el.removeAttribute('data-masked'));
-    await Promise.allSettled(animations.map((a) => a.finished));
+    return finishEffects();
   }
   play()
     .catch((error) => {
@@ -455,7 +471,14 @@ function runMotion(root: HTMLElement, steps: Plan, black: boolean, prefs: Prefs,
   return stop;
 }
 
-export function useBoardMotion(fen: string, black: boolean, prefs: Prefs, via = '', last = '') {
+export function useBoardMotion(
+  fen: string,
+  black: boolean,
+  prefs: Prefs,
+  via = '',
+  last = '',
+  slowPreview = false,
+) {
   const ref = useRef<HTMLDivElement>(null);
   const previous = useRef<{ fen: string; black: boolean; via: string; last: string } | null>(null);
   const released = useRef<Drop | null>(null);
@@ -498,7 +521,7 @@ export function useBoardMotion(fen: string, black: boolean, prefs: Prefs, via = 
       );
       return () => window.clearTimeout(reply);
     }
-    const stop = runMotion(root, plan, black, prefs, drop);
+    const stop = runMotion(root, plan, black, prefs, drop, slowPreview);
     const stopOnInput = () => stop();
     document.addEventListener('visibilitychange', stop);
     media.addEventListener('change', stop);
@@ -516,6 +539,7 @@ export function useBoardMotion(fen: string, black: boolean, prefs: Prefs, via = 
     black,
     via,
     last,
+    slowPreview,
     prefs.pieceSet,
     prefs.animationMs,
     prefs.moveStyle,

@@ -71,6 +71,7 @@ export function BoardSurface({
   label = 'Chess position',
   extraClass = '',
   arrowKeys = false,
+  slowPreview = false,
 }: any) {
   const prefs = useBoardPrefs(),
     { ref, released } = useBoardMotion(
@@ -79,6 +80,7 @@ export function BoardSurface({
       prefs,
       previousFen,
       lastMove?.length === 2 ? lastMove.join('') : '',
+      slowPreview,
     ),
     gesture = useRef<any>(null),
     suppress = useRef(false),

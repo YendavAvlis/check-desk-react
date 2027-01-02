@@ -1,3 +1,11 @@
+# Chess Desk v7.16 · Signature moves and captures
+
+Under **Workspace → Settings & backups → Board animations**, select **Signature**. Pick a piece, then try **Move** and **Capture**. Turn on **Half speed** to inspect the next preview. This switch only affects the preview and resets when you leave it.
+
+The pawn springs forward behind twin chevrons. The knight arcs over its shadow and lands in a lightning burst. The bishop slices captured pieces in two. The rook pushes through on twin rails with a kickback. The queen trails braided ribbons and scatters diamonds. The king advances behind a winged shield and lands beneath a crown.
+
+Your selected style, speed, intensity and sound settings stay in place. Captures have a stronger follow-through, with contact on the original sound cue. Instant and reduced motion still skip animations. Run `npm test`, `npm run build` and `python3 scripts/check-signature.py` with Playwright and Chromium for regression checks.
+
 # Chess Desk v7.15 · Signature
 
 In **Workspace → Settings & backups → Board animations**, choose **Signature**. Select a piece in the preview, then use **Move** or **Capture**. The preview uses isolated positions and leaves your training history alone. All six pieces have individual movement and capture effects in both colors. Castling uses both the king and rook effects. Promotion starts with the pawn. Dragged pieces settle directly at release. Speed, intensity, sound and reduced motion follow existing preferences. Dash + Impact remains the default.
