@@ -58,8 +58,30 @@ const brush = {
   k: 'M-52 17Q-72 -52 14 -50Q-55 -31 -52 17Z M52 -17Q72 52 -14 50Q55 31 52 -17Z',
 };
 
-// A tapered scarf follows the tangent. The single echo uses the active artwork
-// and fades before contact so the landing square stays clear.
+// Each pair is the dark silhouette and the silver edge of one moving shape.
+// Both use the direction of travel as +x, in hundredths of a square.
+const wakes = {
+  p: ['M-101 0L-45 -15 -16 0 -45 15Z', 'M-101 0L-45 -15 -23 -3 -47 -6Z'],
+  n: ['M-106 42Q-97 -34 -15 -9L-5 6Q-74 -17 -106 42Z', 'M-106 42Q-97 -34 -15 -9Q-86 -20 -106 42Z'],
+  b: [
+    'M-133 0L-41 -7 -11 0 -41 7Z M-82 0L-74 -17 -71 0 -74 17Z',
+    'M-133 0L-41 -7 -11 0Z M-82 0L-74 -17 -74 0Z',
+  ],
+  r: [
+    'M-105 -17L-21 -29 -19 -13Z M-105 17L-19 13 -21 29Z',
+    'M-105 -17L-21 -29 -21 -23Z M-105 17L-21 29 -21 23Z',
+  ],
+  q: [
+    'M-117 12C-78 -50 -65 31 -16 -16L-10 4C-63 47 -74 -32 -117 12Z',
+    'M-117 12C-78 -50 -65 31 -16 -16C-63 41 -77 -38 -117 12Z',
+  ],
+  k: [
+    'M12 -51C-78 -52 -78 52 12 51C-55 37 -55 -37 12 -51Z',
+    'M12 -51C-78 -52 -78 52 12 51C-66 45 -66 -45 12 -51Z',
+  ],
+};
+
+// The single echo uses the active artwork and fades before contact.
 function dash(
   stage: Stage,
   actor: HTMLElement,
@@ -88,16 +110,26 @@ function dash(
   }
   const ribbon = layer(stage, to, 'trace', type);
   const draw = canvas(ribbon);
-  draw('M-105 7Q-68 -16 -14 -7L-4 6Q-47 -5 -105 7Z', 'silk');
-  draw('M-105 7Q-68 -16 -14 -7Q-61 -6 -105 7Z', 'selvedge');
-  const width = ({ p: 0.72, n: 0.94, b: 0.62, r: 1, q: 0.87, k: 0.75 }[type] ?? 1) * (0.75 + 0.25 * power);
+  const [silk, edge] = wakes[type];
+  draw(silk, 'silk');
+  draw(edge, 'selvedge');
+  // Turn the hooked tail into the corner of each of the eight knight moves.
+  const hand = type === 'n' ? Math.sign(dx * dy) * (Math.abs(dx) > 1 ? 1 : -1) : 1;
+  const width = hand * (0.75 + 0.25 * power);
+  const guard = type === 'k';
+  const forward = Math.atan2(-dy, -dx);
   animate(
     ribbon,
-    trail.map(({ t, angle, length, opacity }, i) => ({
-      offset: t,
-      opacity,
-      transform: at(path[i].x, path[i].y) + ' rotate(' + angle + 'rad) scale(' + length + ',' + width + ')',
-    })),
+    trail.map(({ t, angle, length, opacity }, i) => {
+      // The guard moves with the king instead of stretching into a tail.
+      const bearing = guard ? forward + (t - 0.5) * 1.2 : angle;
+      const span = guard ? 1 : Math.max(0.9, length);
+      return {
+        offset: t,
+        opacity: guard && t < 1 ? Math.min(0.92, Math.sin(t * Math.PI) * power) : opacity,
+        transform: at(path[i].x, path[i].y) + ' rotate(' + bearing + 'rad) scale(' + span + ',' + width + ')',
+      };
+    }),
     hit,
   );
 }
@@ -152,33 +184,85 @@ const capture: Effects['capture'] = (stage, victim, type, dx, dy, contact) => {
   );
 };
 
-// One short crescent on a capture. Quiet moves finish without a mark.
+// A single cut at contact echoes the motion. Keep the center of the arc
+// open on wide swings so that the arriving piece remains legible.
+const cuts = {
+  p: {
+    blade: 'M-54 0L39 -9 78 0 39 9Z',
+    edge: 'M-54 0L39 -9 78 0Z',
+    tilt: 0,
+    sweep: 0,
+    slide: 40,
+  },
+  n: {
+    blade: 'M-56 22C-9 86 92 33 43 -54C71 20 -4 56 -56 22Z',
+    edge: 'M-56 22C-9 86 92 33 43 -54C81 27 -7 71 -56 22Z',
+    tilt: 0.35,
+    sweep: -1.45,
+    slide: 0,
+  },
+  b: {
+    blade: 'M-110 4L22 -7 107 -4 16 5Z',
+    edge: 'M-110 4L22 -7 107 -4Z',
+    tilt: 0,
+    sweep: 0,
+    slide: 30,
+  },
+  r: {
+    blade: 'M18 -65L54 -41 54 41 18 65 39 35 39 -35Z',
+    edge: 'M18 -65L54 -41 54 41 18 65 48 38 48 -38Z',
+    tilt: 0,
+    sweep: 0,
+    slide: 23,
+  },
+  q: {
+    blade: 'M-81 8C-16 -70 39 32 83 -35C41 57 -19 -44 -81 8Z',
+    edge: 'M-81 8C-16 -70 39 32 83 -35C37 44 -18 -58 -81 8Z',
+    tilt: 0.5,
+    sweep: 1.7,
+    slide: 6,
+  },
+  k: {
+    blade: 'M-34 -40C71 -103 71 103 -34 40C52 74 52 -74 -34 -40Z',
+    edge: 'M-34 -40C71 -103 71 103 -34 40C62 89 62 -89 -34 -40Z',
+    tilt: 0,
+    sweep: 0.48,
+    slide: 0,
+  },
+};
+
 function cut(stage: Stage, type: string, square: string, contact: number, angle: number) {
   const { power, animate, factor } = stage;
-  const blade = layer(stage, square, 'seal', type);
-  const draw = canvas(blade);
-  draw('M-88 6Q-5 -49 91 7Q-6 -26 -88 6Z', 'blade');
-  draw('M-88 6Q-5 -49 91 7Q-6 -36 -88 6Z', 'edge');
-  const incline = { p: -0.42, n: 0.64, b: 0, r: -0.26, q: 0.38, k: -0.72 }[type];
-  const size = ({ p: 0.81, n: 0.94, b: 1.05, r: 0.96, q: 1, k: 0.8 }[type] ?? 1) * (0.78 + 0.22 * power);
-  const pose = (offset: number, scale: number) =>
-    'rotate(' +
-    (angle + incline) +
-    'rad) translateX(' +
-    offset +
-    '%) scale(' +
-    scale * size +
-    ',' +
-    size +
-    ')';
+  const seal = layer(stage, square, 'seal', type);
+  const paint = canvas(seal);
+  const art = cuts[type];
+  paint(art.blade, 'blade');
+  paint(art.edge, 'edge');
+  const size = 0.78 + 0.22 * power;
+  const pose = (phase: number, scale: number) => {
+    const turn = angle + art.tilt + art.sweep * phase;
+    // The thrusts extend along their axis. Sweeps open in both dimensions.
+    const height = art.sweep ? scale : 1;
+    return (
+      'rotate(' +
+      turn +
+      'rad) translateX(' +
+      art.slide * phase +
+      '%) scale(' +
+      scale * size +
+      ',' +
+      height * size +
+      ')'
+    );
+  };
   const alpha = Math.min(0.96, power * 0.94);
   animate(
-    blade,
+    seal,
     [
-      { opacity: 0, transform: pose(-24, 0.36) },
-      { offset: 0.26, opacity: alpha, transform: pose(-5, 0.98) },
-      { offset: 0.49, opacity: alpha * 0.86, transform: pose(5, 1.04) },
-      { opacity: 0, transform: pose(24, 0.64) },
+      { opacity: 0, transform: pose(-1, 0.44) },
+      { offset: 0.26, opacity: alpha, transform: pose(-0.25, 0.97) },
+      { offset: 0.49, opacity: alpha * 0.86, transform: pose(0.16, 1.05) },
+      { opacity: 0, transform: pose(0.75, art.sweep ? 1.16 : 0.64) },
     ],
     158 * factor,
     contact,

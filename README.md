@@ -1,3 +1,18 @@
+# Chess Desk v7.19 · Ninja by piece
+
+Choose **Workspace → Settings & backups → Board animations → Signature → Ninja**. Use **Half speed** in the preview to compare the six moves and captures. Your saved speed and intensity still apply in play.
+
+| Piece | Movement | Capture |
+| --- | --- | --- |
+| Pawn | Crouches and darts forward | Short spear thrust |
+| Knight | Banks through the long leg of the L, then turns | Hooking crescent |
+| Bishop | Draws back before a diagonal dash | Long, fine blade |
+| Rook | Accelerates on parallel tracks | A straight edge stops at the target |
+| Queen | Weaves from side to side with a silk ribbon | Sweeping S-shaped cut |
+| King | Steps aside behind a guard, making room for the rook when castling | A protective arc turns forward |
+
+Each move still reaches its square at the original sound cue. Choose **Subtle** or disable piece shadows to hide the afterimage. **Instant** and reduced motion skip the effects. Ink and Classic retain their original motion.
+
 # Chess Desk v7.18 · Ninja
 
 Open **Workspace → Settings & backups → Board animations → Signature** and select **Ninja**. Choose a piece and compare **Move** with **Capture**. Half speed only slows the preview.

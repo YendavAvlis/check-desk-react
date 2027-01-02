@@ -188,3 +188,77 @@ test('bold paths remain in bounds on all four edges and captured pieces fade in 
           else assert.ok(victim.every((f) => !f.filter && !f.clipPath && !f.transform.includes('rotate')));
         }
 });
+
+test('Ninja knight rounds the long leg first in all eight directions', () => {
+  for (const x of [-1, 1])
+    for (const y of [-1, 1]) {
+      for (const [dx, dy] of [
+        [2 * x, y],
+        [x, 2 * y],
+      ]) {
+        const path = variantPath('ninja', 'n', dx, dy, 3, 3, 1);
+        const mid = path[16];
+        const left = [Math.abs(mid.x / dx), Math.abs(mid.y / dy)];
+        const [long, short] = Math.abs(dx) === 2 ? left : left.reverse();
+        assert.ok(long < 0.3 && short > 0.9);
+        assert.ok(mid.sx > 1.08 && mid.sy > 1.08);
+        assert.ok(
+          path.every(
+            ({ x, y }, i) =>
+              !i ||
+              (Math.abs(x) <= Math.abs(path[i - 1].x) + 1e-8 &&
+                Math.abs(y) <= Math.abs(path[i - 1].y) + 1e-8),
+          ),
+        );
+      }
+    }
+});
+
+test('Ninja pawn plants its feet, bishop draws back and rook rolls immediately', () => {
+  for (const taking of [false, true]) {
+    const pawn = variantPath('ninja', 'p', taking ? -1 : 0, 1, 3, 3, 1, taking);
+    assert.ok(pawn[6].sy < 0.85 && pawn[6].sx > 1.08);
+    assert.ok(pawn[20].sy > 1.07 && pawn[20].sx < 0.94);
+    const bishop = variantPath('ninja', 'b', -2, 2, 4, 3, 1, taking);
+    const rook = variantPath('ninja', 'r', -2, 0, 4, 3, 1, taking);
+    assert.ok(bishop[7].x < -2.08 && bishop[7].angle < 0 && bishop[20].angle > 0);
+    assert.ok(rook[7].x > -1.92 && rook.every((p) => p.angle === 0 && p.y === 0));
+    assert.ok(rook[16].x - bishop[16].x > 0.4);
+    const edge = variantPath('ninja', 'b', -2, 2, 2, 3, 1, taking);
+    assert.ok(edge.every((p) => Math.abs(p.x + p.y) < 1e-8 && p.x >= -2));
+  }
+});
+
+test('Ninja queen weaves across the line and folds both curves inside edge files and ranks', () => {
+  for (const power of [0.58, 1, 1.32]) {
+    const sweep = variantPath('ninja', 'q', 0, 3, 3, 2, power);
+    assert.ok(sweep[8].x < -0.15 && sweep[24].x > 0.15);
+    for (const end of [0, 7]) {
+      const file = variantPath('ninja', 'q', 0, 3, end, 2, power);
+      const rank = variantPath('ninja', 'q', 3, 0, 2, end, power);
+      const sign = end ? -1 : 1;
+      for (const i of [8, 24]) {
+        assert.ok(sign * file[i].x > 0.15 && sign * rank[i].y > 0.15);
+      }
+    }
+  }
+});
+
+test('Ninja king sidesteps inward during castling while the rook stays on its rank', () => {
+  for (const flipped of [false, true])
+    for (const rank of [1, 8])
+      for (const side of ['g', 'c']) {
+        const travel = (type, from, to) => {
+          const [x, y] = cell(from + rank, flipped);
+          const [col, row] = cell(to + rank, flipped);
+          return variantPath('ninja', type, x - col, y - row, col, row, 1);
+        };
+        const king = travel('k', 'e', side);
+        const rook = side === 'g' ? travel('r', 'h', 'f') : travel('r', 'a', 'd');
+        const row = cell('e' + rank, flipped)[1];
+        assert.ok((row === 0 ? 1 : -1) * king[16].y > 0.4);
+        assert.ok(king.every((p) => p.angle === 0));
+        assert.ok(rook.every((p) => p.y === 0));
+        for (const path of [king, rook]) assert.deepEqual([path.at(-1).x, path.at(-1).y], [0, 0]);
+      }
+});

@@ -14,11 +14,19 @@ def check(page, context, url):
     page.on('console', lambda msg: errors.append(msg.text) if 'Board animation interrupted' in msg.text else None)
     page.add_init_script("""{
       window.effects = [];
+      window.ninjaArt = {silk: {}, blade: {}};
       const animate = Element.prototype.animate;
       Element.prototype.animate = function(frames, options) {
         const animation = animate.call(this, frames, options);
         if (this.closest('.motion-plane')) {
           effects.push([this.getAttribute('class'), options.delay, options.duration]);
+          if (this.classList.contains('sig-variant-ninja')) {
+            const art = this.querySelector('.silk, .blade');
+            if (art) {
+              const role = [...this.classList].find(c => /^sig-[pnbrqk]$/.test(c));
+              ninjaArt[art.getAttribute('class')][role] = art.getAttribute('d');
+            }
+          }
         }
         return animation;
       };
@@ -139,6 +147,16 @@ def check(page, context, url):
                     assert any(e[0]=='carbon' for e in events)
                     assert any('sig-spray' in e[0] for e in events) == taking
             print('PASS',variant,name,'move and capture')
+        if ninja:
+            for drawings in page.evaluate('ninjaArt').values():
+                assert set(drawings) == {'sig-'+role for role, *_ in samples}
+                assert len(set(drawings.values())) == 6, drawings
+            print('PASS Six distinct Ninja trails and six distinct capture shapes')
+            page.emulate_media(reduced_motion='reduce')
+            button('Move').tap()
+            expect(panel.locator('[data-square="d5"]')).to_have_attribute('data-piece','wk')
+            assert not finished()
+            page.emulate_media(reduced_motion='no-preference')
         button('Half speed').tap()
         button('Capture').tap()
         page.wait_for_selector('.sig-seal'+'.sig-variant-'+variant.lower(),state='attached')

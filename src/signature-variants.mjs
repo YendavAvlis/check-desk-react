@@ -1,12 +1,12 @@
 // A single path drives the piece and its trail in displayed board coordinates.
 export const variantDetails = {
   ninja: {
-    p: 'A low, quick step with a soft stop.',
-    n: 'A curved dash that hooks into the landing.',
-    b: 'A single, precise diagonal draw cut.',
-    r: 'A straight dash with a clean stop.',
-    q: 'A flowing sidestep into a sweeping cut.',
-    k: 'A short, poised step with a subtle lift.',
+    p: 'The pawn crouches, then darts forward like a spear.',
+    n: 'The knight banks around the corner of an L.',
+    b: 'The bishop draws back and slices along the diagonal.',
+    r: 'The rook accelerates on twin tracks and brakes hard.',
+    q: 'The queen weaves an S with a trailing silk ribbon.',
+    k: 'The king sidesteps behind a crescent guard.',
   },
   ink: {
     p: 'Two quick hops leave a trail of ink drops.',
@@ -24,11 +24,14 @@ const ease = (t, start = 0, end = 1) => {
   return u * u * (3 - 2 * u);
 };
 const wave = (t) => Math.sin(Math.PI * t);
+const room = (d, end) => (d > 0 ? 7 - end - d : end + d);
 
 export function variantPath(variant, type, dx, dy, col, row, power, capture = false) {
   const length = Math.hypot(dx, dy);
   const force = power * (capture ? 1.15 : 0.85);
   const dir = Math.sign(-dx || dy);
+  // Sign of the perpendicular that points toward the center of the board.
+  const inward = Math.sign(dx * (3.5 - row) - dy * (3.5 - col)) || 1;
   const points = [];
   for (let i = 0; i <= 32; i++) {
     const t = i / 32,
@@ -41,44 +44,75 @@ export function variantPath(variant, type, dx, dy, col, row, power, capture = fa
       sx = 1,
       sy = 1;
     if (variant === 'ninja') {
-      // Transfer weight first, then cover most of the distance in the middle
-      // of the move. Ease the last few pixels into the contact cue.
-      const dash = ease(t, 0.14, 0.94);
-      u = 0.92 * dash + 0.08 * ease(t);
-      const sweep = wave(u) * force;
+      // Give each piece a different cadence inside the shared sound window.
+      // Keep the last part of the move in flight until the contact frame.
       switch (type) {
-        case 'p':
-          u = 0.88 * ease(t, 0.1, 0.86) + 0.12 * t;
-          lift = 0.055 * sweep;
-          sy -= 0.055 * wind;
-          angle = dir * 5 * sweep;
+        case 'p': {
+          const crouch = wave(ease(t, 0, 0.42)) * force;
+          const dart = wave(ease(t, 0.24, 1)) * force;
+          u = 0.82 * ease(t, 0.26, 0.9) + 0.18 * t - (0.12 * crouch) / length;
+          sx += 0.12 * crouch - 0.09 * dart;
+          sy += 0.1 * dart - 0.21 * crouch;
+          // Keep the base planted through the crouch.
+          lift = (sy - 1) * 0.36;
+          angle = dir * (dx ? 16 : 5) * dart;
           break;
-        case 'n':
-          bend = Math.sign(dx * dy) * (Math.abs(dx) > 1 ? 1 : -1) * 0.45 * sweep;
-          lift = 0.17 * sweep;
-          angle = dir * 11 * wave(2 * u) * force;
-          sx = sy = 1 + 0.055 * sweep;
+        }
+        case 'n': {
+          // Stagger the two legs, rounding the elbow without crossing an
+          // occupied square at ground level. Project back onto the move axes.
+          const long = ease(t, 0.02, 0.72);
+          const short = ease(t, 0.42, 1);
+          const horizontal = Math.abs(dx) > Math.abs(dy);
+          const ux = horizontal ? long : short;
+          const uy = horizontal ? short : long;
+          u = (dx * dx * ux + dy * dy * uy) / (length * length);
+          bend = (dx * dy * (ux - uy)) / length;
+          const bank = wave(ease(t, 0.22, 0.94)) * force;
+          angle = dir * (18 * bank - 9 * wind);
+          sx = sy = 1 + 0.16 * bank;
           break;
-        case 'b':
-          u = 0.9 * ease(t, 0.21, 0.9) + 0.1 * t - (0.045 * wind) / length;
-          angle = dir * (10 * sweep - 3 * wind);
-          sx -= 0.06 * sweep;
+        }
+        case 'b': {
+          const draw = wave(ease(t, 0, 0.46)) * force;
+          const slice = wave(ease(t, 0.26, 1)) * force;
+          // Limit the backswing to the available diagonal at the board edge.
+          const retreat = Math.min(0.2 * draw, room(dx, col), room(dy, row));
+          u = 0.94 * ease(t, 0.31, 0.96) + 0.06 * t * t - retreat / length;
+          angle = dir * (19 * slice - 12 * draw);
+          sx -= 0.14 * slice;
+          sy += 0.075 * slice;
           break;
-        case 'r':
-          u = 0.8 * ease(t, 0.11, 0.96) + 0.2 * t;
-          sx += 0.045 * sweep;
-          sy -= 0.04 * sweep;
+        }
+        case 'r': {
+          // Start rolling before the bishop releases, then brake squarely.
+          const drive = ease(t, 0.08, 0.92) ** 1.2;
+          u = 0.84 * drive + 0.16 * t;
+          const stretch = 0.13 * wave(drive) * force - 0.07 * wind;
+          sx += dx ? stretch : -0.52 * stretch;
+          sy += dy ? stretch : -0.52 * stretch;
           break;
-        case 'q':
-          bend = 0.18 * wave(2 * u) * sweep;
-          angle = -dir * 7 * wave(2 * u) * force;
-          lift = 0.07 * sweep;
+        }
+        case 'q': {
+          // Sweep to either side of the line. Along the rim both arcs bend inwards.
+          u = 0.65 * ease(t) + 0.35 * t;
+          const turn = wave(2 * t) * mid;
+          bend = (length > 1.5 ? 0.51 : 0.34) * turn;
+          if ((!dy && (row === 0 || row === 7)) || (!dx && (col === 0 || col === 7))) {
+            bend = inward * Math.abs(bend);
+          }
+          angle = -dir * 17 * turn;
+          sx = sy = 1 + 0.075 * mid;
           break;
-        case 'k':
-          u = ease(t, 0.04, 1);
-          lift = 0.11 * mid;
-          sx = sy = 1 + 0.035 * mid;
+        }
+        case 'k': {
+          // Choose the open side at the rim. This separates king and rook
+          // while castling on either back rank, including a flipped board.
+          u = 0.84 * ease(t, 0.24, 1) + 0.16 * t;
+          bend = inward * (length > 1.5 ? 0.52 : 0.32) * force * (ease(t, 0, 0.39) - ease(t, 0.47, 1));
+          sx = sy = 1 + 0.06 * mid;
           break;
+        }
       }
     } else {
       switch (type) {
