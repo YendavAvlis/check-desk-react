@@ -1,3 +1,7 @@
+# Chess Desk v7.13 · Three new board sounds
+
+Open **Workspace → Settings & backups → Board sounds**. Choose **Blitz** for fast snaps, **Forge** for metallic strikes or **Thunder** for a bass drop. Compare moves and captures with **Test** or play the six-move demo under **Board animations**. All seven sets work offline. Existing choices carry over and new users start with Wood.
+
 # Chess Desk v7.12 · Sound sets
 
 Open **Workspace → Settings & backups → Board sounds**. Turn on sound and select **Wood**, **Felt**, **Glass** or **Arcade**. Use the two **Test** buttons to compare moves and captures at your chosen volume. Wood remains the default. Your selection stays on this device, works offline and applies to automatic replies and checks too.

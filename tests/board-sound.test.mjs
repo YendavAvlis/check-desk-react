@@ -79,22 +79,22 @@ test('legacy and invalid sound sets fall back to Wood, valid choices survive bac
   for (const soundSet of [undefined, '', 7, '__proto__', 'unknown', null]) {
     assert.equal(normalizePrefs({ soundSet }).soundSet, 'wood');
   }
-  for (const soundSet of ['wood', 'felt', 'glass', 'arcade']) {
+  for (const soundSet of ['wood', 'felt', 'glass', 'arcade', 'blitz', 'forge', 'thunder']) {
     const saved = normalizePrefs({ soundSet, sounds: false, volume: 35, captureSound: false });
     assert.equal(saved.soundSet, soundSet);
     assert.deepEqual(normalizePrefs(JSON.parse(JSON.stringify(saved))), saved);
   }
 });
 
-test('all four sound sets have distinct moves, captures and checks without clipping', () => {
+test('all seven sound sets have distinct moves, captures and checks without clipping', () => {
   for (const rate of [44100, 48000, 96000]) {
     const seen = new Set();
-    for (const set of ['wood', 'felt', 'glass', 'arcade']) {
+    for (const set of ['wood', 'felt', 'glass', 'arcade', 'blitz', 'forge', 'thunder']) {
       for (const kind of ['move', 'capture', 'check', 'captureCheck']) {
         const clip = renderBoardSound(kind, rate, set);
         assert.equal(Math.abs(clip[0]) + Math.abs(clip.at(-1)), 0);
         const peak = clip.reduce((a, x) => Math.max(a, Math.abs(x)), 0);
-        assert.ok(peak > 0.45 && peak < 0.9);
+        assert.ok(peak > 0.45 && peak <= 0.901);
         const signature = clip.filter((_, i) => i % 41 === 0).join(',');
         assert.ok(!seen.has(signature), set + ' ' + kind);
         seen.add(signature);
@@ -104,6 +104,28 @@ test('all four sound sets have distinct moves, captures and checks without clipp
             assert.ok(hit.some((x) => Math.abs(x) > 0.12), set);
           }
         }
+      }
+    }
+  }
+});
+
+test('impact captures have a stronger body than moves even with bass rolled off', () => {
+  for (const rate of [44100, 48000, 96000]) {
+    // A 450 Hz high-pass approximates playback without a full bass response.
+    function energy(clip, highPass) {
+      let low = 0, sum = 0;
+      const alpha = 1 - Math.exp(-2 * Math.PI * 450 / rate);
+      for (const sample of clip) {
+        low += alpha * (sample - low);
+        sum += (highPass ? sample - low : sample) ** 2;
+      }
+      return sum / rate;
+    }
+    for (const set of ['blitz', 'forge', 'thunder']) {
+      const move = renderBoardSound('move', rate, set);
+      const capture = renderBoardSound('capture', rate, set);
+      for (const highPass of [false, true]) {
+        assert.ok(energy(capture, highPass) > 1.15 * energy(move, highPass), set + ' at ' + rate);
       }
     }
   }

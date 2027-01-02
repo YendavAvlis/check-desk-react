@@ -51,10 +51,33 @@
 
 .board-audio .uc-options {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
 }
-@container (max-width:390px) {
+.board-audio .uc-option {
+  grid-column: span 3;
+}
+.board-audio .uc-option:nth-child(n+5) {
+  grid-column: span 4;
+}
+@container (min-width:680px) {
   .board-audio .uc-options {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .board-audio .uc-options .uc-option {
+    grid-column: auto;
+  }
+}
+@container (max-width:360px) {
+  .board-audio .uc-option {
+    grid-column: span 6;
+  }
+  .board-audio .uc-option .uc-face {
+    padding-inline: 2px;
+    font-size: .82rem;
+  }
+}
+@container (max-width:220px) {
+  .board-audio .uc-options .uc-option {
+    grid-column: span 12;
   }
 }
