@@ -1,4 +1,11 @@
-Chess Desk v5.2 — third-party chess artwork (SVG source files; Minimal Warmth compatibility normalization)
+Chess Desk v7.21 — chess artwork (SVG source files; Minimal Warmth compatibility normalization)
+Ninja — Chess Desk — Original artwork
+  Editable source: scripts/ninja-pieces.mjs. These twelve designs were created for Chess Desk independently of the sets below.
+
+Medieval — Chess Desk — Original artwork
+  Editable source: scripts/medieval-pieces.mjs. These twelve designs are independent of the third-party sets.
+
+Third-party artwork
 Lichess license inventory: https://github.com/lichess-org/lila/blob/eab0a91b911ee3ff50b29743fe017000c4e68932/COPYING.md
 Primary artwork source: https://github.com/lichess-org/lila/tree/eab0a91b911ee3ff50b29743fe017000c4e68932/public/piece
 Monarchy source: https://github.com/lichess-org/lila-gif/tree/d2665934f2467e570ccc325e943bcecc0a72fe3b/theme/piece/monarchy

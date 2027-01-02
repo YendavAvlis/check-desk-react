@@ -5,6 +5,10 @@ import { pathToFileURL } from 'node:url';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { PIECE_CODES } from '../src/board-prefs.mjs';
 import { CATALOG, REV, GIF_REV } from '../src/piece-catalog.mjs';
+import { ninjaSvg } from './ninja-pieces.mjs';
+import { medievalSvg } from './medieval-pieces.mjs';
+
+const localDrawings = new Map([['ninja', ninjaSvg], ['medieval', medievalSvg]]);
 export { REV, GIF_REV };
 export const LICENSE_DOWNLOADS = [
   [
@@ -79,7 +83,8 @@ async function readAssets(bundle) {
   for (const { id } of CATALOG) {
     for (const code of PIECE_CODES) {
       const path = `pieces/${id}/${code}.svg`;
-      const svg = normalizeArtwork(data.files[path] ?? '', id);
+      const draw = localDrawings.get(id);
+      const svg = draw ? draw(code) : normalizeArtwork(data.files[path] ?? '', id);
       if (!validSvg(svg))
         throw new Error('Missing or invalid artwork: ' + path);
       assets.set(path, svg);

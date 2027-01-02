@@ -192,7 +192,7 @@ def check(page, context, url):
           Array.from(document.querySelectorAll(".tal .piece-art")).every(i=>i.complete&&i.naturalWidth&&i.src.includes("/pieces/"+set+"/"))''',
           arg=sample["pieceSet"])
         layout()
-    print("PASS  Offline exercise with 22 piece sets, 6 boards, 17 presets and a custom theme",flush=True)
+    print(f"PASS  Offline exercise with {len(prefs)} piece sets, 6 boards, 17 presets and a custom theme",flush=True)
 
     # Exercise export and atomic restore through the UI in the temporary profile.
     page.set_viewport_size({"width":1360,"height":960})
